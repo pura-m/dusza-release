@@ -25,7 +25,11 @@ def window(app, tmp_path):
     widget.close()
 
 
-def test_default_text_editor_typing_and_first_step(window):
+def test_default_blocks_and_optional_text_editor_typing_and_first_step(window):
+    assert window.editor_tabs.currentWidget() is window.block_page
+    assert window.editor.isVisible()
+    tabs = window.editor_tabs.tabBar()
+    QTest.mouseClick(tabs, Qt.MouseButton.LeftButton, pos=tabs.tabRect(1).center())
     assert window.editor_tabs.currentWidget() is window.source
     assert not window.source.isReadOnly()
     QTest.keyClicks(window.source, 'print 7')
@@ -44,13 +48,14 @@ def test_invalid_buffer_never_runs_previous_valid_program(window, invalid):
     window.source.replace_source(invalid)
     assert window.syntax_error is not None
     assert not window.run_action.isEnabled()
-    assert not window.editor_tabs.isTabEnabled(1)
+    assert not window.editor_tabs.isTabEnabled(window.editor_tabs.indexOf(window.block_page))
+    assert window.editor_tabs.currentWidget() is window.source
     assert not window.start(False)
     assert window.output_path.read_bytes() == previous_log
     assert window.source.toPlainText() == invalid
     window.source.replace_source('print 8\n')
     assert window.syntax_error is None
-    assert window.editor_tabs.isTabEnabled(1)
+    assert window.editor_tabs.isTabEnabled(window.editor_tabs.indexOf(window.block_page))
     window.step()
     assert window.console.toPlainText() == '8'
     assert window.output_path.read_bytes() == b'1 print 8\nEOR\n'
@@ -69,6 +74,7 @@ def test_partial_source_saves_reopens_and_requires_discard_confirmation(window, 
     reopened = MainWindow(window.input_path, window.output_path)
     assert reopened.source.toPlainText() == text
     assert reopened.syntax_error is not None
+    assert reopened.editor_tabs.currentWidget() is reopened.source
     assert reopened.can_discard()
     reopened.close()
 
@@ -81,7 +87,7 @@ def test_text_block_roundtrip_and_shared_undo_preserve_original_line_numbers(win
     while window.controller.active:
         window.step()
     assert window.output_path.read_bytes() == b'1\n2\n3 print 1\nEOR\n'
-    window.editor_tabs.setCurrentIndex(1)
+    window.editor_tabs.setCurrentWidget(window.block_page)
     window.editor.apply(lambda: window.document.insert(parse('print 2').statements[0]))
     canonical = window.source.toPlainText()
     assert canonical == 'set x to 1\nif true\n  print x\nprint 2\n'
@@ -91,12 +97,13 @@ def test_text_block_roundtrip_and_shared_undo_preserve_original_line_numbers(win
     assert window.document.program.statements[1].body[0].line == 3
     window.redo_action.trigger()
     assert window.source.toPlainText() == canonical
-    window.editor_tabs.setCurrentIndex(0)
+    window.focus_code()
     QTest.keyClick(window.source, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
     assert window.source.toPlainText() == raw
 
 
 def test_typing_keeps_cursor_and_invalid_undo_redo(window):
+    window.focus_code()
     QTest.keyClicks(window.source, 'print 1')
     cursor = window.source.textCursor()
     cursor.setPosition(2)
@@ -200,6 +207,7 @@ def test_block_video_program_still_runs_through_gui(window):
     assert window.source.toPlainText() == expected.source
     window.controller.maze = expected.maze
     window.start(True)
+    assert window.editor_tabs.currentWidget() is window.block_page
     while window.controller.active:
         window.step()
     assert window.console.toPlainText() == '4'

@@ -26,6 +26,7 @@ def main() -> None:
     output.mkdir(parents=True, exist_ok=True)
     window = MainWindow(ROOT / 'examples/input_video_complete.txt', output / 'capture_log.txt')
     window.show()
+    window.focus_code()
 
     def capture(filename: str) -> None:
         # A tablak kesleltetett oszlopszelesseg-szamitasa es festese is fejezodjon be.
@@ -40,10 +41,13 @@ def main() -> None:
     for _ in range(18):
         window.controller.advance()
     capture('debug_1440.png')
+    window.editor_tabs.setCurrentWidget(window.block_page)
+    capture('debug_blocks_1440.png')
+    window.focus_code()
     while window.controller.active:
         window.controller.advance()
     capture('completed_1440.png')
-    window.editor_tabs.setCurrentIndex(1)
+    window.editor_tabs.setCurrentWidget(window.block_page)
     capture('blocks_1440.png')
     window.resize(1000, 680)
     capture('blocks_1000.png')
@@ -52,6 +56,15 @@ def main() -> None:
     window.source.replace_source('')
     window.reset()
     capture('empty_1000.png')
+    window.show_syntax_help()
+    QTest.qWait(50)
+    window.syntax_help.grab().save(str(output / 'syntax_help.png'))
+    window.syntax_help.resize(700, 460)
+    window.syntax_help.search.setText('E_BAD_ARG')
+    window.syntax_help.topics.setCurrentRow(window.syntax_help.topics.count() - 1)
+    QTest.qWait(50)
+    window.syntax_help.grab().save(str(output / 'syntax_help_small.png'))
+    window.syntax_help.close()
     window.source.replace_source(window.saved_source)
     window.close()
     print(output)

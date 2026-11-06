@@ -12,6 +12,8 @@ Windows-alkalmazást tartalmazza. A kész beadandócsomag a `dist/project.zip`.
 
 ![A MineScript IDE nyomkövetés közben](docs/images/nyomkovetes.png)
 
+![Kapcsolható játéknézet, bal alsó programszerkesztővel](docs/images/jateknezet.png)
+
 ## Indítás
 
 Az elkészített önálló alkalmazás: **`dist/robot.exe`**. Python telepítése nélkül használható.
@@ -48,13 +50,15 @@ a Python-indító `py`, az interpreter pedig `.venv\Scripts\python.exe` néven �
 
 ## A felület használata
 
-Bal oldalon a **Kód** fülön közvetlenül szerkeszthető a MineScript-program.
+Bal oldalon alapértelmezetten a **Blokkok** fül nyílik meg. Mellette a **Kód** fülön
+ugyanaz a MineScript-program közvetlenül, szövegként is szerkeszthető.
 Jobbra a térkép, a szenzor, az aranyszámláló és a négy kézi vezérlő látható.
 Alul a konzol, a napló és a változók találhatók. A panelek mérete a köztük lévő
 fogantyúkkal állítható; a fő vezérlők 1000×680 méretnél is elérhetők.
 
-Nyisd meg a bemenetet, írd be a kódot, majd válaszd a **Futtatás** vagy **Léptetés**
-gombot. A Tab két szóközt szúr be, a Shift+Tab csökkenti a behúzást. Kijelölt sorok
+Nyisd meg a bemenetet, építsd fel blokkokból vagy írd be a programot, majd válaszd
+a **Futtatás** vagy **Léptetés** gombot. A nyomkövetés megtartja a választott fület.
+A Kód fülön a Tab két szóközt szúr be, a Shift+Tab csökkenti a behúzást. Kijelölt sorok
 együtt is behúzhatók. Az Enter megtartja a behúzást, if/while/else után pedig növeli.
 A szintaktikai hiba a hibás sor kiemelésével jelenik meg. Félkész kód is menthető;
 futtatni és blokkokkal szerkeszteni csak érvényes programot lehet. A nyelvtan szerint
@@ -64,7 +68,7 @@ A **Blokkok** fül megőrzi a PDF 7. és 18. oldalán előírt vizuális szerkes
 alatta azonnal frissülő szöveges előnézettel. A szöveges szerkesztő kiegészíti ezt;
 a versenybemutatóban továbbra is blokkokkal kell felépíteni a programot.
 
-1. Válts a **Blokkok** fülre.
+1. A **Blokkok** fülön kezdd a program építését.
 2. Az **Új blokk** menüben válassz parancsot vagy vezérlőblokkot.
 3. Állítsd be a beszúrás helyét: program vége, kijelölt elé/mögé, törzs/if ág vége,
    vagy else ág vége. A jobb egérgomb menüje ugyanezeket közvetlenül is felajánlja.
@@ -83,6 +87,13 @@ Mindkét szerkesztési mód közös visszavonási előzményt használ. A **Ment
 térképet és a szerkesztett programot egy közös bemeneti fájlba írja; a robot aktuális
 helyzete és a már kibányászott arany nem írja felül a kiinduló térképet.
 
+A **Súgó → MineScript szintaxis** menüpont vagy **F2** megnyitja a kereshető
+szintaxissegédet. A 17 témában minden utasítás, operátor, változószabály, behúzás,
+hibakód és futási korlát megtalálható, 15 másolható programmal. A keresés ékezet és
+kis-/nagybetű nélkül is működik. A segéd írás közben nyitva maradhat; a **Példa másolása**
+gomb után a Kód fülön Ctrl+V-vel illesztheted be a mintát. A másolás önmagában nem
+módosítja vagy futtatja a programot.
+
 ## Futtatás és nyomkövetés
 
 | Művelet | Billentyű | Viselkedés |
@@ -95,6 +106,7 @@ helyzete és a már kibányászott arany nem írja felül a kiinduló térképet
 | Alaphelyzet | Ctrl+R | Robot, térkép és változók visszaállítása |
 | Napló megnyitása | Ctrl+L | Az élő napló megnyitása külső szövegszerkesztőben |
 | Súgó | F1 | Beépített használati útmutató |
+| Szintaxissegéd | F2 | Kereshető MineScript-referencia, másolható kódmintákkal |
 
 A **Lépésköz** beállítás az automatikus futás sorai közötti idő. A while-fej minden
 feltételvizsgálata és a végrehajtott else sora külön lépés. A kiemelés a következő
@@ -111,6 +123,27 @@ hibánál `EOR` zárja. Ha az 1000. feldolgozott sor után újabb sor következn
 `INSTRUCTION_COUNT_LIMIT_EXCEEDED` zárja, `EOR` nélkül.
 
 ## Térkép és kézi irányítás
+
+A **Játéknézet** gomb vagy **F9** a robot szemszögéből mutatja a bányát, retro
+textúrázott falakkal, aranyrögökkel és rövid mozgási/fordulási animációval.
+A kód bal alul, a felülnézeti térkép jobb felül, a kézi vezérlők és a
+Változók/Konzol/Napló fülek jobb alul maradnak. Újabb F9 visszavált a normál editorra.
+A kód, a visszavonási előzmények, a robot és a folyamatban lévő futás megmaradnak.
+
+Kattints a kameraképre a billentyűs kézi vezérléshez:
+
+| Billentyű | Művelet |
+| --- | --- |
+| W / fel nyíl | Egy mező előre |
+| A / bal nyíl | Balfordulat |
+| D / jobb nyíl | Jobbfordulat |
+| E / szóköz | Bányászás az aktuális mezőn |
+| Esc | Fókusz vissza a kódra |
+
+A szerkesztőbe gépelés nem mozgatja a robotot. A kézi billentyűk ugyanúgy
+megszakítják a programot, mint a gombok, és nem írnak új műveletet a futási naplóba.
+A kamera csak megjelenít: nem fedez fel mezőket és nem változtat a játékszabályokon.
+A nyomkövetés, a Blokkok fül és a napló megnyitása mindkét nézetben működik.
 
 A körben látható nyíl a robot iránya, a rombusz az arany, a téglalap a fal.
 Az ismeretlen mezők halványabbak, szaggatott kerettel.

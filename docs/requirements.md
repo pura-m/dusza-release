@@ -22,6 +22,7 @@ A dokumentum teljes szövege és a 7–10. oldal blokkábrái feldolgozva.
 | Hivatalos naplópélda, API-értékek és hibák formátuma (11–12) | core/logger.py, interpreter.py | test_logging.py, test_errors.py |
 | Üres program, EOR, 1000/1001 határ (12) | core/interpreter.py | test_instruction_limit.py |
 | Felfedezés, szenzor mellékhatás nélkül, aranyszámláló (12–13) | core/robot.py, gui/maze_widget.py | test_robot.py, test_gui.py |
+| Kiegészítő belső nézet, közös állapot, megmaradó térkép és szerkesztők | gui/game_view.py, game_workspace.py, raycast.py, main_window.py | test_game_view.py |
 | Kézi irányítás megszakít, nem naplóz (13) | services/execution_controller.py | test_gui.py, test_video.py |
 | Build, AI-dokumentáció, forrás + bináris (13–16) | build.bat, build.md, ai.md, tools/package_project.py | Windows-build és EXE-integráció |
 | results.zip gyökérbeli output fájlok (14–15) | tools/run_batch.py | test_quiet_mode.py |
@@ -45,13 +46,21 @@ A dokumentum teljes szövege és a 7–10. oldal blokkábrái feldolgozva.
   A kézi műveletek maguk soha nem kapnak naplóbejegyzést. A PDF nem ad külön
   megszakításjelölőt; az EOR-t a 11. oldal általános befejezési szabálya indokolja.
 - A fájlban LF sorvéget, UTF-8 kódolást és az utolsó sor után is sortörést használunk.
-- Az alapértelmezett nézet szöveges editor. A PDF 7. és 18. oldala előírja a vizuális
-  blokkos szerkesztést, ezért az teljes funkcionalitással, külön Blokkok fülön megmarad.
+- Az alapértelmezett nézet a Blokkok fül, a PDF 7. és 18. oldalán előírt vizuális
+  blokkos szerkesztéssel. A Kód fül ugyanannak a programnak a szöveges szerkesztője.
   A blokkos módosítások azonnal frissítik a forrást és újraszámozzák a sorokat;
   a szöveges változatból csak sikeres parse után frissül a blokkmodell.
   Hibás szöveg is menthető és újranyitható, de nem futtatható. Ilyenkor a blokkos mód
   le van tiltva, így nem lehet a legutóbbi érvényes AST-t véletlenül futtatni vagy szerkeszteni.
   Mindkét nézet módosításai a szöveges editor közös visszavonási előzményébe kerülnek.
+  A nyomkövetés nem vált át másik szerkesztési módra. Az F2 szintaxissegéd a teljes
+  nyelvet leírja, másolható példákkal; a súgó nem módosítja a futás állapotát.
+- A játéknézet kiegészítő megjelenítés. Ugyanazok a szerkesztőwidgetek kerülnek
+  a kamera fölötti panelekbe; nincs második program, robot vagy futtatómotor.
+  A felülnézeti térkép mindvégig mutatja a robotot, az irányt és a felfedezettséget.
+  A kamera rajzolása nem hívja az isThere függvényt, így nem tár fel új mezőket.
+  A kb. 150 ms-os kameramozgás kizárólag vizuális: a modell és a napló azonnal frissül.
+  A billentyűs mozgás ugyanarra a kézi API-ra jut, mint a gombok.
 
 ## Motor
 

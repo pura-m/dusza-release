@@ -56,12 +56,18 @@ teszteli, minden bemenethez külön folyamatban.
 .\.venv\Scripts\python.exe tools\check_exe.py
 .\.venv\Scripts\python.exe tools\check_exe_gui.py
 .\.venv\Scripts\python.exe tools\capture_gui.py
+.\.venv\Scripts\python.exe tools\capture_game.py
 ```
 
 A GUI-tesztek valódi Qt-widgeteket és eseményhurkot használnak, ablak nélküli
 megjelenítési platformon. A `check_exe_gui.py` kizárólag Windows alatt fut;
 elkülönített, nem látható Windows-asztalon indítja a kész EXE-t, megkeresi a
 főablakot, és normál bezárási üzenettel ellenőrzi a szabályos kilépést.
+
+A kapcsolható játéknézet szintén PySide6/QPainter alapú, külön motor, OpenGL vagy
+további függőség nélkül. A kőfal- és aranygrafikát a program állítja elő;
+nincs letöltendő textúracsomag. A kép retro hatású, legfeljebb 560 pixel széles
+belső renderből skálázódik, a kezelőfelület teljes ablakfelbontáson marad.
 
 A PDF-feldolgozás fejlesztési segédje opcionális, az alkalmazásnak nem függősége:
 

@@ -23,6 +23,12 @@ ez nem tartalmazza a Python, Qt és egyéb külső könyvtárak kódját.
 Az utólagos felületegyszerűsítés és a szöveges editor is AI segítségével készült.
 A kötelező blokkos mód megmaradt; az új szöveges szerkesztést, közös visszavonást,
 félkész program mentését és a hibás kód futtatásának tiltását külön Qt-tesztek ellenőrzik.
+Az AI készítette a kapcsolható belső nézetet, a procedurális grafikát és a hozzá
+tartozó teszteket is. Külön ellenőrzés igazolja a fal mögötti arany takarását,
+a rajzolás mellékhatásmentességét, a nézetváltás állapotmegőrzését és a naplóegyezést.
+Az AI állította vissza elsődlegesnek a blokkos szerkesztőt, a választható szöveges
+mód megtartásával; a kereshető szintaxissegéd szövegét, másolható mintáit és tesztjeit
+is elkészítette.
 
 ## Ellenőrzés
 

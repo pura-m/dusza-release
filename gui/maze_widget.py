@@ -10,6 +10,7 @@ class MazeWidget(QWidget):
         super().__init__(parent)
         self.robot = robot
         self.hide_unknown = False
+        self.compact = False
         self.setMinimumSize(260, 220)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.setAccessibleName('Bánya térképe és robot')
@@ -20,18 +21,22 @@ class MazeWidget(QWidget):
         painter.fillRect(self.rect(), QColor('#111111'))
         robot = self.robot
         rows, cols = robot.maze.rows, robot.maze.cols
-        cell = min((self.width() - 52) / cols, (self.height() - 52) / rows, 82)
+        margin = 16 if self.compact else 52
+        cell = min((self.width() - margin) / cols, (self.height() - margin) / rows, 82)
         origin_x = (self.width() - cell * cols) / 2
-        origin_y = (self.height() - cell * rows) / 2 + 8
+        origin_y = (self.height() - cell * rows) / 2 + (0 if self.compact else 8)
         painter.setFont(QFont('Segoe UI', 9))
         painter.setPen(QColor('#949494'))
-        for col in range(cols):
-            painter.drawText(QRectF(origin_x + col * cell, origin_y - 24, cell, 20), Qt.AlignmentFlag.AlignCenter, str(col + 1))
+        if not self.compact:
+            for col in range(cols):
+                painter.drawText(QRectF(origin_x + col * cell, origin_y - 24, cell, 20), Qt.AlignmentFlag.AlignCenter, str(col + 1))
         for row in range(rows):
-            painter.drawText(QRectF(origin_x - 28, origin_y + row * cell, 22, cell), Qt.AlignmentFlag.AlignCenter, str(row + 1))
+            if not self.compact:
+                painter.drawText(QRectF(origin_x - 28, origin_y + row * cell, 22, cell), Qt.AlignmentFlag.AlignCenter, str(row + 1))
             for col in range(cols):
                 known = (row, col) in robot.discovered
-                rect = QRectF(origin_x + col * cell + 2, origin_y + row * cell + 2, cell - 4, cell - 4)
+                gap = min(2, cell * .05)
+                rect = QRectF(origin_x + col * cell + gap, origin_y + row * cell + gap, cell - 2 * gap, cell - 2 * gap)
                 painter.setPen(Qt.PenStyle.NoPen)
                 painter.setBrush(QColor('#303030' if known else '#1d1d1d'))
                 painter.drawRoundedRect(rect, 4, 4)
@@ -41,7 +46,7 @@ class MazeWidget(QWidget):
                     painter.setPen(QColor('#949494'))
                     painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, '?')
                 elif tile == '#':
-                    inset = max(3, cell * .12)
+                    inset = max(1, cell * .12)
                     painter.setBrush(QColor('#777777' if known else '#414141'))
                     painter.drawRoundedRect(rect.adjusted(inset, inset, -inset, -inset), 2, 2)
                     painter.setPen(QPen(QColor('#555555' if known else '#2c2c2c'), 1.5))

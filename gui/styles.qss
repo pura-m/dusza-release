@@ -11,6 +11,7 @@ QToolBar::separator { background: #333333; width: 1px; margin: 6px; }
 QToolButton { padding: 7px 10px; border: none; border-radius: 3px; background: #242424; }
 QToolButton:hover, QPushButton:hover { background: #353535; }
 QToolButton:pressed, QPushButton:pressed { background: #444444; }
+QToolButton:checked { background: #3b3b34; color: #f2c873; }
 QPushButton { background: #242424; border: 1px solid #444444; border-radius: 3px; padding: 6px 8px; min-height: 18px; }
 QPushButton:focus, QComboBox:focus, QLineEdit:focus { border-color: #b4b4b4; }
 QPushButton:disabled, QToolButton:disabled { color: #949494; background: #171717; border-color: #2a2a2a; }
@@ -44,3 +45,10 @@ QScrollBar::handle:horizontal { background: #444444; min-width: 28px; border-rad
 QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
 QToolTip { background: #2a2a2a; color: #ffffff; border: 1px solid #555555; padding: 5px; }
 QDialog { background: #111111; }
+QListWidget, QTextBrowser { background: #111111; border: 1px solid #333333; selection-background-color: #424242; selection-color: #ffffff; }
+QListWidget::item { padding: 8px 6px; }
+QListWidget::item:selected { background: #343434; color: #f2c873; }
+QListWidget::item:hover { background: #242424; }
+QFrame#gameMap, QFrame#gameEditor, QFrame#gameInspector { background: #111111; border: 1px solid #65604d; }
+QLabel#gamePanelTitle { color: #d4ba84; font-size: 12px; }
+QLabel#gameHint { background: #151a1b; color: #c4c7b9; font-size: 12px; padding: 3px 6px; }
