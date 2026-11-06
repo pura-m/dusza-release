@@ -28,6 +28,15 @@ A dokumentum teljes szövege és a 7–10. oldal blokkábrái feldolgozva.
 | results.zip gyökérbeli output fájlok (14–15) | tools/run_batch.py | test_quiet_mode.py |
 | Bemutató összes művelete (17–19) | examples/, docs/video_checklist.md | test_video.py, test_gui.py |
 | Magyar felület, sötét téma, átméretezés | gui/, docs/design.md | Qt-képernyőképek és GUI-tesztek |
+| design.md szerinti natív megjelenés, tárolt szín, csökkentett kameramozgás | gui/theme.py, appearance.py, game_workspace.py | test_design.py |
+
+## Utólag kapott szervezői pontosítás
+
+Az interpreter és az üzleti logika Pythonban működik, a felület natív PySide6.
+A program nem indít böngészőt vagy más külön alkalmazást. A Ctrl+L a saját
+Napló fülre vált; a napló másolása is az alkalmazáson belül történik.
+Ez az új, külön alkalmazást tiltó előírást követi a korábbi külső naplómegnyitás
+helyett. A naplófájl formátuma és lépésenkénti írása változatlan.
 
 ## Döntések és bizonytalanságok
 

@@ -11,6 +11,10 @@ from PySide6.QtWidgets import (
 )
 
 
+from gui.appearance import dialog_heading
+from gui.theme import Theme
+
+
 @dataclass(frozen=True)
 class Topic:
     title: str
@@ -226,6 +230,9 @@ class SyntaxHelpDialog(QDialog):
         self.setMinimumSize(700, 460)
         self.topic: Topic | None = None
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 24, 24, 24)
+        layout.setSpacing(16)
+        dialog_heading(layout, 'MINE', 'SZINTAXIS', self.close)
         self.search = QLineEdit()
         self.search.setPlaceholderText('Keresés: utasítás, művelet vagy hibakód…')
         self.search.setAccessibleName('Keresés a MineScript szintaxisban')
@@ -239,14 +246,7 @@ class SyntaxHelpDialog(QDialog):
         split.addWidget(self.topics)
         self.browser = QTextBrowser()
         self.browser.setAccessibleName('Szintaxis leírása és másolható példa')
-        self.browser.document().setDefaultStyleSheet('''
-            h2 { font-size: 20px; color: #f2c873; }
-            h3 { font-size: 16px; }
-            p { line-height: 125%; }
-            code, pre { font-family: Consolas; color: #f2c873; }
-            td { border-bottom: 1px solid #333333; }
-            pre { background-color: #1d1d1d; white-space: pre-wrap; }
-        ''')
+        self.browser.document().setDefaultStyleSheet(getattr(parent, 'theme', Theme()).help_css())
         split.addWidget(self.browser)
         split.setSizes([270, 640])
         layout.addWidget(split, 1)
@@ -257,9 +257,6 @@ class SyntaxHelpDialog(QDialog):
         self.copy_button = QPushButton('Példa másolása')
         self.copy_button.clicked.connect(self.copy_example)
         footer.addWidget(self.copy_button)
-        close = QPushButton('Bezárás')
-        close.clicked.connect(self.close)
-        footer.addWidget(close)
         layout.addLayout(footer)
         self.search.textChanged.connect(self.filter_topics)
         self.topics.currentItemChanged.connect(self.show_topic)
@@ -298,3 +295,9 @@ class SyntaxHelpDialog(QDialog):
         if self.topic and self.topic.example:
             QApplication.clipboard().setText(self.topic.example)
             self.copy_button.setText('Másolva')
+
+    def apply_theme(self, theme: Theme) -> None:
+        scroll = self.browser.verticalScrollBar().value()
+        self.browser.document().setDefaultStyleSheet(theme.help_css())
+        self.show_topic(self.topics.currentItem())
+        self.browser.verticalScrollBar().setValue(scroll)

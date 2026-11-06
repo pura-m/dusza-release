@@ -1,24 +1,27 @@
 from pathlib import Path
 import sys
 
-from PySide6.QtCore import Qt, QUrl
-from PySide6.QtGui import QAction, QDesktopServices, QFont
+from PySide6.QtCore import Qt, QSettings
+from PySide6.QtGui import QAction, QFont, QIcon
 from PySide6.QtWidgets import (
     QAbstractItemView, QApplication, QComboBox, QDialog, QFileDialog,
-    QHBoxLayout, QHeaderView, QLabel, QMainWindow, QMessageBox, QPlainTextEdit,
-    QPushButton, QSplitter, QStackedWidget, QTableWidget, QTableWidgetItem, QTabWidget,
-    QTextBrowser, QToolBar, QVBoxLayout, QWidget,
+    QHBoxLayout, QHeaderView, QLabel, QMainWindow, QMenu, QMessageBox, QPlainTextEdit,
+    QProgressBar, QPushButton, QSizePolicy, QSplitter, QTableWidget, QTableWidgetItem,
+    QTabWidget, QTextBrowser, QToolButton, QVBoxLayout, QWidget,
 )
 
 from core.editor import BlockDocument
 from core.errors import SyntaxIssue
 from core.maze import InputDocument, read_input
 from core.runtime import value_text
+from gui.appearance import AppearanceDialog, dialog_heading
 from gui.block_editor import BlockEditor
+from gui.controls import action_button, ExecutionBar
 from gui.game_workspace import GameWorkspace
 from gui.maze_widget import MazeWidget
 from gui.source_view import SourceView
 from gui.syntax_help import SyntaxHelpDialog
+from gui.theme import Theme, load_fonts
 from services.execution_controller import ExecutionController
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,8 +41,13 @@ def text_console(placeholder: str) -> QPlainTextEdit:
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, input_path: Path | None = None, output_path: Path | None = None) -> None:
+    def __init__(self, input_path: Path | None = None, output_path: Path | None = None, *, settings_store=None) -> None:
         super().__init__()
+        load_fonts()
+        self.settings = settings_store or QSettings('MineScript', 'Native')
+        self.theme = Theme(self.settings.value('appearance/accent', '#ffffff'))
+        self.reduced_motion = self.settings.value('appearance/reducedMotion', False, type=bool)
+        self.appearance = None
         self.input_path = input_path or ROOT / 'examples/input_demo.txt'
         self.output_path = output_path or Path.cwd() / 'output.txt'
         self.input_document = read_input(self.input_path)
@@ -49,11 +57,12 @@ class MainWindow(QMainWindow):
         self.execution_source: str | None = None
         self.syntax_help: SyntaxHelpDialog | None = None
         self.controller = ExecutionController(self.input_document.maze, self.output_path, self)
-        self.resize(1280, 800)
+        self.resize(1440, 900)
         self.setMinimumSize(1000, 680)
-        self.setStyleSheet((Path(__file__).parent / 'styles.qss').read_text(encoding='utf-8'))
+        self.setWindowIcon(QIcon(str(ROOT / 'gui/assets/robot.png')))
         self._create_actions()
         self._create_layout()
+        self.apply_theme()
         self.controller.changed.connect(self.refresh)
         self.controller.message.connect(self.show_message)
         self.editor.changed.connect(self.document_changed)
@@ -70,16 +79,17 @@ class MainWindow(QMainWindow):
         action.triggered.connect(callback)
         if shortcut:
             action.setShortcut(shortcut)
+        self.addAction(action)
         return action
 
     def _create_actions(self) -> None:
-        self.open_action = self.action('Megnyitás…', self.open_file, 'Ctrl+O')
+        self.open_action = self.action('Megnyitás', self.open_file, 'Ctrl+O')
         self.save_action = self.action('Mentés', self.save_file, 'Ctrl+S')
         self.save_as_action = self.action('Mentés másként…', lambda: self.save_file(True), 'Ctrl+Shift+S')
-        self.log_action = self.action('Naplófájl megnyitása', self.open_log, 'Ctrl+L')
+        self.log_action = self.action('Napló', self.open_log, 'Ctrl+L')
         self.run_action = self.action('Futtatás', lambda: self.start(False), 'F5')
-        self.debug_action = self.action('Nyomkövetés indítása', lambda: self.start(True), 'F6')
-        self.step_action = self.action('Léptetés', self.step, 'F10')
+        self.debug_action = self.action('Nyomkövetés', lambda: self.start(True), 'F6')
+        self.step_action = self.action('Lépés', self.step, 'F10')
         self.pause_action = self.action('Szünet', self.controller.pause, 'F8')
         self.stop_action = self.action('Leállítás', self.controller.stop, 'Shift+F5')
         self.reset_action = self.action('Alaphelyzet', self.reset, 'Ctrl+R')
@@ -88,65 +98,68 @@ class MainWindow(QMainWindow):
         self.clear_action = self.action('Program törlése', self.clear_program)
         self.game_action = self.action('Játéknézet', self.toggle_game, 'F9')
         self.game_action.setCheckable(True)
-        self.game_action.setToolTip('Belső nézet be/ki (F9). A kód és a futás állapota megmarad.')
         self.help_action = self.action('Használati útmutató', self.show_help, 'F1')
-        self.syntax_help_action = self.action('MineScript szintaxis', self.show_syntax_help, 'F2')
-        file_menu = self.menuBar().addMenu('Fájl')
-        file_menu.addActions([self.open_action, self.save_action, self.save_as_action, self.log_action])
-        file_menu.addSeparator()
-        file_menu.addAction(self.action('Kilépés', self.close, 'Alt+F4'))
-        self.menuBar().addMenu('Szerkesztés').addActions([self.undo_action, self.redo_action, self.clear_action])
-        self.menuBar().addMenu('Nézet').addAction(self.game_action)
-        self.menuBar().addMenu('Futtatás').addActions([
-            self.run_action, self.debug_action, self.step_action,
-            self.pause_action, self.stop_action, self.reset_action,
-        ])
-        self.menuBar().addMenu('Súgó').addActions([self.help_action, self.syntax_help_action])
-        toolbar = QToolBar('Vezérlők', self)
-        toolbar.setMovable(False)
-        toolbar.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
-        self.addToolBar(toolbar)
-        toolbar.addActions([self.open_action, self.save_action])
-        toolbar.addSeparator()
-        toolbar.addActions([self.run_action, self.step_action, self.pause_action, self.stop_action, self.reset_action])
-        toolbar.widgetForAction(self.run_action).setObjectName('runButton')
-        toolbar.addSeparator()
-        toolbar.addAction(self.game_action)
-        toolbar.addSeparator()
-        toolbar.addWidget(QLabel('Lépésköz '))
+        self.syntax_help_action = self.action('Súgó', self.show_syntax_help, 'F2')
+        self.appearance_action = self.action('Megjelenés', self.show_appearance)
+        self.exit_action = self.action('Kilépés', self.close, 'Alt+F4')
         self.speed = QComboBox()
         self.speed.setAccessibleName('Futtatási sebesség')
         for label, interval in [('Azonnal', 0), ('50 ms', 50), ('200 ms', 200), ('500 ms', 500), ('1 s', 1000)]:
             self.speed.addItem(label, interval)
         self.speed.setCurrentIndex(2)
         self.speed.currentIndexChanged.connect(lambda: self.controller.timer.setInterval(self.speed.currentData()))
-        toolbar.addWidget(self.speed)
 
     def _create_layout(self) -> None:
-        root = QWidget()
-        root.setObjectName('workspace')
-        outer = QVBoxLayout(root)
-        outer.setContentsMargins(8, 6, 8, 4)
-        outer.setSpacing(6)
-        self.banner = QLabel()
-        self.banner.setObjectName('errorBanner')
-        self.banner.setWordWrap(True)
-        self.banner.setTextFormat(Qt.TextFormat.PlainText)
-        self.banner.hide()
-        outer.addWidget(self.banner)
-        vertical = QSplitter(Qt.Orientation.Vertical)
-        self.normal_split = vertical
-        vertical.setChildrenCollapsible(False)
-        top = QSplitter(Qt.Orientation.Horizontal)
-        self.top_split = top
-        top.setChildrenCollapsible(False)
+        self.game = GameWorkspace(self.controller.robot)
+        self.setCentralWidget(self.game)
+        header = QHBoxLayout(self.game.header)
+        header.setContentsMargins(0, 0, 0, 0)
+        header.setSpacing(8)
+        brand = QWidget()
+        brand.setMaximumWidth(360)
+        identity = QVBoxLayout(brand)
+        identity.setContentsMargins(0, 0, 0, 0)
+        identity.setSpacing(6)
+        title = QLabel('MINE <span style="font-size:24px; font-weight:300;">//</span> <span style="font-weight:800;">SCRIPT</span>')
+        title.setObjectName('brand')
+        identity.addWidget(title)
+        self.filename = QLabel()
+        self.filename.setTextFormat(Qt.TextFormat.PlainText)
+        self.filename.setObjectName('mutedText')
+        self.filename.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        identity.addWidget(self.filename)
+        header.addWidget(brand, 1)
+        header.addStretch(1)
+        self.header_buttons = []
+        for action in (self.open_action, self.save_action, self.game_action, self.syntax_help_action, self.appearance_action):
+            button = action_button(action)
+            self.header_buttons.append(button)
+            header.addWidget(button, 0, Qt.AlignmentFlag.AlignTop)
+        more = QToolButton()
+        more.setText('...')
+        more.setAccessibleName('További műveletek')
+        more.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        menu = QMenu(more)
+        menu.addActions([self.save_as_action, self.clear_action, self.log_action, self.help_action])
+        menu.addSeparator()
+        menu.addAction(self.exit_action)
+        more.setMenu(menu)
+        header.addWidget(more, 0, Qt.AlignmentFlag.AlignTop)
 
+        editor_heading = QHBoxLayout()
+        for action in (self.undo_action, self.redo_action):
+            editor_heading.addWidget(action_button(action))
+        editor_heading.setSpacing(2)
+        history = QWidget()
+        history.setObjectName('history')
+        history.setLayout(editor_heading)
+        editor_heading.setContentsMargins(0, 0, 0, 0)
         self.editor_tabs = QTabWidget()
-        self.editor_tabs.setMinimumWidth(460)
+        self.editor_tabs.setCornerWidget(history)
         self.source = SourceView(editable=True)
-        block_page = self.block_page = QWidget()
-        block_layout = QVBoxLayout(block_page)
-        block_layout.setContentsMargins(6, 8, 6, 4)
+        self.block_page = QWidget()
+        block_layout = QVBoxLayout(self.block_page)
+        block_layout.setContentsMargins(0, 10, 0, 0)
         self.block_split = QSplitter(Qt.Orientation.Vertical)
         self.block_split.setChildrenCollapsible(False)
         self.editor = BlockEditor(self.document)
@@ -154,106 +167,138 @@ class MainWindow(QMainWindow):
         self.source_preview = SourceView()
         self.source_preview.setMinimumHeight(90)
         self.block_split.addWidget(self.source_preview)
-        self.block_split.setSizes([320, 150])
+        self.block_split.setSizes([350, 110])
         block_layout.addWidget(self.block_split)
-        self.editor_tabs.addTab(block_page, 'Blokkok')
+        self.editor_tabs.addTab(self.block_page, 'Blokkok')
         self.editor_tabs.addTab(self.source, 'Kód')
-        self.editor_tabs.setTabToolTip(0, 'Program építése és módosítása blokkokból.')
-        self.editor_tabs.setTabToolTip(1, 'Ugyanaz a program szövegesen. Szintaxissegéd: F2.')
-        top.addWidget(self.editor_tabs)
+        self.game.editor_layout.addWidget(self.editor_tabs, 1)
+        self.banner = QLabel()
+        self.banner.setObjectName('errorBanner')
+        self.banner.setWordWrap(True)
+        self.banner.setTextFormat(Qt.TextFormat.PlainText)
+        self.banner.hide()
+        self.game.editor_layout.addWidget(self.banner)
+        self.execution_bar = ExecutionBar([self.run_action, self.debug_action, self.step_action,
+                                           self.pause_action, self.stop_action, self.reset_action], self.speed)
+        self.game.editor_layout.addWidget(self.execution_bar)
 
-        right = QWidget()
-        right.setMinimumWidth(340)
-        right_layout = QVBoxLayout(right)
-        self.simulation_layout = right_layout
-        right_layout.setContentsMargins(12, 8, 12, 8)
-        right_layout.setSpacing(8)
         self.dimensions = QLabel()
-        self.dimensions.setObjectName('sectionTitle')
-        right_layout.addWidget(self.dimensions)
-        stats = QHBoxLayout()
-        self.gold_label = QLabel()
-        self.sensor_label = QLabel()
-        stats.addWidget(self.gold_label, 1)
-        stats.addWidget(self.sensor_label, 1)
-        right_layout.addLayout(stats)
+        self.dimensions.setObjectName('mutedText')
+        self.game.map_layout.itemAt(0).widget().setText('BÁNYA // TÉRKÉP')
         self.maze_view = MazeWidget(self.controller.robot)
-        right_layout.addWidget(self.maze_view, 1)
-        legend = QLabel('Rombusz: arany · Négyzet: fal · Halvány: ismeretlen')
-        legend.setObjectName('mutedText')
-        legend.setWordWrap(True)
-        right_layout.addWidget(legend)
+        self.maze_view.setMinimumSize(150, 80)
+        self.game.map_layout.addWidget(self.maze_view, 1)
+        stats = QHBoxLayout()
+        self.gold_label, self.sensor_label = QLabel(), QLabel()
+        for caption, value in [('ARANY', self.gold_label), ('ELŐTTE', self.sensor_label)]:
+            group = QVBoxLayout()
+            group.setSpacing(3)
+            label = QLabel(caption)
+            label.setObjectName('statLabel')
+            value.setObjectName('statValue')
+            group.addWidget(label)
+            group.addWidget(value)
+            stats.addLayout(group, 1)
+        self.game.map_layout.addLayout(stats)
+        self.game.map_layout.addWidget(self.dimensions)
+
         self.manual_panel = QWidget()
         controls = QHBoxLayout(self.manual_panel)
         controls.setContentsMargins(0, 0, 0, 0)
-        self.manual_buttons: dict[str, QPushButton] = {}
+        controls.setSpacing(4)
+        self.manual_buttons = {}
         for name, label in [('left', 'Balra'), ('forward', 'Előre'), ('right', 'Jobbra'), ('mine', 'Bányászás')]:
             button = QPushButton(label)
-            button.setToolTip('Kézi vezérlés: megszakítja a programot, és nem ír a naplóba.')
             button.clicked.connect(lambda checked=False, action=name: self.manual(action))
-            controls.addWidget(button)
+            controls.addWidget(button, 1)
             self.manual_buttons[name] = button
-        right_layout.addWidget(self.manual_panel)
-        top.addWidget(right)
-        top.setSizes([650, 580])
-        top.setStretchFactor(0, 1)
-        top.setStretchFactor(1, 1)
-        vertical.addWidget(top)
-
-        bottom = QSplitter(Qt.Orientation.Horizontal)
-        self.bottom_split = bottom
-        bottom.setChildrenCollapsible(False)
-        bottom.setMinimumHeight(150)
-        self.output_tabs = QTabWidget()
-        self.console = text_console('A print utasítások eredménye.')
-        self.log_view = text_console('A futás naplója.')
-        self.output_tabs.addTab(self.console, 'Konzol')
-        log_page = QWidget()
-        self.log_page = log_page
-        log_layout = QVBoxLayout(log_page)
-        log_layout.setContentsMargins(6, 4, 6, 4)
-        log_button = QPushButton('Naplófájl megnyitása')
-        log_button.clicked.connect(self.open_log)
-        log_layout.addWidget(log_button, 0, Qt.AlignmentFlag.AlignLeft)
+        self.game.inspector_layout.insertWidget(1, self.manual_panel)
+        self.console = text_console('Nincs kimenet')
+        self.log_view = text_console('Nincs napló')
+        self.log_page = QWidget()
+        log_layout = QVBoxLayout(self.log_page)
+        log_layout.setContentsMargins(0, 6, 0, 0)
         log_layout.addWidget(self.log_view)
-        self.output_tabs.addTab(log_page, 'Napló')
-        bottom.addWidget(self.output_tabs)
-        variables_panel = QWidget()
-        self.variables_panel = variables_panel
-        variables_panel.setMinimumWidth(260)
-        variables_layout = QVBoxLayout(variables_panel)
-        variables_layout.setContentsMargins(12, 8, 8, 4)
-        self.variables_title = QLabel('Változók')
-        variables_layout.addWidget(self.variables_title)
+        copy_log = QPushButton('Napló másolása')
+        copy_log.clicked.connect(lambda: QApplication.clipboard().setText(self.log_view.toPlainText()))
+        log_layout.addWidget(copy_log, 0, Qt.AlignmentFlag.AlignRight)
+        self.variables_panel = QWidget()
+        variables_layout = QVBoxLayout(self.variables_panel)
+        variables_layout.setContentsMargins(0, 8, 0, 0)
         self.variables = QTableWidget(0, 3)
         self.variables.setHorizontalHeaderLabels(['Név', 'Típus', 'Érték'])
         self.variables.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self.variables.horizontalHeaderItem(2).setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         self.variables.verticalHeader().hide()
         self.variables.verticalHeader().setDefaultSectionSize(26)
         self.variables.horizontalHeader().setFixedHeight(28)
         self.variables.setShowGrid(False)
         self.variables.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.variables.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        self.variables.setFont(QFont('Consolas', 10))
         variables_layout.addWidget(self.variables)
-        bottom.addWidget(variables_panel)
-        bottom.setSizes([860, 370])
-        vertical.addWidget(bottom)
-        vertical.setSizes([510, 180])
-        self.mode_stack = QStackedWidget()
-        self.mode_stack.addWidget(vertical)
-        self.game = GameWorkspace(self.controller.robot)
+        self.variables_empty = QLabel('Nincs változó')
+        self.variables_empty.setObjectName('mutedText')
+        self.variables_empty.setAlignment(Qt.AlignmentFlag.AlignTop)
+        variables_layout.addWidget(self.variables_empty)
+        self.output_tabs = self.game.inspector
+        self.output_tabs.addTab(self.variables_panel, 'Változók')
+        self.output_tabs.addTab(self.console, 'Konzol')
+        self.output_tabs.addTab(self.log_page, 'Napló')
+        self.output_tabs.setCurrentWidget(self.console)
+        self.status = QLabel()
+        self.status.setObjectName('executionStatus')
+        self.status.setWordWrap(True)
+        self.game.inspector_layout.addWidget(self.status)
+        self.progress_label = QLabel()
+        self.progress_label.setObjectName('progressLabel')
+        self.game.inspector_layout.addWidget(self.progress_label)
+        self.progress = QProgressBar()
+        self.progress.setRange(0, 1000)
+        self.progress.setValue(0)
+        self.progress.setTextVisible(False)
+        self.progress.setFixedHeight(2)
+        self.game.inspector_layout.addWidget(self.progress)
         self.editor_tabs.currentChanged.connect(
-            lambda: self.game.set_block_mode(self.editor_tabs.currentWidget() is self.block_page)
-        )
-        self.game.set_block_mode(self.editor_tabs.currentWidget() is self.block_page)
+            lambda: self.game.set_block_mode(self.editor_tabs.currentWidget() is self.block_page))
         self.game.camera.manual_requested.connect(self.manual)
         self.game.camera.editor_requested.connect(self.focus_code)
-        self.mode_stack.addWidget(self.game)
-        outer.addWidget(self.mode_stack, 1)
-        self.setCentralWidget(root)
-        self.status = QLabel()
-        self.statusBar().addWidget(self.status, 1)
+        self.game.camera.reduced_motion = self.reduced_motion
+
+    def apply_theme(self) -> None:
+        self.setStyleSheet(self.theme.stylesheet())
+        self.maze_view.theme = self.theme
+        self.maze_view.update()
+        self.game.camera.theme = self.theme
+        self.game.camera.update()
+        for source in (self.source, self.source_preview):
+            source.set_theme(self.theme)
+        self.editor.set_theme(self.theme)
+        if self.syntax_help is not None:
+            self.syntax_help.apply_theme(self.theme)
+
+    def set_accent(self, raw: str) -> None:
+        self.theme = Theme(raw)
+        self.settings.setValue('appearance/accent', self.theme.raw)
+        self.settings.sync()
+        self.apply_theme()
+
+    def set_reduced_motion(self, enabled: bool) -> None:
+        self.reduced_motion = enabled
+        self.settings.setValue('appearance/reducedMotion', enabled)
+        self.settings.sync()
+        self.game.camera.reduced_motion = enabled
+        if enabled:
+            self.game.camera.snap_camera()
+
+    def show_appearance(self) -> None:
+        if self.appearance is None:
+            self.appearance = AppearanceDialog(self.theme, self.reduced_motion, self)
+            self.appearance.accent_changed.connect(self.set_accent)
+            self.appearance.motion_changed.connect(self.set_reduced_motion)
+        self.appearance.sync(self.theme.raw)
+        self.appearance.show()
+        self.appearance.raise_()
+        self.appearance.activateWindow()
 
     def focus_code(self) -> None:
         self.editor_tabs.setCurrentWidget(self.source)
@@ -266,47 +311,16 @@ class MainWindow(QMainWindow):
             self.editor.tree.setFocus()
 
     def toggle_game(self, enabled: bool) -> None:
-        # Ugyanazok a widgetek koltoznek at: nincs masodik puffer vagy masodik motor.
-        if enabled == (self.mode_stack.currentWidget() is self.game):
-            return
         self.game_action.setChecked(enabled)
+        self.game_action.setText('Szerkesztőnézet' if enabled else 'Játéknézet')
+        self.maze_view.compact = enabled
+        self.maze_view.update()
+        self.game.set_immersive(enabled)
         if enabled:
-            self.normal_sizes = (self.normal_split.sizes(), self.top_split.sizes(), self.bottom_split.sizes())
-            self.game.editor_layout.addWidget(self.editor_tabs, 1)
-            self.maze_view.setMinimumSize(150, 135)
-            self.maze_view.compact = True
-            self.game.map_layout.addWidget(self.maze_view, 1)
-            self.game.inspector_layout.insertWidget(1, self.manual_panel)
-            self.output_tabs.removeTab(1)
-            self.output_tabs.removeTab(0)
-            self.game.inspector.addTab(self.variables_panel, 'Változók')
-            self.variables_title.hide()
-            self.game.inspector.addTab(self.console, 'Konzol')
-            self.game.inspector.addTab(self.log_page, 'Napló')
-            self.game.inspector.setCurrentIndex(0 if self.controller.active else 1)
-            self.game.camera.set_robot(self.controller.robot)
-            self.mode_stack.setCurrentWidget(self.game)
             self.game.camera.setFocus()
         else:
-            self.top_split.insertWidget(0, self.editor_tabs)
-            self.maze_view.setMinimumSize(260, 220)
-            self.maze_view.compact = False
-            self.simulation_layout.insertWidget(2, self.maze_view, 1)
-            self.simulation_layout.addWidget(self.manual_panel)
-            while self.game.inspector.count():
-                self.game.inspector.removeTab(0)
-            self.output_tabs.addTab(self.console, 'Konzol')
-            self.output_tabs.addTab(self.log_page, 'Napló')
-            self.bottom_split.addWidget(self.variables_panel)
-            self.variables_title.show()
-            self.variables_panel.show()
-            self.mode_stack.setCurrentWidget(self.normal_split)
-            for splitter, sizes in zip((self.normal_split, self.top_split, self.bottom_split), self.normal_sizes):
-                splitter.setSizes(sizes)
             self.focus_editor()
-        self.editor_tabs.show()
-        self.maze_view.show()
-        self.manual_panel.show()
+
 
     def update_edit_actions(self, *_args) -> None:
         editable = not self.controller.active
@@ -347,9 +361,9 @@ class MainWindow(QMainWindow):
         self.maze_view.robot = robot
         self.maze_view.update()
         self.game.camera.set_robot(robot)
-        self.gold_label.setText(f'Arany: {robot.gold} / {robot.maze.gold_count}')
-        self.sensor_label.setText('Előtte: ' + ['üres kamra', 'fal', 'arany'][robot.sensor])
-        self.dimensions.setText(f'Térkép · {robot.maze.rows} × {robot.maze.cols}')
+        self.gold_label.setText(f'{robot.gold} / {robot.maze.gold_count}')
+        self.sensor_label.setText(['Üres kamra', 'Fal', 'Arany'][robot.sensor])
+        self.dimensions.setText(f'{robot.row + 1}. sor // {robot.col + 1}. oszlop // ' + ['ÉSZAK', 'NYUGAT', 'DÉL', 'KELET'][robot.direction])
         self.source.setReadOnly(controller.active)
         self.editor.setEnabled(not controller.active and self.syntax_error is None)
         self.clear_action.setEnabled(not controller.active)
@@ -363,19 +377,24 @@ class MainWindow(QMainWindow):
         self.stop_action.setEnabled(controller.active)
         count = engine.count if engine else 0
         next_line = engine.next_line if engine else None
-        suffix = f' · Következő sor: {next_line}' if next_line is not None else ''
         state = STATE_NAMES[controller.state]
         if self.syntax_error is not None:
             state = 'Hibás forráskód'
         elif engine and self.execution_source != self.source.toPlainText():
             state = 'Program módosítva; indíts új futást'
-        self.status.setText(f'{state} · {count} / 1000 sor{suffix}')
+        self.status.setText(state)
+        self.progress_label.setText(f'{count} / 1000' + (f'    //    SOR {next_line}' if next_line else ''))
+        self.progress.setValue(count)
+        self.filename.setText(self.input_path.name + (' *' if self.source.toPlainText() != self.saved_source else ''))
+        self.filename.setToolTip(str(self.input_path))
         if engine:
             self._set_output(self.console, '\n'.join(engine.runtime.console))
             self._set_output(self.log_view, engine.logger.text)
         else:
             self.console.clear()
         values = engine.runtime.variables if engine else {}
+        self.variables.setVisible(bool(values))
+        self.variables_empty.setVisible(not values)
         self.variables.setRowCount(len(values))
         for row, (name, value) in enumerate(values.items()):
             for col, text in enumerate([name, 'logikai' if type(value) is bool else 'egész', value_text(value)]):
@@ -409,8 +428,7 @@ class MainWindow(QMainWindow):
         try:
             self.execution_source = self.source.toPlainText()
             self.controller.start(self.document.program, debug)
-            if self.game_action.isChecked():
-                self.game.inspector.setCurrentIndex(0 if debug else 1)
+            self.game.inspector.setCurrentWidget(self.variables_panel if debug else self.console)
             return True
         except OSError as exc:
             self.show_message(f'A naplófájl nem hozható létre: {exc}')
@@ -495,22 +513,15 @@ class MainWindow(QMainWindow):
             self.input_path, self.saved_source = path, source
             self.setWindowTitle(f'{path.name}[*] — MineScript')
             self.setWindowModified(False)
-            self.statusBar().showMessage('A térkép és a program mentve.', 4000)
+            self.refresh(follow=False)
+            self.status.setText('A program mentve.')
             return True
         except (OSError, ValueError) as exc:
             self.show_message(f'A mentés nem sikerült: {exc}')
             return False
 
     def open_log(self) -> None:
-        if self.game_action.isChecked():
-            self.game.inspector.setCurrentIndex(2)
-        else:
-            self.output_tabs.setCurrentIndex(1)
-        if self.output_path.exists():
-            if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.output_path.resolve()))):
-                self.show_message('A külső szerkesztő nem nyitható meg. A napló a Napló fülön olvasható.')
-        else:
-            self.show_message('A napló az első futtatáskor jön létre.')
+        self.output_tabs.setCurrentWidget(self.log_page)
 
     def show_syntax_help(self) -> None:
         if self.syntax_help is None:
@@ -524,7 +535,10 @@ class MainWindow(QMainWindow):
         dialog.setWindowTitle('MineScript — használati útmutató')
         dialog.resize(680, 580)
         layout = QVBoxLayout(dialog)
+        layout.setContentsMargins(24, 24, 24, 24)
+        dialog_heading(layout, 'MINE', 'ÚTMUTATÓ', dialog.accept)
         browser = QTextBrowser()
+        browser.document().setDefaultStyleSheet(self.theme.help_css())
         browser.setHtml('''<h2>MineScript</h2>
         <h3>Játéknézet</h3><p><b>F9</b> vagy a Játéknézet gomb: robotkamera be/ki.
         A kód bal alul, a térkép jobb felül, a kézi gombok és a futási panelek jobb alul maradnak.
@@ -558,7 +572,7 @@ class MainWindow(QMainWindow):
         A lépésköz állítható. Futás közben a kód nem módosítható.</p>
         <p>A kiemelés a következő sort mutatja, hiba esetén a hibás sort.
         A while minden feltételvizsgálata és a végrehajtott else külön lépés.
-        A változók alul követhetők. <b>Ctrl+L</b>: a napló megnyitása külső szerkesztőben.
+        A változók a Változók fülön követhetők. <b>Ctrl+L</b>: a napló megnyitása az alkalmazáson belül.
         Minden új futás törli a változókat és felülírja a naplót.
         Az 1000 soros korlát elérése után további utasítás nem hajtható végre.</p>
         <h3>Kézi vezérlés</h3><p>Balra, Előre, Jobbra és Bányászás a térkép alatt.
@@ -567,9 +581,6 @@ class MainWindow(QMainWindow):
         fedezhetők fel. A szenzor kijelzése önmagában nem fedez fel mezőt.</p>
         <h3>Csendes mód</h3><pre>robot.exe -q input_001.txt output_001.txt</pre>''')
         layout.addWidget(browser)
-        close = QPushButton('Bezárás')
-        close.clicked.connect(dialog.accept)
-        layout.addWidget(close)
         dialog.exec()
 
     def closeEvent(self, event) -> None:
@@ -585,7 +596,8 @@ def launch(input_path: str | None, output_path: str | None) -> int:
     app.setApplicationName('MineScript')
     app.setOrganizationName('MineScript')
     app.setStyle('Fusion')
-    app.setFont(QFont('Segoe UI', 10))
+    load_fonts()
+    app.setFont(QFont('Montserrat', 10))
     window = MainWindow(Path(input_path) if input_path else None, Path(output_path) if output_path else None)
     window.show()
     return app.exec()

@@ -4,17 +4,20 @@ from PySide6.QtCore import QRect, QSize, Qt
 from PySide6.QtGui import QColor, QFont, QPainter, QSyntaxHighlighter, QTextCharFormat, QTextCursor, QTextFormat
 from PySide6.QtWidgets import QPlainTextEdit, QTextEdit, QWidget
 
+from gui.theme import Theme
+
 
 class MineHighlighter(QSyntaxHighlighter):
     def highlightBlock(self, text: str) -> None:
         styles = [
-            (r'\b(step|forward|turn|by|mine|here|print|set|to|isThere)\b', '#dedede'),
-            (r'\b(if|else|while|and|or|not)\b', '#f2b33d'),
-            (r'\b(true|false|[0-9]+)\b', '#a5c7bb'),
+            (r'\b(step|forward|turn|by|mine|here|print|set|to|isThere)\b', QFont.Weight.Medium),
+            (r'\b(if|else|while|and|or|not)\b', QFont.Weight.Bold),
+            (r'\b(true|false|[0-9]+)\b', QFont.Weight.Normal),
         ]
-        for pattern, color in styles:
+        for pattern, weight in styles:
             fmt = QTextCharFormat()
-            fmt.setForeground(QColor(color))
+            fmt.setForeground(QColor('#ffffff'))
+            fmt.setFontWeight(weight)
             for match in re.finditer(pattern, text):
                 self.setFormat(match.start(), len(match.group()), fmt)
 
@@ -34,11 +37,14 @@ class LineNumbers(QWidget):
 class SourceView(QPlainTextEdit):
     def __init__(self, parent=None, *, editable: bool = False) -> None:
         super().__init__(parent)
+        self.theme = Theme()
+        self.highlighted_line = None
+        self.line_error = False
         self.setReadOnly(not editable)
         self.setFont(QFont('Consolas', 11))
         self.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
         self.setTabStopDistance(self.fontMetrics().horizontalAdvance(' ') * 2)
-        self.setPlaceholderText('Írd ide a MineScript-programot. Például: step forward 1' if editable else 'A blokkok szöveges forráskódja.')
+        self.setPlaceholderText('Üres program' if editable else 'Üres forráskód')
         self.setAccessibleName('MineScript szöveges forráskód')
         self.numbers = LineNumbers(self)
         self.highlighter = MineHighlighter(self.document())
@@ -122,8 +128,8 @@ class SourceView(QPlainTextEdit):
 
     def paint_numbers(self, event) -> None:
         painter = QPainter(self.numbers)
-        painter.fillRect(event.rect(), QColor('#111111'))
-        painter.setPen(QColor('#949494'))
+        painter.fillRect(event.rect(), QColor('#0c0c0c'))
+        painter.setPen(self.theme.color(.48))
         painter.setFont(self.font())
         block = self.firstVisibleBlock()
         number = block.blockNumber()
@@ -131,16 +137,21 @@ class SourceView(QPlainTextEdit):
         while block.isValid() and top <= event.rect().bottom():
             height = round(self.blockBoundingRect(block).height())
             if block.isVisible() and top + height >= event.rect().top():
+                active = number + 1 == self.highlighted_line
+                painter.setPen(self.theme.color(1 if active else .48))
+                if active:
+                    painter.fillRect(1, top, 3, height, self.theme.color())
                 painter.drawText(0, top, self.numbers.width() - 12, self.fontMetrics().height(), Qt.AlignmentFlag.AlignRight, str(number + 1))
             top += height
             block = block.next()
             number += 1
 
     def highlight_line(self, line: int | None, error: bool = False, *, follow: bool = True) -> None:
+        self.highlighted_line, self.line_error = line, error
         selections = []
         if line is not None:
             selection = QTextEdit.ExtraSelection()
-            selection.format.setBackground(QColor('#46292c' if error else '#343024'))
+            selection.format.setBackground(self.theme.color(.26 if error else .12))
             selection.format.setProperty(QTextFormat.Property.FullWidthSelection, True)
             selection.cursor = QTextCursor(self.document().findBlockByNumber(line - 1))
             selection.cursor.clearSelection()
@@ -149,3 +160,8 @@ class SourceView(QPlainTextEdit):
                 self.setTextCursor(selection.cursor)
                 self.ensureCursorVisible()
         self.setExtraSelections(selections)
+        self.numbers.update()
+
+    def set_theme(self, theme: Theme) -> None:
+        self.theme = theme
+        self.highlight_line(self.highlighted_line, self.line_error, follow=False)

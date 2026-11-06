@@ -53,8 +53,14 @@ a Python-indító `py`, az interpreter pedig `.venv\Scripts\python.exe` néven �
 Bal oldalon alapértelmezetten a **Blokkok** fül nyílik meg. Mellette a **Kód** fülön
 ugyanaz a MineScript-program közvetlenül, szövegként is szerkeszthető.
 Jobbra a térkép, a szenzor, az aranyszámláló és a négy kézi vezérlő látható.
-Alul a konzol, a napló és a változók találhatók. A panelek mérete a köztük lévő
-fogantyúkkal állítható; a fő vezérlők 1000×680 méretnél is elérhetők.
+A jobb alsó panelen a konzol, a napló és a változók fülei találhatók. A blokkfa és
+a forráselőnézet aránya húzással állítható; a fő vezérlők 1000×680 méretnél is elérhetők.
+
+A felület a mellékelt **design.md** alapján készült: fekete hátterek, szögletes
+vezérlők, Montserrat feliratok és fehér alapértelmezett kiemelés. A **Megjelenés**
+gombbal kilenc alapszín, saját hexadecimális szín és csökkentett kameramozgás
+választható. A beállítások megmaradnak a következő indításra. A kód fehér,
+az eredeti robotikon és a bánya színei változatlanok. A program natív Qt-alkalmazás.
 
 Nyisd meg a bemenetet, építsd fel blokkokból vagy írd be a programot, majd válaszd
 a **Futtatás** vagy **Léptetés** gombot. A nyomkövetés megtartja a választott fület.
@@ -87,7 +93,7 @@ Mindkét szerkesztési mód közös visszavonási előzményt használ. A **Ment
 térképet és a szerkesztett programot egy közös bemeneti fájlba írja; a robot aktuális
 helyzete és a már kibányászott arany nem írja felül a kiinduló térképet.
 
-A **Súgó → MineScript szintaxis** menüpont vagy **F2** megnyitja a kereshető
+A fejléc **Súgó** gombja vagy **F2** megnyitja a kereshető
 szintaxissegédet. A 17 témában minden utasítás, operátor, változószabály, behúzás,
 hibakód és futási korlát megtalálható, 15 másolható programmal. A keresés ékezet és
 kis-/nagybetű nélkül is működik. A segéd írás közben nyitva maradhat; a **Példa másolása**
@@ -104,13 +110,13 @@ módosítja vagy futtatja a programot.
 | Szünet / folytatás | F8 | A folyamatban lévő futás megállítása / folytatása |
 | Leállítás | Shift+F5 | A futás megszakítása és a napló lezárása |
 | Alaphelyzet | Ctrl+R | Robot, térkép és változók visszaállítása |
-| Napló megnyitása | Ctrl+L | Az élő napló megnyitása külső szövegszerkesztőben |
+| Napló megnyitása | Ctrl+L | Az élő Napló fül kiválasztása az alkalmazáson belül |
 | Súgó | F1 | Beépített használati útmutató |
 | Szintaxissegéd | F2 | Kereshető MineScript-referencia, másolható kódmintákkal |
 
 A **Lépésköz** beállítás az automatikus futás sorai közötti idő. A while-fej minden
 feltételvizsgálata és a végrehajtott else sora külön lépés. A kiemelés a következő
-végrehajtandó sort jelzi; hibánál a hibás sor piros hátteret kap. Befejezéskor az
+végrehajtandó sort jelzi; hibánál a hibás sor erősebb kiemelést és külön hibaüzenetet kap. Befejezéskor az
 utolsó feldolgozott sor marad kiemelve.
 
 Az aktuális futás alatt egyik szerkesztő sem módosítható. A **Leállítás** után újra
@@ -118,7 +124,7 @@ szerkeszthető. Egy új **Futtatás** vagy **Nyomkövetés** mindig elölről in
 a **Folytatás** megőrzi az aktuális állapotot.
 
 Minden új futás felülírja a megadott naplófájlt. A napló lépésenként kiüríti a
-fájlpuffert, ezért külső szerkesztőből is követhető. Normál befejezésnél és futási
+fájlpuffert, és az alkalmazás Napló fülén követhető, illetve másolható. Normál befejezésnél és futási
 hibánál `EOR` zárja. Ha az 1000. feldolgozott sor után újabb sor következne,
 `INSTRUCTION_COUNT_LIMIT_EXCEEDED` zárja, `EOR` nélkül.
 
@@ -146,9 +152,9 @@ A kamera csak megjelenít: nem fedez fel mezőket és nem változtat a játéksz
 A nyomkövetés, a Blokkok fül és a napló megnyitása mindkét nézetben működik.
 
 A robotot a csapat által megadott kép (`gui/assets/robot.png`) jelöli a térképen
-és a játéknézet minitérképén. A karakter mellett lévő sárga nyíl mutatja az irányát;
+és a játéknézet minitérképén. A karakter mellett lévő nyíl mutatja az irányát;
 a rombusz az arany, a téglalap a fal. Az ikon az EXE-be is be van csomagolva.
-Az ismeretlen mezők halványabbak, szaggatott kerettel.
+Az ismeretlen mezők halványabbak.
 A meglátogatott vagy `isThere` hívással megvizsgált mező felfedezett.
 A szenzor kijelzése önmagában nem módosítja a felfedezettséget.
 

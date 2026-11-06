@@ -10,7 +10,9 @@
   látható pontos modellazonosító: `________________`; Codex kliensverzió: `________________`.
 - Alkalmazott helyi készség: `design-taste-frontend` (tasteskill v2), az
   alkalmazásképernyőkre vonatkozó rész. A kiválasztott stílus neve: `True-black flat`;
-  a véletlenszám-generátor kezdőértéke: 1087760520. A felület natív Qt-megvalósítás,
+  a legutóbbi áttervezés véletlenszám-generátorának kezdőértéke: 421685703.
+  A csapat által megadott `design.md` előírásai elsőbbséget kaptak a készség
+  általános stílusajánlásaival szemben. A felület natív Qt-megvalósítás,
   saját rajzolt térképpel.
 
 ## Felhasználás és arány
@@ -32,6 +34,14 @@ a rajzolás mellékhatásmentességét, a nézetváltás állapotmegőrzését �
 Az MI állította vissza elsődlegesnek a blokkos szerkesztőt, a választható szöveges
 mód megtartásával; a kereshető szintaxissegéd szövegét, másolható mintáit és tesztjeit
 is elkészítette.
+
+A 2026. november 7-i natív áttervezés szintén MI segítségével készült: az MI
+a csapat által átadott `design.md` alapján átírta a panelek elrendezését,
+a stíluslapot és a párbeszédablakokat, színválasztást és csökkentett kameramozgást
+adott hozzá. A Montserrat külső, OFL-licencű betűkészlet, nem MI-vel előállított
+grafika. A robotkép és az interpreter forrása ebben az áttervezésben nem változott.
+A követelményekhez kapcsolódó működést és az új felületi állapotokat tesztek,
+valódi Qt-képernyőképek és a csomagolt Windows-alkalmazás ellenőrzése fedik le.
 
 ## Ellenőrzés
 

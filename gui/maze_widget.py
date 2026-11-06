@@ -5,12 +5,14 @@ from PySide6.QtGui import QColor, QFont, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from core.robot import Robot
+from gui.theme import Theme
 
 
 class MazeWidget(QWidget):
     def __init__(self, robot: Robot, parent=None) -> None:
         super().__init__(parent)
         self.robot = robot
+        self.theme = Theme()
         self.robot_icon = QPixmap(str(Path(__file__).parent / 'assets/robot.png'))
         self.hide_unknown = False
         self.compact = False
@@ -21,20 +23,23 @@ class MazeWidget(QWidget):
     def paintEvent(self, event) -> None:
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.fillRect(self.rect(), QColor('#111111'))
         robot = self.robot
         rows, cols = robot.maze.rows, robot.maze.cols
-        margin = 16 if self.compact else 52
-        cell = min((self.width() - margin) / cols, (self.height() - margin) / rows, 82)
-        origin_x = (self.width() - cell * cols) / 2
-        origin_y = (self.height() - cell * rows) / 2 + (0 if self.compact else 8)
-        painter.setFont(QFont('Segoe UI', 9))
-        painter.setPen(QColor('#949494'))
+        margin_x, margin_y = (16, 16) if self.compact else (36, 32)
+        cell = min((self.width() - margin_x) / cols, (self.height() - margin_y) / rows, 82)
+        origin_x = (self.width() - cell * cols) / 2 + (0 if self.compact else 10)
+        origin_y = (self.height() - cell * rows) / 2 + (0 if self.compact else 10)
+        font = QFont('Montserrat')
+        font.setPixelSize(10 if cell < 20 else 12)
+        painter.setFont(font)
+        painter.setPen(self.theme.color(.48))
         if not self.compact:
             for col in range(cols):
-                painter.drawText(QRectF(origin_x + col * cell, origin_y - 24, cell, 20), Qt.AlignmentFlag.AlignCenter, str(col + 1))
+                if cell >= 16 or col in (0, cols - 1):
+                    painter.drawText(QRectF(origin_x + col * cell - 8, origin_y - 22, cell + 16, 18), Qt.AlignmentFlag.AlignCenter, str(col + 1))
         for row in range(rows):
-            if not self.compact:
+            if not self.compact and (cell >= 16 or row in (0, rows - 1)):
+                painter.setPen(self.theme.color(.48))
                 painter.drawText(QRectF(origin_x - 28, origin_y + row * cell, 22, cell), Qt.AlignmentFlag.AlignCenter, str(row + 1))
             for col in range(cols):
                 known = (row, col) in robot.discovered
@@ -42,16 +47,16 @@ class MazeWidget(QWidget):
                 rect = QRectF(origin_x + col * cell + gap, origin_y + row * cell + gap, cell - 2 * gap, cell - 2 * gap)
                 painter.setPen(Qt.PenStyle.NoPen)
                 painter.setBrush(QColor('#303030' if known else '#1d1d1d'))
-                painter.drawRoundedRect(rect, 4, 4)
+                painter.drawRect(rect)
                 tile = robot.cells[row][col]
                 center = rect.center()
                 if self.hide_unknown and not known:
-                    painter.setPen(QColor('#949494'))
+                    painter.setPen(self.theme.color(.48))
                     painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, '?')
                 elif tile == '#':
                     inset = max(1, cell * .12)
                     painter.setBrush(QColor('#777777' if known else '#414141'))
-                    painter.drawRoundedRect(rect.adjusted(inset, inset, -inset, -inset), 2, 2)
+                    painter.drawRect(rect.adjusted(inset, inset, -inset, -inset))
                     painter.setPen(QPen(QColor('#555555' if known else '#2c2c2c'), 1.5))
                     painter.drawLine(QPointF(rect.left() + inset, center.y()), QPointF(rect.right() - inset, center.y()))
                 elif tile == '@':
@@ -61,15 +66,11 @@ class MazeWidget(QWidget):
                 elif known and (row, col) != (robot.row, robot.col):
                     painter.setBrush(QColor('#666666'))
                     painter.drawEllipse(center, 2, 2)
-                if not known and not self.hide_unknown:
-                    painter.setPen(QPen(QColor('#363636'), 1, Qt.PenStyle.DotLine))
-                    painter.setBrush(Qt.BrushStyle.NoBrush)
-                    painter.drawRoundedRect(rect, 4, 4)
         center = QPointF(origin_x + (robot.col + .5) * cell, origin_y + (robot.row + .5) * cell)
         painter.save()
         painter.translate(center)
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor('#66614f'))
+        painter.setBrush(QColor('#494949'))
         radius = cell * .43
         painter.drawEllipse(QPointF(0, 0), radius, radius)
         if not self.robot_icon.isNull():
@@ -82,7 +83,7 @@ class MazeWidget(QWidget):
                                self.robot_icon, QRectF(self.robot_icon.rect()))
         painter.rotate(-90 * robot.direction)
         painter.setPen(QPen(QColor('#111111'), max(.6, cell * .018)))
-        painter.setBrush(QColor('#f2b33d'))
+        painter.setBrush(self.theme.color())
         painter.drawPolygon(QPolygonF([
             QPointF(0, -cell * .49), QPointF(cell * .12, -cell * .28),
             QPointF(-cell * .12, -cell * .28),

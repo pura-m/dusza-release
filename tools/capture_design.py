@@ -1,0 +1,84 @@
+"""A natív redesign tényleges Qt-ablakai, elkülönített megjelenítési beállításokkal."""
+import os
+from pathlib import Path
+import sys
+
+os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from PySide6.QtCore import QSettings
+from PySide6.QtGui import QFontDatabase
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication
+from gui.block_widgets import BlockDialog
+from gui.main_window import MainWindow
+
+
+def main():
+    app = QApplication([])
+    app.setStyle('Fusion')
+    for filename in ('segoeui.ttf', 'consola.ttf'):
+        path = Path(os.environ.get('WINDIR', 'C:/Windows')) / 'Fonts' / filename
+        if path.exists():
+            QFontDatabase.addApplicationFont(str(path))
+    folder = ROOT / '.work/redesign/after'
+    folder.mkdir(parents=True, exist_ok=True)
+    settings = QSettings(str(folder / 'appearance.ini'), QSettings.Format.IniFormat)
+    settings.clear()
+    window = MainWindow(ROOT / 'examples/input_video_complete.txt', folder / 'output.txt', settings_store=settings)
+    window.show()
+
+    def capture(name, widget=window):
+        QTest.qWait(80)
+        widget.grab().save(str(folder / name))
+
+    for width, height in [(1000, 680), (1440, 900), (1920, 1080), (3440, 1440)]:
+        window.resize(width, height)
+        for immersive, mode in [(False, 'workspace'), (True, 'game')]:
+            window.toggle_game(immersive)
+            window.editor_tabs.setCurrentWidget(window.block_page)
+            capture(f'{mode}_blocks_{width}.png')
+            window.focus_code()
+            capture(f'{mode}_code_{width}.png')
+    window.resize(1440, 900)
+    window.toggle_game(False)
+    window.start(True)
+    for _ in range(18):
+        window.step()
+    capture('debug.png')
+    while window.controller.active:
+        window.step()
+    window.output_tabs.setCurrentWidget(window.console)
+    capture('completed.png')
+    window.show_syntax_help()
+    capture('help.png', window.syntax_help)
+    window.syntax_help.resize(700, 460)
+    window.syntax_help.search.setText('E_BAD_ARG')
+    capture('help_small.png', window.syntax_help)
+    window.syntax_help.close()
+    dialog = BlockDialog('set', parent=window)
+    dialog.show()
+    capture('block_dialog.png', dialog)
+    dialog.close()
+    window.show_appearance()
+    capture('appearance.png', window.appearance)
+    window.set_accent('#a855f7')
+    window.appearance.sync(window.theme.raw)
+    capture('appearance_purple.png', window.appearance)
+    window.appearance.close()
+    capture('accent.png')
+    window.set_accent('#ffffff')
+    window.source.replace_source('set count to\n')
+    window.resize(1000, 680)
+    capture('syntax_error.png')
+    window.source.replace_source('')
+    window.reset()
+    capture('empty.png')
+    window.source.replace_source(window.saved_source)
+    window.close()
+    print(folder)
+
+
+if __name__ == '__main__':
+    main()

@@ -1,31 +1,32 @@
 # Ellenőrzési jegyzőkönyv
 
-Dátum: **2026. november 6.** Környezet: Windows 11 x64, CPython 3.12.10,
+Dátum: **2026. november 7.** Környezet: Windows 11 x64, CPython 3.12.10,
 PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 
 ## Ténylegesen lefuttatott ellenőrzések
 
 | Ellenőrzés | Eredmény |
 | --- | --- |
-| `python -m pytest -q` a kiadási mappában | **222 passed in 11.87s**, nincs kihagyott vagy sikertelen teszt |
-| `build.bat` teljes telepítés/teszt/build folyamata | Sikeres; későbbi javítások után a végleges EXE ugyanazzal a PyInstaller-konfigurációval újraépítve |
+| `python -m pytest -q` a kiadási mappában | **247 passed in 17.22s**, nincs kihagyott vagy sikertelen teszt |
+| `build.bat` teljes telepítés/teszt/build folyamata | Sikeres; a teljes tesztkészlet után elkészült a végleges EXE |
 | `tools/check_exe.py` a végleges binárison | **15 sikeres integrációs eset**, teljes naplóegyezés, 0 kilépési kód, üres stdout/stderr |
 | Önálló EXE a forrásfától elkülönítve | Az EXE-t ideiglenes mappába másolva, onnan futott mind a 15 eset |
 | `tools/check_exe_gui.py` a végleges binárison | Valódi Windows Qt-főablak létrejött, WM_CLOSE után szabályos kilépés **0** kóddal |
-| Tömeges futtatás Python-motorral | 2 bemenet, ZIP gyökerében 2 megfelelő nevű kimenet |
-| Tömeges futtatás `--exe dist/robot.exe` módban | Ugyanaz a 2 bemenet, a kimenetek bájtról bájtra egyeznek a Python-futáséval és az elvárt eredménnyel |
-| `tools/capture_gui.py` | Tizenhárom tényleges Qt-képernyőkép: normál nézetek, blokkos nyomkövetés és a szintaxissegéd két méretben |
-| `tools/capture_game.py` | Tíz további Qt-képernyőkép: 3 ablakméret, nyomkövetés, kész futás, fordulás, blokkok két méretben, hibás kód és visszaváltás |
+| Tömeges futtatás regressziós tesztjei | A teljes pytest-futásban: fájlnevek, számozás, ZIP-gyökér, korábbi ZIP megőrzése hiba esetén |
+| `tools/capture_design.py` | **26** tényleges Qt-képernyőkép: 4 méret × 2 nézet × 2 editor, továbbá nyomkövetés, kész futás, két súgóméret, blokkablak, megjelenés két színnel, színezett munkafelület, hibás és üres kód |
 | Szintaxissegéd példái | Mind a 15 másolható program sikeresen fut; a kiírt értékek egyeznek a magyarázattal |
 | Belső nézet szélső térképméretekkel | 1×1 és 15×15 térkép sikeresen kirajzolva; a felfedezettség változatlan |
 | PDF bemutatóprogram | 64 feldolgozott sor, 4 arany, konzol `4`, végpozíció (3,9), szenzor fal |
 | PDF kézi vezérlés | A controlleren át az összes **8** arany begyűjtve, falnál megáll, kézi műveletek nem bővítik a naplót |
-| `dist/project.zip` beadandócsomag | 74 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
+| `dist/project.zip` beadandócsomag | 83 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
 | Egyedi robotikon | A csapat PNG-je változatlan bájtokkal szerepel a forrásban és az EXE-ben; normál térképen és minitérképen ellenőrzött megjelenítés |
+| Betűkészlet és stílus az EXE-ben | Montserrat TTF, OFL-licenc, robotkép és QSS bájtról bájtra egyezik a forrással; nincs WebEngine/Chromium a binárisban |
+| Színek és beállítások | 13 szín kontrasztja, saját hexérték mentése, hibás bevitel visszautasítása, újranyitás, csökkentett kameramozgás |
+| Ablakgeometria | 4 ablakméret × 2 nézet: panelütközés, fejléc, futásvezérlők, sebesség és kézi gombok ellenőrzése |
 
 A GUI-indítási ellenőrzés külön, nem látható Windows-asztalt hozott létre;
 nem nyúlt a felhasználó meglévő ablakaihoz. A Qt-widget tesztek és a képernyőképek
-offscreen platformon futottak, explicit betöltött rendszerfontokkal.
+offscreen platformon futottak, helyi Montserrat és explicit betöltött rendszerfontokkal.
 
 ## A tesztek által lefedett követelmények
 
@@ -65,12 +66,15 @@ offscreen platformon futottak, explicit betöltött rendszerfontokkal.
 - `-q` külön folyamatban és `python -S` mellett, elérhető külső Python-csomagok nélkül.
 - Tömeges feldolgozás: fájlnevek, ZIP-gyökér, kihagyásmentes számozás,
   korábbi ZIP megőrzése feldolgozási hiba esetén.
+- Témaváltás közben megmaradó interpreter, robotállapot, forrás, kurzor és napló.
+- Betöltött Montserrat betűcsalád és magyar ékezetes karakterek.
+- Az alkalmazáson belüli naplómegnyitás nem indít külső programot.
 
 ## Végleges bináris
 
 - Fájl: `dist/robot.exe`
-- Méret: **46 769 160 bájt**
-- SHA-256: `6E62C53C9E44D42904A97FA658C3D481C73B9575EF4A6D83E92F5B715CD2B6BB`
+- Méret: **47 080 338 bájt**
+- SHA-256: `9CD98ED5212C262DF39A477C273CD96362812C50345409F35440A57A1BA8DD8E`
 
 A kiadási mappa forrásaiból újraépített EXE-n mind a 15 integrációs esetet és a Windows GUI
 indítási/bezárási ellenőrzését ismét lefuttattuk; minden ellenőrzés sikeres.
@@ -79,20 +83,23 @@ indítási/bezárási ellenőrzését ismét lefuttattuk; minden ellenőrzés si
 A `dusza-release` önálló Git-repó. A források, tesztek és dokumentáció mellett
 a `dist/robot.exe` és a `dist/project.zip` is verziókövetett. A virtuális környezet,
 gyorsítótárak, ideiglenes munkafájlok és futási naplók nem részei a kiadásnak.
-Az `ai.md` nyilatkozat az utólagos felületegyszerűsítést és játéknézetet is tartalmazza.
+Az `ai.md` nyilatkozat a natív áttervezést is tartalmazza. A `core/` és `services/`
+Python-fájljai az áttervezés előtti 5e7de98 commithoz képest változatlanok.
 
 ## Képernyőképek és használhatóság
 
-Megtekintett képek: 1000×680, 1080×720, 1440×900 és 1920×1080 szöveges editor;
-1440×900 nyomkövetési és befejezett állapot; 1000×680 és 1440×900 blokkos nézet;
-1000×680 hibás és üres program. A feliratok olvashatók, a szenzor és aranyszámláló
+Rögzített méretek: 1000×680, 1440×900, 1920×1080 és 3440×1440, szöveges és
+blokkos szerkesztővel, normál és játéknézetben. Megtekintettük a kis és normál
+ablakokat, az ultraszéles képet, a hibaállapotot, a súgót és a beállításokat.
+Külön rögzített a 1440×900 nyomkövetés és befejezett futás, illetve a
+1000×680 hibás és üres program. A szenzor és aranyszámláló
 a modellből frissül. A kézi vezérlés minden vizsgált méretnél a képernyőn marad.
 Hosszú programnál a kód és a blokkfa, kis ablakban a változólista görgethető.
 A szintaxissegéd 940×650 és 700×460 méretben ellenőrzött; témalistája és tartalma
 görgethető. Képernyőkép: [szintaxissegéd](images/szintaxis.png).
-A belső nézet 1000×680, 1440×900 és 1920×1080 méretben is ellenőrzött.
+A belső nézet geometriája mind a négy méretben ellenőrzött.
 A kód bal alul, a térkép jobb felül, a kézi vezérlés és a futási fülek jobb alul
-látszanak. A normál nézetre visszatérés után a változótábla ismét látható.
+látszanak. A változók mindkét nézet Változók fülén elérhetők.
 Hibás kód mellett is elérhető a nézetváltás, a futtatás viszont letiltott.
 Blokkos módban a játék szerkesztőpanelje magasabb; a legkisebb ablakban is legalább
 három blokk sora és az élő forrásnézet egyszerre elérhető.

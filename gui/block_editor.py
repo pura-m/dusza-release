@@ -10,6 +10,7 @@ from core.editor import BlockDocument, locate
 from core.errors import SyntaxIssue
 from core.serializer import statement_text
 from gui.block_widgets import BlockDialog, KINDS
+from gui.theme import Theme
 
 
 class BlockEditor(QWidget):
@@ -19,9 +20,10 @@ class BlockEditor(QWidget):
     def __init__(self, document: BlockDocument, parent=None) -> None:
         super().__init__(parent)
         self.document = document
+        self.theme = Theme()
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(10)
+        layout.setSpacing(8)
         controls = QHBoxLayout()
         self.add_button = QPushButton('Új blokk')
         self.add_button.setToolTip('Válassz egy utasítást, majd add meg a paramétereit.')
@@ -48,9 +50,10 @@ class BlockEditor(QWidget):
         layout.addLayout(controls)
         self.tree = QTreeWidget()
         self.tree.setHeaderLabels(['Sor', 'Programblokkok'])
-        self.tree.setColumnWidth(0, 52)
+        self.tree.setHeaderHidden(True)
+        self.tree.setColumnWidth(0, 36)
         self.tree.setTreePosition(1)
-        self.tree.setIndentation(22)
+        self.tree.setIndentation(18)
         self.tree.setFont(QFont('Consolas', 11))
         self.tree.setUniformRowHeights(True)
         self.tree.setAnimated(False)
@@ -60,7 +63,7 @@ class BlockEditor(QWidget):
         self.tree.itemSelectionChanged.connect(self.selection_changed)
         self.tree.itemDoubleClicked.connect(lambda *_: self.edit_dialog())
         layout.addWidget(self.tree, 1)
-        self.empty = QLabel('A program még üres. Az „Új blokk” menüvel kezdd el az építést.')
+        self.empty = QLabel('Üres program')
         self.empty.setObjectName('mutedText')
         self.empty.setWordWrap(True)
         layout.addWidget(self.empty)
@@ -87,34 +90,49 @@ class BlockEditor(QWidget):
             for node in nodes:
                 item = QTreeWidgetItem(parent, [str(node.line), statement_text(node)])
                 item.setData(0, Qt.ItemDataRole.UserRole, node.line)
-                item.setForeground(0, QColor('#949494'))
-                item.setForeground(1, QColor('#f2b33d' if node.kind in ('if', 'while') else '#ededed'))
+                item.setForeground(0, self.theme.color(.48))
+                item.setForeground(1, QColor('#ffffff'))
                 item.setToolTip(1, 'Dupla kattintás: paraméterek módosítása. A beszúrás helyét fent választhatod ki.')
                 item.setFont(1, font)
                 if node.kind in ('if', 'while'):
+                    control_font = QFont(font)
+                    control_font.setBold(True)
+                    item.setFont(1, control_font)
                     append(node.body, item)
                     if not node.body:
-                        slot = QTreeWidgetItem(item, ['', 'Üres törzs — ide is beszúrhatsz'])
+                        slot = QTreeWidgetItem(item, ['', 'Üres törzs'])
                         slot.setData(0, Qt.ItemDataRole.UserRole, node.line)
                         slot.setData(1, Qt.ItemDataRole.UserRole, 'body')
-                        slot.setForeground(1, QColor('#949494'))
+                        slot.setForeground(1, self.theme.color(.48))
                 if node.otherwise is not None:
                     branch = QTreeWidgetItem(item, [str(node.else_line), 'else'])
                     branch.setData(0, Qt.ItemDataRole.UserRole, node.line)
                     branch.setData(1, Qt.ItemDataRole.UserRole, 'else')
-                    branch.setForeground(1, QColor('#f2b33d'))
+                    branch.setForeground(1, QColor('#ffffff'))
                     append(node.otherwise, branch)
                     if not node.otherwise:
-                        slot = QTreeWidgetItem(branch, ['', 'Üres else ág — ide is beszúrhatsz'])
+                        slot = QTreeWidgetItem(branch, ['', 'Üres else ág'])
                         slot.setData(0, Qt.ItemDataRole.UserRole, node.line)
                         slot.setData(1, Qt.ItemDataRole.UserRole, 'else')
-                        slot.setForeground(1, QColor('#949494'))
+                        slot.setForeground(1, self.theme.color(.48))
                 if node.line == select_line:
                     self.tree.setCurrentItem(item)
         append(self.document.program.statements, self.tree)
         self.tree.expandAll()
         self.empty.setVisible(not self.document.program.statements)
         self.selection_changed()
+
+    def set_theme(self, theme: Theme) -> None:
+        self.theme = theme
+        def recolor(parent):
+            for i in range(parent.childCount()):
+                item = parent.child(i)
+                item.setForeground(0, theme.color(.48))
+                if item.text(1).startswith('Üres '):
+                    item.setForeground(1, theme.color(.48))
+                recolor(item)
+        recolor(self.tree.invisibleRootItem())
+        self.tree.viewport().update()
 
     def apply(self, operation) -> None:
         try:

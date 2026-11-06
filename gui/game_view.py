@@ -3,12 +3,13 @@ from math import atan2, cos, hypot, pi, sin, tan
 from random import Random
 
 from PySide6.QtCore import QElapsedTimer, QPointF, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QImage, QLinearGradient, QPainter, QPen, QPolygonF
+from PySide6.QtGui import QColor, QImage, QLinearGradient, QPainter, QPen, QPolygonF
 from PySide6.QtWidgets import QWidget
 
 from core.maze import DELTAS
 from core.robot import Robot
 from gui.raycast import cast_ray
+from gui.theme import Theme
 
 
 def wall_texture() -> QImage:
@@ -65,6 +66,8 @@ class GameView(QWidget):
 
     def __init__(self, robot: Robot, parent=None) -> None:
         super().__init__(parent)
+        self.theme = Theme()
+        self.reduced_motion = False
         self.robot = robot
         self.camera = self.pose(robot)
         self.target = self.camera
@@ -92,7 +95,7 @@ class GameView(QWidget):
         self.robot = robot
         if target != self.target or replaced:
             self.target = target
-            if self.isVisible() and not replaced:
+            if self.isVisible() and not replaced and not self.reduced_motion:
                 self.origin = self.camera
                 self.clock.start()
                 self.animation.start()
@@ -107,7 +110,7 @@ class GameView(QWidget):
 
     def animate(self) -> None:
         fraction = min(1., self.clock.elapsed() / 150)
-        weight = fraction * fraction * (3 - 2 * fraction)
+        weight = 1 - (1 - fraction) ** 3
         x, y, angle = self.origin
         tx, ty, ta = self.target
         turn = atan2(sin(ta - angle), cos(ta - angle))
@@ -242,19 +245,14 @@ class GameView(QWidget):
             self.cached_key = key
         painter = QPainter(self)
         painter.drawImage(self.rect(), self.cached_frame)
-        # HUD teljes felbontason, hogy a pixelgrafika mellett a feliratok olvashatok legyenek.
-        painter.fillRect(QRectF(18, 18, 310, 88), QColor(10, 15, 17, 230))
-        painter.setFont(QFont('Consolas', 11, QFont.Weight.Bold))
-        painter.setPen(QColor('#f2c873'))
-        direction = ['ÉSZAK', 'NYUGAT', 'DÉL', 'KELET'][self.robot.direction]
-        painter.drawText(32, 42, f'ROBOTKAMERA  /  {direction}')
-        painter.setFont(QFont('Segoe UI', 10))
-        painter.setPen(QColor('#e4e6df'))
-        painter.drawText(32, 66, f'Arany: {self.robot.gold} / {self.robot.maze.gold_count}    Előtte: ' + ['üres', 'fal', 'arany'][self.robot.sensor])
-        hint = 'Arany van alattad · E: bányászás' if self.robot.cells[self.robot.row][self.robot.col] == '@' else f'{self.robot.row + 1}. sor · {self.robot.col + 1}. oszlop'
-        painter.setPen(QColor('#b5bdb7'))
-        painter.drawText(32, 89, hint)
-        painter.setPen(QPen(QColor(231, 218, 178, 140), 1))
+        # Az állapot a közös térképpanelben látható; csak a célkereszt marad a képen.
+        shade = QLinearGradient(0, 0, 0, self.height())
+        shade.setColorAt(0, QColor(0, 0, 0, 150))
+        shade.setColorAt(.30, QColor(0, 0, 0, 0))
+        shade.setColorAt(.72, QColor(0, 0, 0, 0))
+        shade.setColorAt(1, QColor(0, 0, 0, 140))
+        painter.fillRect(self.rect(), shade)
+        painter.setPen(QPen(self.theme.color(.55), 1))
         center_x, center_y = self.width() // 2, int(self.height() * .46)
         painter.drawLine(center_x - 6, center_y, center_x - 2, center_y)
         painter.drawLine(center_x + 2, center_y, center_x + 6, center_y)

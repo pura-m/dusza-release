@@ -97,10 +97,11 @@ def test_toggle_preserves_live_execution_buffer_history_and_widgets(game_window,
     code = window.source.toPlainText()
     cursor = window.source.textCursor().position()
     log = window.output_path.read_bytes()
+    parents = [widget.parentWidget() for widget in (window.editor_tabs, window.maze_view, window.variables_panel)]
     for _ in range(3):
         window.game_action.trigger()
         app.processEvents()
-        assert window.mode_stack.currentWidget() is window.game
+        assert window.game.immersive and window.game.camera.isVisible()
         assert window.game.camera.robot is window.maze_view.robot is engine.robot
         assert window.source.isReadOnly() and window.source.textCursor().position() == cursor
         assert window.source.toPlainText() == code and window.isWindowModified()
@@ -109,9 +110,10 @@ def test_toggle_preserves_live_execution_buffer_history_and_widgets(game_window,
         window.game_action.trigger()
         app.processEvents()
         assert window.variables_panel.isVisible() and window.maze_view.isVisible()
-        assert window.top_split.indexOf(window.editor_tabs) == 0
-        assert window.output_tabs.widget(0) is window.console
-        assert window.output_tabs.widget(1) is window.log_page
+        assert not window.game.immersive and not window.game.camera.isVisible()
+        assert [widget.parentWidget() for widget in (window.editor_tabs, window.maze_view, window.variables_panel)] == parents
+        assert window.output_tabs.indexOf(window.console) >= 0
+        assert window.output_tabs.indexOf(window.log_page) >= 0
         assert window.output_path.read_bytes() == log
     window.controller.stop()
     window.undo()
@@ -204,7 +206,7 @@ def test_game_log_and_reset_stay_available(game_window, monkeypatch):
     opened = []
     monkeypatch.setattr(QDesktopServices, 'openUrl', lambda url: opened.append(url.toLocalFile()) or True)
     window.open_log()
-    assert [Path(path) for path in opened] == [window.output_path.resolve()]
+    assert opened == []  # A szervezői pontosítás szerint nem indulhat külső alkalmazás.
     assert window.game.inspector.currentWidget() is window.log_page
     window.reset()
     assert window.game.camera.robot is window.controller.robot

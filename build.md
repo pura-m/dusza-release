@@ -1,6 +1,6 @@
 # A futtatható program elkészítése és a fejlesztői környezet
 
-Ténylegesen használt környezet, 2026. november 6.:
+Ténylegesen használt környezet, 2026. november 7.:
 
 | Összetevő | Verzió |
 | --- | --- |
@@ -35,7 +35,7 @@ Sikertelen teszt vagy csomagolás esetén hibakóddal leáll. A pontos csomagol�
 ```
 
 Eredmény: **`dist/robot.exe`**. A Python-értelmező, Qt-könyvtárak, a stíluslap,
-a robotikon és a mintabemenetek be vannak csomagolva. A `--console` megőrzi a parancssori
+a robotikon, a Montserrat betűkészlet és a mintabemenetek be vannak csomagolva. A `--console` megőrzi a parancssori
 hibajelzéseket; a grafikus felület mellett konzolablak is megjelenhet. A `-q` kapcsolóval
 indított csendes mód nem tölti be és nem indítja el a PySide6-t, és nem nyit grafikus ablakot.
 
@@ -57,12 +57,24 @@ teszteli, minden bemenethez külön folyamatban.
 .\.venv\Scripts\python.exe tools\check_exe_gui.py
 .\.venv\Scripts\python.exe tools\capture_gui.py
 .\.venv\Scripts\python.exe tools\capture_game.py
+.\.venv\Scripts\python.exe tools\capture_design.py
 ```
 
 A grafikus felület tesztjei valódi Qt-felületelemeket és eseményhurkot használnak, ablak nélküli
 megjelenítési platformon. A `check_exe_gui.py` kizárólag Windows alatt fut;
 elkülönített, nem látható Windows-asztalon indítja a kész EXE-t, megkeresi a
 főablakot, és normál bezárási üzenettel ellenőrzi a szabályos kilépést.
+
+A `capture_design.py` a végleges natív felületet négy ablakméretben, mindkét
+szerkesztési és megjelenítési módban rögzíti. Külön képet készít a súgóról,
+a beállításokról, a nyomkövetésről és a hibaállapotokról. Saját ideiglenes
+beállításfájlt használ, így a felhasználó színválasztását nem írja felül.
+
+A Montserrat a `gui/assets/fonts/Montserrat.ttf` helyi fájlból töltődik be
+QFontDatabase segítségével; nincs futás közbeni letöltés. A betűkészlet OFL
+licence ugyanebben a mappában található. A natív alkalmazás nem használ
+webnézetet, HTML-felületet vagy böngészőfolyamatot. A színt és a csökkentett
+kameramozgást QSettings tárolja a `MineScript/Native` beállításcsoportban.
 
 A kapcsolható játéknézet szintén PySide6/QPainter alapú, külön motor, OpenGL vagy
 további függőség nélkül. A kőfal- és aranygrafikát a program állítja elő;
@@ -83,7 +95,7 @@ A PDF-feldolgozás fejlesztési segédje opcionális, az alkalmazásnak nem füg
 ```
 
 Eredmény: **`dist/project.zip`**. A ZIP gyökerében található a `robot.exe`,
-`main.py`, `build.md`, `ai.md`, `README.md` és az összeállítást végző parancsfájlok; mellettük a forrásmodulok,
+`main.py`, `build.md`, `ai.md`, `design.md`, `README.md` és az összeállítást végző parancsfájlok; mellettük a forrásmodulok,
 tesztek, példák, dokumentáció és segédprogramok. A virtuális környezet, a
 fejlesztési munkafájlok és a csomagolás gyorsítótára nem kerül a csomagba.
 

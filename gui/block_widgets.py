@@ -1,5 +1,4 @@
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
     QComboBox, QDialog, QDialogButtonBox, QFormLayout, QLabel, QLineEdit, QVBoxLayout,
 )
@@ -9,6 +8,7 @@ from core.errors import SyntaxIssue
 from core.lexer import validate_identifier, validate_simple
 from core.parser import parse
 from core.serializer import statement_text
+from gui.appearance import dialog_heading
 
 KINDS = [('step', 'step forward'), ('turn', 'turn by'), ('mine', 'mine here'), ('print', 'print'), ('set', 'set'), ('if', 'if'), ('ifelse', 'if-else'), ('while', 'while')]
 OPERATORS = ['value', 'isThere', 'not', '+', '-', '*', '=', '<>', '<', '<=', '>', '>=', 'and', 'or']
@@ -23,10 +23,9 @@ class BlockDialog(QDialog):
         self.setMinimumWidth(480)
         self.result_node: Statement | None = None
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 24, 24, 24)
         layout.setSpacing(16)
-        self.description = QLabel('Adj meg egy értéket vagy változónevet. A változó később is kaphat értéket.')
-        self.description.setWordWrap(True)
-        layout.addWidget(self.description)
+        dialog_heading(layout, 'BLOKK', 'SZERKESZTÉS', self.reject)
         form = QFormLayout()
         form.setVerticalSpacing(12)
         self.kind_combo = QComboBox()
@@ -51,7 +50,7 @@ class BlockDialog(QDialog):
         self.form = form
         layout.addLayout(form)
         self.preview = QLabel()
-        self.preview.setFont(QFont('Consolas', 11))
+        self.preview.setObjectName('codePreview')
         self.preview.setTextFormat(Qt.TextFormat.PlainText)
         self.preview.setWordWrap(True)
         layout.addWidget(self.preview)
@@ -111,8 +110,10 @@ class BlockDialog(QDialog):
                 validate_simple(second)
             self.result_node = parse(source).statements[0]
             self.error.clear()
+            self.error.hide()
             self.save_button.setEnabled(True)
         except SyntaxIssue as exc:
             self.result_node = None
             self.error.setText(exc.message)
+            self.error.show()
             self.save_button.setEnabled(False)

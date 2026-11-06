@@ -1,88 +1,102 @@
-# Felületi döntések
+# A design.md natív megvalósítása
 
-A felület a szerkesztett MineScript-programot és a robot aktuális állapotát mutatja
-egymás mellett. A bal oldalon a szerkeszthető kód, a jobb oldalon a térkép,
-a szenzor és a kézi vezérlés látható. Alul a konzol, a napló és a változók segítik
-a futás követését. A panelek mérete a köztük lévő fogantyúkkal állítható.
+Az áttervezés alapja a csapat által megadott [design.md](../design.md).
+A kiadás PySide6-widgeteket és QPainter-rajzolást használ. A MineScript interpreter,
+a robotmodell és a futásvezérlés forrása az áttervezés során nem változott.
 
-## Megjelenés
+## Elrendezés és tipográfia
 
-- Natív PySide6-widgetek; a térképet a QPainter rajzolja a robotmodell adataiból.
-- Segoe UI feliratok és Consolas kódnézet, a Windows rendszerfontjaival.
-- Sötét, semleges hátterek. A borostyánszín az aranyat és a vezérlőszavakat emeli ki.
-- A csapat `RobotNbg.png` képe jelöli a robotot, külön sárga nyíllal az irányához.
-  Az eredeti, átlátszó PNG változatlanul a `gui/assets/robot.png` fájlba került.
-  A kép mindkét térképen állva marad; forduláskor az irányjelző fordul el.
-  A rombusz az aranyat, a téglalap a falat jelöli.
-- A forrásban külön kiemelés jelzi a következő utasítást és a hibás sort.
+A fekete munkafelületen balra a robotprogram, jobbra a térkép, alatta a kézi
+vezérlés és a Változók / Konzol / Napló fülek láthatók. A felső MINE // SCRIPT
+felirat vékony és vastag szedést párosít. A panelek 3 pixeles függőleges vonala
+jelzi a csoportokat; a gombok és mezők szögletesek. A főablak margója vízszintesen
+5%, függőlegesen 6,5%. A hosszú fájlnév teljes alakja eszköztippben olvasható.
 
-A korábbi sötét irány megmaradt (True-black flat, seed 1087760520), új stíluskiosztás
-nélkül. Az egyszerűsítés a szerkezetet érinti: elmaradt a külön termékfejléc,
-a megismételt naplógomb, az üzenetfül, a nagy számlálók és a fedéskapcsoló.
-A térkép továbbra is a valódi állapotot mutatja, a szín az aranyat és a kódot emeli ki.
+A feliratok helyi Montserrat betűkészlettel jelennek meg, 300–800 közötti
+vastagságokkal. A kód és a napló fehér, Consolas betűkkel. A program nem tölt
+le betűt indításkor. A TTF a [Google Fonts hivatalos gyűjteményéből](https://github.com/google/fonts/tree/main/ofl/montserrat)
+származik; az OFL-licenc a fájl mellett van. A natív Qt miatt a tervben szereplő
+WOFF2 helyett ugyanennek a családnak a TTF-változata került a csomagba.
 
-## Szerkesztés és futtatás
+A Blokkok az elsődleges szerkesztő, a Kód szabadon választható. A blokkfa alatt
+élő szöveges előnézet maradt, a kettő aránya állítható. A futtatás, nyomkövetés,
+lépés, szünet, leállítás és alaphelyzet gombja a szerkesztő alján van; keskeny
+panelben két sorba rendeződnek. A futási számláló tényleges adatot mutat,
+például `64 / 1000`, a vékony folyamatjelző pedig az utasításkeret felhasználását.
 
-A beágyazott blokkok, az else ág és a paramétermezők a feladat 7–10. oldalán
-bemutatott szerkezetet követik. Az értékkifejezés típusa külön menüből választható.
-A blokkfa külön Blokkok fülre került, az élő szöveges előnézettel együtt.
-Ezt a PDF kötelező funkcióként írja elő, ezért az egyszerűsítés során megmaradt.
+A panelekben nincs állandó útmutató. Az F1 használati útmutatója és az F2
+kereshető, másolható példákkal ellátott teljes szintaxissegéd továbbra is elérhető.
+A Ctrl+L az alkalmazás saját naplófülére vált, külön program indítása nélkül.
 
-Az alapértelmezett Blokkok fül mellett a Kód fülön közvetlenül lehet gépelni. Tab/Shift+Tab, automatikus
-behúzás, soronkénti hibajelzés és közös visszavonás segíti a két szerkesztési módot.
-A félkész szöveg menthető; hibás forrás esetén a futtatás és a blokkszerkesztés tiltott.
-Javítás után ismét használható a blokkos mód. A nyomkövetés a választott nézetben marad.
-Az F2-vel megnyitható szintaxissegéd külön, nem modális ablak: írás közben nyitva
-tartható, teljes szövegében kereshető, és a példái gombbal másolhatók.
+## Színek és állapotok
 
-A Futtatás és Léptetés közvetlenül az eszköztárról érhető el. A Léptetés új futást
-is tud indítani; az első sor előtti megállás az F6 paranccsal érhető el.
-A robot állapota, a változók, a konzol és a napló minden lépés után frissül.
-Az üres változótábla és a nulla arany a tényleges kezdeti állapotot jelöli.
+Az alapértelmezett kiemelés fehér. A Megjelenés ablak kilenc előre megadott
+színt, hexadecimális bevitelt és Qt-színválasztót kínál. A választás a feliratok,
+fülek, nyilak és kiemelések színét módosítja, a kód fehér marad. A csapat eredeti
+robotképe változatlan; az arany és a bányavilág megtartja saját színeit.
 
-## Ellenőrzött ablakméretek
+A sötét szín HSL-világosságát a megjelenítéshez növeljük: az aktív kitöltés
+kontrasztja legalább 3:1, a teljes fényerejű feliraté legalább 4,5:1 a #141414
+felülethez képest. Az inverz felirat a nagyobb kontrasztú fekete vagy fehér.
+A natív változat az APCA helyett WCAG relatív fénysűrűséggel számol; a halvány
+másodlagos és letiltott állapotok külön átlátszóságot kapnak. A felhasználó eredeti
+hexadecimális választását tároljuk, nem a világosított színt.
 
-A felületet 1000×680, 1080×720, 1440×900 és 1920×1080 méretben ellenőriztük.
-Külön pillanatképek készültek nyomkövetésről, kész futásról, blokkos szerkesztésről,
-hibás forrásról és üres programról. A térkép és a kézi gombok a legkisebb méretnél
-is együtt látszanak. Hosszú programnál a kód és a blokkfa görgethető; kis ablakban
-a változók listája is görgetést igényelhet. A panelek aránya kézzel állítható.
-
-A képernyőképes ellenőrzés után a letiltott Futtatás gomb külön, halvány stílust
-kapott, és az alaphelyzetben letiltott Szünet gomb feliratát pontosítottuk.
-A kész futás megjelenített eredményei egyeznek a teszttel: konzol/count 4, arany 4/8,
-szenzor fal, 64 feldolgozott sor. Az üres képernyőn 0 arany és üres változólista látható.
-
-A natív Qt-felületet Qt-képernyőképeken ellenőriztük; HTML/DOM és mobilböngészős
-ellenőrzés nem alkalmazható rá. Az ablak nélküli Qt-tesztek külön betöltik a Windows
-fontjait. A blokkos mód az elsődleges szerkesztő; a szöveges mód választható.
-Kis ablakban a blokkos felület sűrűbb, ezért a fa és az előnézet közötti arány állítható.
-
-A dokumentációban megőrzött képernyőkép: [nyomkövetés](images/nyomkovetes.png).
-A részletes teszteredményeket az [ellenőrzési jegyzőkönyv](verification.md) tartalmazza.
+A tárolás QSettings-alapú, `MineScript/Native` csoportban. A témaváltás a futó
+interpretert, a robotot, a kurzort, a forrást és a naplót változatlanul hagyja.
+A hibás sor erősebb kiemelést és szöveges hibajelzést kap; hibás forrás mellett
+a futtatás és a blokkszerkesztés továbbra is tiltott.
 
 ## Kapcsolható játéknézet
 
-A Játéknézet gomb és az F9 ugyanazt a felületet rendezi át: a kód bal alsó,
-konzolszerű panelbe kerül, a térkép jobb felül marad, a kézi vezérlés és a futási
-panelek jobb alul. A kamera a valódi rácstérképből épít belső nézetet.
-Sötét kőfalak, tompa fém, meleg arany és pixelgrafika adják a bánya megjelenését.
-A szöveg és a vezérlők a korábbi, teljes felbontású Qt-widgetek maradnak.
-Blokkos módban a bal alsó panel magasabb, hogy a blokkfa és az élő forrásnézet
-1000×680 méretben is együtt használható legyen; szöveges módban kompakt marad.
+Az F9 és a fejléc Játéknézet gombja a meglévő paneleket rendezi át. A kamera
+kitölti a hátteret, a szerkesztő bal alul, a térkép jobb felül, a kézi vezérlés
+és a futási fülek jobb alul maradnak. Ugyanazok a widgetek és ugyanaz a robot
+szerepelnek mindkét nézetben. A középső terület szabadon hagyja a bányaképet.
 
-A világkép sugarak mentén keresi a falakat; az arany takarását ugyanazok a
-faltávolságok határozzák meg. A padló és a mennyezet perspektivikus, a textúrákat
-és az arany grafikáját saját rajzolókód készíti. A bányászkar csak vizuális elem.
-A rajzolás olvassa a robotot, és semmilyen játékműveletet nem hajt végre.
+A kamera továbbra is a valódi rácstérképet rajzolja; az aranyat a fal eltakarja.
+A pixelgrafika legfeljebb 560 pixel széles belső képből készül, a vezérlők teljes
+felbontásúak. Sem a rajzolás, sem a nézetváltás nem hajt végre robotutasítást.
+A kamerára kattintva a W/A/D/E és a nyilak ugyanazt a kézi API-t hívják, mint
+a gombok; kódgépelés közben nem mozgatnak. A kézi művelet megszakítja a programot,
+és nem ír új műveletet a naplóba.
 
-A nézet 1000×680, 1440×900 és 1920×1080 méretben ellenőrzött; a bal alsó panel
-kis ablakban görgethető. A változók dupla címkéjét eltávolítottuk a játéknézetből,
-és több helyet kapott a futási panel. Visszaváltáskor a normál panelek és a
-változótábla láthatósága is helyreáll. A kódba írt W/A/D/E betűk nem mozgatnak:
-a kamera billentyűs vezérlése csak a kamerára kattintás után aktív.
+Árnyékot csak a játéknézet lebegő panelei kapnak; háttérelmosás nincs.
+A kameramozgás ease-out cubic átmenetet használ. A Megjelenés ablakban a
+kameramozgás kikapcsolható; ez nem változtatja meg a futtatás sebességét.
+A terv FiveM-specifikus emblémái és szövegei helyett a MineScript címe,
+valós programadatai és a csapat robotikonja szerepelnek.
 
-A kamera legfeljebb 560 pixel széles képet skáláz a teljes térbe. Ez szándékos
-retro megjelenés és processzorigény-csökkentés; a tényleges képsebesség gépfüggő.
-A kötelező blokképítés nagyobb munkaterületéhez bármikor vissza lehet váltani.
-Megőrzött képernyőkép: [játéknézet](images/jateknezet.png).
+## Képernyőképes ellenőrzés és javítások
+
+A tervezési készség iránya True-black flat, kezdőértéke 421685703. A csapat
+terve elsőbbséget kapott a készség általános szabályaival szemben, így a választott
+szín a gombokon is megjelenik, és a lebegő panelek árnyékot kaphatnak.
+
+| Terület | Korábbi felület | Áttervezett felület |
+| --- | --- | --- |
+| Tipográfia | Segoe UI, sárga kódkulcsszavak | Helyi Montserrat, fehér kód |
+| Navigáció | Menüsor és eszköztár | Közös fejléc, szerkesztő alatti futásvezérlés |
+| Panelek | Osztott keretes munkaterület | 3 fő panel, 3 px függőleges csoportjelzés |
+| Játéknézet | Külön elrendezésbe áthelyezett widgetek | Azonos szülőn maradó panelek, csak geometriai váltás |
+| Napló | Külső program is megnyílhatott | Belső Napló fül és másolás |
+| Személyre szabás | Rögzített téma | 9 szín, saját hexérték, tárolás, csökkentett kameramozgás |
+| Méretek | 1000×680–1920×1080 | 1000×680, 1440×900, 1920×1080, 3440×1440 |
+
+Valódi Qt-képernyőképek készültek a két nézetről, mindkét szerkesztési módban,
+valamint hibás és üres programról, nyomkövetésről, befejezett futásról, súgóról
+és beállításokról. A felülvizsgálat után javult a kis térkép számozása, eltűnt
+a túl vastag osztóvonal és az üres hibahely a blokkablakból. A 700×460-as
+szintaxissegéd témái és szövege külön görgethető. A legkisebb játéknézetben
+a blokkfa kevesebb sort mutat; a szerkesztéshez teljes magasságú nézet választható.
+
+Az ellenőrzés `tools/capture_design.py` és `tests/test_design.py` segítségével
+megismételhető. A teszt méri a panelek ütközésmentességét, a vezérlők elérhetőségét,
+a színkontrasztot, a magyar betűk meglétét és az állapot megőrzését. DOM és
+böngészős inspector nem alkalmazható erre a natív Qt-felületre; helyette tényleges
+widgetgeometriát és Qt-képernyőképeket vizsgáltunk. Nagy DPI-skálázáson külön
+használhatósági ellenőrzés még szükséges.
+
+Képek: [nyomkövetés](images/nyomkovetes.png), [játéknézet](images/jateknezet.png),
+[szintaxissegéd](images/szintaxis.png), [megjelenés](images/megjelenes.png).
+A futtatások eredménye: [ellenőrzési jegyzőkönyv](verification.md).
