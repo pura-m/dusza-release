@@ -7,7 +7,7 @@ PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 
 | Ellenőrzés | Eredmény |
 | --- | --- |
-| `python -m pytest -q` a kiadási mappában | **222 passed in 15.58s**, nincs kihagyott vagy sikertelen teszt |
+| `python -m pytest -q` a kiadási mappában | **222 passed in 11.87s**, nincs kihagyott vagy sikertelen teszt |
 | `build.bat` teljes telepítés/teszt/build folyamata | Sikeres; későbbi javítások után a végleges EXE ugyanazzal a PyInstaller-konfigurációval újraépítve |
 | `tools/check_exe.py` a végleges binárison | **15 sikeres integrációs eset**, teljes naplóegyezés, 0 kilépési kód, üres stdout/stderr |
 | Önálló EXE a forrásfától elkülönítve | Az EXE-t ideiglenes mappába másolva, onnan futott mind a 15 eset |
@@ -20,7 +20,8 @@ PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 | Belső nézet szélső térképméretekkel | 1×1 és 15×15 térkép sikeresen kirajzolva; a felfedezettség változatlan |
 | PDF bemutatóprogram | 64 feldolgozott sor, 4 arany, konzol `4`, végpozíció (3,9), szenzor fal |
 | PDF kézi vezérlés | A controlleren át az összes **8** arany begyűjtve, falnál megáll, kézi műveletek nem bővítik a naplót |
-| `dist/project.zip` beadandócsomag | 73 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
+| `dist/project.zip` beadandócsomag | 74 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
+| Egyedi robotikon | A csapat PNG-je változatlan bájtokkal szerepel a forrásban és az EXE-ben; normál térképen és minitérképen ellenőrzött megjelenítés |
 
 A GUI-indítási ellenőrzés külön, nem látható Windows-asztalt hozott létre;
 nem nyúlt a felhasználó meglévő ablakaihoz. A Qt-widget tesztek és a képernyőképek
@@ -68,8 +69,8 @@ offscreen platformon futottak, explicit betöltött rendszerfontokkal.
 ## Végleges bináris
 
 - Fájl: `dist/robot.exe`
-- Méret: **46 749 981 bájt**
-- SHA-256: `7CAF21715D02CF661CA562001629471738D3635EA929656BB2A2AC90DFB29338`
+- Méret: **46 769 160 bájt**
+- SHA-256: `6E62C53C9E44D42904A97FA658C3D481C73B9575EF4A6D83E92F5B715CD2B6BB`
 
 A kiadási mappa forrásaiból újraépített EXE-n mind a 15 integrációs esetet és a Windows GUI
 indítási/bezárási ellenőrzését ismét lefuttattuk; minden ellenőrzés sikeres.

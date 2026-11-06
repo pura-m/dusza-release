@@ -145,7 +145,9 @@ megszakítják a programot, mint a gombok, és nem írnak új műveletet a futá
 A kamera csak megjelenít: nem fedez fel mezőket és nem változtat a játékszabályokon.
 A nyomkövetés, a Blokkok fül és a napló megnyitása mindkét nézetben működik.
 
-A körben látható nyíl a robot iránya, a rombusz az arany, a téglalap a fal.
+A robotot a csapat által megadott kép (`gui/assets/robot.png`) jelöli a térképen
+és a játéknézet minitérképén. A karakter mellett lévő sárga nyíl mutatja az irányát;
+a rombusz az arany, a téglalap a fal. Az ikon az EXE-be is be van csomagolva.
 Az ismeretlen mezők halványabbak, szaggatott kerettel.
 A meglátogatott vagy `isThere` hívással megvizsgált mező felfedezett.
 A szenzor kijelzése önmagában nem módosítja a felfedezettséget.

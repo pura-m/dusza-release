@@ -31,11 +31,11 @@ a rögzített függőségeket, futtatja a pytest teszteket, majd elkészíti a b
 Sikertelen teszt vagy build esetén hibakóddal leáll. A pontos csomagolási parancs:
 
 ```powershell
-.\.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean --onefile --console --name robot --add-data "gui/styles.qss;gui" --add-data "examples;examples" main.py
+.\.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean --onefile --console --name robot --add-data "gui/styles.qss;gui" --add-data "gui/assets;gui/assets" --add-data "examples;examples" main.py
 ```
 
-Eredmény: **`dist/robot.exe`**. A Python-interpreter, Qt-könyvtárak, a stíluslap és
-a mintabemenetek be vannak csomagolva. A `--console` megőrzi a parancssori
+Eredmény: **`dist/robot.exe`**. A Python-interpreter, Qt-könyvtárak, a stíluslap,
+a robotikon és a mintabemenetek be vannak csomagolva. A `--console` megőrzi a parancssori
 hibajelzéseket; a GUI mellett konzolablak is megjelenhet. A `-q` ág nem importálja
 vagy inicializálja a PySide6-t, és nem nyit grafikus ablakot.
 

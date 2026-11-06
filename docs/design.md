@@ -10,7 +10,10 @@ a futás követését. A panelek mérete a köztük lévő fogantyúkkal állít
 - Natív PySide6-widgetek; a térképet a QPainter rajzolja a robotmodell adataiból.
 - Segoe UI feliratok és Consolas kódnézet, a Windows rendszerfontjaival.
 - Sötét, semleges hátterek. A borostyánszín az aranyat és a vezérlőszavakat emeli ki.
-- A nyíl jelzi a robot irányát, a rombusz az aranyat, a téglalap a falat.
+- A csapat `RobotNbg.png` képe jelöli a robotot, külön sárga nyíllal az irányához.
+  Az eredeti, átlátszó PNG változatlanul a `gui/assets/robot.png` fájlba került.
+  A kép mindkét térképen állva marad; forduláskor az irányjelző fordul el.
+  A rombusz az aranyat, a téglalap a falat jelöli.
 - A forrásban külön kiemelés jelzi a következő utasítást és a hibás sort.
 
 A korábbi sötét irány megmaradt (True-black flat, seed 1087760520), új stíluskiosztás

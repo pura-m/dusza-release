@@ -1,5 +1,7 @@
+from pathlib import Path
+
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QFont, QPainter, QPen, QPolygonF
+from PySide6.QtGui import QColor, QFont, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from core.robot import Robot
@@ -9,6 +11,7 @@ class MazeWidget(QWidget):
     def __init__(self, robot: Robot, parent=None) -> None:
         super().__init__(parent)
         self.robot = robot
+        self.robot_icon = QPixmap(str(Path(__file__).parent / 'assets/robot.png'))
         self.hide_unknown = False
         self.compact = False
         self.setMinimumSize(260, 220)
@@ -65,11 +68,23 @@ class MazeWidget(QWidget):
         center = QPointF(origin_x + (robot.col + .5) * cell, origin_y + (robot.row + .5) * cell)
         painter.save()
         painter.translate(center)
-        painter.rotate(-90 * robot.direction)
-        radius = cell * .31
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor('#f2b33d'))
+        painter.setBrush(QColor('#66614f'))
+        radius = cell * .43
         painter.drawEllipse(QPointF(0, 0), radius, radius)
-        painter.setBrush(QColor('#151515'))
-        painter.drawPolygon(QPolygonF([QPointF(0, -radius * .65), QPointF(radius * .48, radius * .38), QPointF(0, radius * .12), QPointF(-radius * .48, radius * .38)]))
+        if not self.robot_icon.isNull():
+            # A karakter állva marad; csak a külön irányjelző fordul el.
+            painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+            size = self.robot_icon.size()
+            scale = cell * .78 / max(size.width(), size.height())
+            width, height = size.width() * scale, size.height() * scale
+            painter.drawPixmap(QRectF(-width / 2, -height / 2, width, height),
+                               self.robot_icon, QRectF(self.robot_icon.rect()))
+        painter.rotate(-90 * robot.direction)
+        painter.setPen(QPen(QColor('#111111'), max(.6, cell * .018)))
+        painter.setBrush(QColor('#f2b33d'))
+        painter.drawPolygon(QPolygonF([
+            QPointF(0, -cell * .49), QPointF(cell * .12, -cell * .28),
+            QPointF(-cell * .12, -cell * .28),
+        ]))
         painter.restore()
