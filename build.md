@@ -17,10 +17,14 @@ A forrás Python 3.11+ szintaxist használ. A ténylegesen ellenőrzött interpr
 ## Telepítés és build
 
 ```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\install.bat --no-pause
 .\build.bat
 ```
+
+Az `install.bat` külön, build nélkül is telepíti az összes függőséget a helyi
+`.venv` környezetbe. Dupla kattintással indítva a végén megvár egy billentyűt;
+a `--no-pause` kapcsoló parancssori és automatizált használathoz való.
+Python 3.11 vagy újabb szükséges; a telepítő a `py`, majd a `python` parancsot keresi.
 
 A `build.bat` szükség esetén létrehozza a virtuális környezetet, telepíti/ellenőrzi
 a rögzített függőségeket, futtatja a pytest teszteket, majd elkészíti a binárist.

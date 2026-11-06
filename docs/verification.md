@@ -17,7 +17,7 @@ PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 | `tools/capture_gui.py` | Öt tényleges Qt-képernyőkép elkészült, mind megtekintve |
 | PDF bemutatóprogram | 64 feldolgozott sor, 4 arany, konzol `4`, végpozíció (3,9), szenzor fal |
 | PDF kézi vezérlés | A controlleren át az összes **8** arany begyűjtve, falnál megáll, kézi műveletek nem bővítik a naplót |
-| `dist/project.zip` beadandócsomag | 62 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
+| `dist/project.zip` beadandócsomag | 63 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
 
 A GUI-indítási ellenőrzés külön, nem látható Windows-asztalt hozott létre;
 nem nyúlt a felhasználó meglévő ablakaihoz. A Qt-widget tesztek és a képernyőképek

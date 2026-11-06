@@ -30,11 +30,15 @@ Paraméterek nélkül egy előre megírt mintaprogram nyílik meg. A `run.bat` a
 .\run.bat examples\input_video_complete.txt output_video.txt
 ```
 
-Fejlesztői telepítés és tesztelés:
+A függőségek telepítéséhez kattints duplán az **`install.bat`** fájlra.
+Python 3.11 vagy újabb verzió szükséges; a telepítő létrehozza a helyi `.venv`
+környezetet, és telepíti a program, a tesztelés és az EXE-készítés függőségeit.
+Ezután a **`run.bat`** indítja a programot.
+
+Parancssorból, illetve teszteléshez:
 
 ```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\install.bat --no-pause
 .\.venv\Scripts\python.exe main.py
 .\.venv\Scripts\python.exe -m pytest -q
 ```
