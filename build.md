@@ -1,4 +1,4 @@
-# Build és fejlesztői környezet
+# A futtatható program elkészítése és a fejlesztői környezet
 
 Ténylegesen használt környezet, 2026. november 6.:
 
@@ -6,47 +6,47 @@ Ténylegesen használt környezet, 2026. november 6.:
 | --- | --- |
 | Operációs rendszer | Windows 11, 10.0.26300, 64 bit |
 | Python | CPython 3.12.10, 64 bit |
-| GUI | PySide6 6.12.0 |
+| Grafikus felület | PySide6 6.12.0 |
 | Tesztelés | pytest 9.2.0 |
 | Csomagoló | PyInstaller 6.22.3 |
-| Fejlesztés | OpenAI Codex, PowerShell, Git-munkamappa, helyi Python venv |
+| Fejlesztés | OpenAI Codex, PowerShell, Git-munkamappa, helyi Python virtuális környezet |
 
-A forrás Python 3.11+ szintaxist használ. A ténylegesen ellenőrzött interpreter
+A forrás Python 3.11+ szintaxist használ. A ténylegesen ellenőrzött értelmező
 3.12.10; más Python- és Windows-verzión külön ellenőrzés szükséges.
 
-## Telepítés és build
+## Telepítés és a futtatható fájl elkészítése
 
 ```powershell
 .\install.bat --no-pause
 .\build.bat
 ```
 
-Az `install.bat` külön, build nélkül is telepíti az összes függőséget a helyi
+Az `install.bat` külön, a futtatható fájl elkészítése nélkül is telepíti az összes függőséget a helyi
 `.venv` környezetbe. Dupla kattintással indítva a végén megvár egy billentyűt;
 a `--no-pause` kapcsoló parancssori és automatizált használathoz való.
 Python 3.11 vagy újabb szükséges; a telepítő a `py`, majd a `python` parancsot keresi.
 
 A `build.bat` szükség esetén létrehozza a virtuális környezetet, telepíti/ellenőrzi
-a rögzített függőségeket, futtatja a pytest teszteket, majd elkészíti a binárist.
-Sikertelen teszt vagy build esetén hibakóddal leáll. A pontos csomagolási parancs:
+a rögzített függőségeket, futtatja a pytest teszteket, majd elkészíti a futtatható fájlt.
+Sikertelen teszt vagy csomagolás esetén hibakóddal leáll. A pontos csomagolási parancs:
 
 ```powershell
 .\.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean --onefile --console --name robot --add-data "gui/styles.qss;gui" --add-data "gui/assets;gui/assets" --add-data "examples;examples" main.py
 ```
 
-Eredmény: **`dist/robot.exe`**. A Python-interpreter, Qt-könyvtárak, a stíluslap,
+Eredmény: **`dist/robot.exe`**. A Python-értelmező, Qt-könyvtárak, a stíluslap,
 a robotikon és a mintabemenetek be vannak csomagolva. A `--console` megőrzi a parancssori
-hibajelzéseket; a GUI mellett konzolablak is megjelenhet. A `-q` ág nem importálja
-vagy inicializálja a PySide6-t, és nem nyit grafikus ablakot.
+hibajelzéseket; a grafikus felület mellett konzolablak is megjelenhet. A `-q` kapcsolóval
+indított csendes mód nem tölti be és nem indítja el a PySide6-t, és nem nyit grafikus ablakot.
 
 ```powershell
 .\dist\robot.exe examples\input_video.txt output_video.txt
 .\dist\robot.exe -q examples\input_001.txt output_001.txt
 ```
 
-A onefile csomag induláskor ideiglenes könyvtárba bontja ki a szükséges állományokat,
+Az egyetlen végrehajtható fájlból álló csomag induláskor ideiglenes könyvtárba bontja ki a szükséges állományokat,
 ezért az első indulás lassabb lehet. A 200+ bemenetes futáshoz az alapértelmezett
-`tools/run_batch.py` egyetlen Python-folyamatot használ; az `--exe` mód a binárist
+`tools/run_batch.py` egyetlen Python-folyamatot használ; az `--exe` mód a futtatható fájlt
 teszteli, minden bemenethez külön folyamatban.
 
 ## Ellenőrző parancsok
@@ -59,7 +59,7 @@ teszteli, minden bemenethez külön folyamatban.
 .\.venv\Scripts\python.exe tools\capture_game.py
 ```
 
-A GUI-tesztek valódi Qt-widgeteket és eseményhurkot használnak, ablak nélküli
+A grafikus felület tesztjei valódi Qt-felületelemeket és eseményhurkot használnak, ablak nélküli
 megjelenítési platformon. A `check_exe_gui.py` kizárólag Windows alatt fut;
 elkülönített, nem látható Windows-asztalon indítja a kész EXE-t, megkeresi a
 főablakot, és normál bezárási üzenettel ellenőrzi a szabályos kilépést.
@@ -67,7 +67,7 @@ főablakot, és normál bezárási üzenettel ellenőrzi a szabályos kilépést
 A kapcsolható játéknézet szintén PySide6/QPainter alapú, külön motor, OpenGL vagy
 további függőség nélkül. A kőfal- és aranygrafikát a program állítja elő;
 nincs letöltendő textúracsomag. A kép retro hatású, legfeljebb 560 pixel széles
-belső renderből skálázódik, a kezelőfelület teljes ablakfelbontáson marad.
+belső képből méreteződik át, a kezelőfelület teljes ablakfelbontáson marad.
 
 A PDF-feldolgozás fejlesztési segédje opcionális, az alkalmazásnak nem függősége:
 
@@ -83,9 +83,9 @@ A PDF-feldolgozás fejlesztési segédje opcionális, az alkalmazásnak nem füg
 ```
 
 Eredmény: **`dist/project.zip`**. A ZIP gyökerében található a `robot.exe`,
-`main.py`, `build.md`, `ai.md`, README, buildszkriptek; mellettük a forrásmodulok,
+`main.py`, `build.md`, `ai.md`, `README.md` és az összeállítást végző parancsfájlok; mellettük a forrásmodulok,
 tesztek, példák, dokumentáció és segédprogramok. A virtuális környezet, a
-fejlesztési munkafájlok és a build-gyorsítótár nem kerül a csomagba.
+fejlesztési munkafájlok és a csomagolás gyorsítótára nem kerül a csomagba.
 
 A `results.zip` külön készül a tényleges versenybemenetekből. A videó külön
 `bemutato.mp4`, legfeljebb 500 MB; 10 perc programbemutató és 5 perc magyarázat.
