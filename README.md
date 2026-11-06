@@ -10,9 +10,9 @@ A motor kizárólag a Python standard libraryre támaszkodik; a grafikus felüle
 Ez a kiadási repó a teljes forráskódot, teszteket, dokumentációt és a futtatható
 Windows-alkalmazást tartalmazza. A kész beadandócsomag a `dist/project.zip`.
 
-![A MineScript IDE nyomkövetés közben](docs/images/nyomkovetes.png)
+![Alapértelmezett játéknézet, mozgatható programszerkesztővel](docs/images/jateknezet.png)
 
-![Kapcsolható játéknézet, bal alsó programszerkesztővel](docs/images/jateknezet.png)
+![A MineScript IDE szerkesztőnézete nyomkövetés közben](docs/images/nyomkovetes.png)
 
 ## Indítás
 
@@ -50,9 +50,9 @@ a Python-indító `py`, az interpreter pedig `.venv\Scripts\python.exe` néven �
 
 ## A felület használata
 
-Bal oldalon alapértelmezetten a **Blokkok** fül nyílik meg. Mellette a **Kód** fülön
+Az alkalmazás **játéknézetben indul**. Bal alul alapértelmezetten a **Blokkok** fül nyílik meg. Mellette a **Kód** fülön
 ugyanaz a MineScript-program közvetlenül, szövegként is szerkeszthető.
-Jobbra a térkép, a szenzor, az aranyszámláló és a négy kézi vezérlő látható.
+Jobb felül a térkép, a szenzor és az aranyszámláló látható.
 A jobb alsó panelen a konzol, a napló és a változók fülei találhatók. A blokkfa és
 a forráselőnézet aránya húzással állítható; a fő vezérlők 1000×680 méretnél is elérhetők.
 
@@ -136,6 +136,24 @@ A kód bal alul, a felülnézeti térkép jobb felül, a kézi vezérlők és a
 Változók/Konzol/Napló fülek jobb alul maradnak. Újabb F9 visszavált a normál editorra.
 A kód, a visszavonási előzmények, a robot és a folyamatban lévő futás megmaradnak.
 
+### Panelek mozgatása, méretezése és elrejtése
+
+- **Mozgatás:** húzd a panel címét; a fejlécet a MINE // SCRIPT feliratnál foghatod meg.
+- **Méretezés:** húzd a jobb alsó sarok fogantyúját. A paneleknek használható minimális méretük van.
+- **Elrejtés:** a panel × gombja, vagy a jobb felső **Panelek** menü jelölője.
+- **Visszahozás:** a mindig elérhető **Panelek** menü, billentyűvel **F4**.
+- **Teljes felület kapcsolása:** **F11**. Az egyenként elrejtett panelek beállítása megmarad.
+- **Eredeti elrendezés:** Panelek → **Elrendezés visszaállítása** az aktuális nézethez.
+
+A pozíciók, méretek és az egyenként elrejtett panelek automatikusan mentődnek;
+a játék- és szerkesztőnézet külön elrendezést őriz. Kisebb ablakban a panelek
+az ablakon belül maradnak. A panelek szándékosan egymásra is húzhatók;
+a címre kattintás előrehozza őket. A kamera **Esc** gombja az elrejtett kódszerkesztőt,
+a **Ctrl+L** az elrejtett naplópanelt is visszahozza. Elrejtés és átrendezés közben
+a program futása változatlanul folytatódik.
+
+![Áthelyezett és átméretezett panelek, elrejtett futási adatokkal](docs/images/egyeni_elrendezes.png)
+
 Kattints a kameraképre a billentyűs kézi vezérléshez:
 
 | Billentyű | Művelet |
@@ -144,7 +162,7 @@ Kattints a kameraképre a billentyűs kézi vezérléshez:
 | A / bal nyíl | Balfordulat |
 | D / jobb nyíl | Jobbfordulat |
 | E / szóköz | Bányászás az aktuális mezőn |
-| Esc | Fókusz vissza a kódra |
+| Esc | Kódpanel visszahozása és fókuszálása |
 
 A szerkesztőbe gépelés nem mozgatja a robotot. A kézi billentyűk ugyanúgy
 megszakítják a programot, mint a gombok, és nem írnak új műveletet a futási naplóba.

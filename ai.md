@@ -43,6 +43,11 @@ grafika. A robotkép és az interpreter forrása ebben az áttervezésben nem v�
 A követelményekhez kapcsolódó működést és az új felületi állapotokat tesztek,
 valódi Qt-képernyőképek és a csomagolt Windows-alkalmazás ellenőrzése fedik le.
 
+Az MI készítette a később kért, alapértelmezett játéknézetet és a mozgatható,
+méretezhető, elrejthető paneleket is. A nézetenkénti elrendezésmentést, az elrejtett
+vezérlők visszahozását, a kis ablakhoz igazítást és a futás változatlanságát
+valódi Qt-egéreseményekkel tesztelte. A `build.md` és ez a nyilatkozat magyar nyelvű.
+
 ## Ellenőrzés
 
 A nyelvi viselkedést a PDF alapján, előre rögzített elvárt naplókkal teszteltük.

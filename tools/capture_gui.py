@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import QSettings
 from PySide6.QtGui import QFontDatabase, QFont
 from PySide6.QtTest import QTest
 from gui.main_window import MainWindow
@@ -24,8 +25,11 @@ def main() -> None:
     app.setFont(QFont('Segoe UI', 10))
     output = ROOT / '.work/screenshots'
     output.mkdir(parents=True, exist_ok=True)
-    window = MainWindow(ROOT / 'examples/input_video_complete.txt', output / 'capture_log.txt')
+    settings = QSettings(str(output / 'capture_gui.ini'), QSettings.Format.IniFormat)
+    settings.clear()
+    window = MainWindow(ROOT / 'examples/input_video_complete.txt', output / 'capture_log.txt', settings_store=settings)
     window.show()
+    window.toggle_game(False)
     window.focus_code()
 
     def capture(filename: str) -> None:

@@ -89,6 +89,8 @@ def test_frame_cache_reuses_unchanged_world_and_animation_stops_when_hidden(app)
 
 def test_toggle_preserves_live_execution_buffer_history_and_widgets(game_window, app):
     window = game_window
+    assert window.game.immersive
+    window.toggle_game(False)
     window.source.replace_source('print 7\nwhile true\n')
     window.start(True)
     window.step()
@@ -125,7 +127,7 @@ def test_game_keys_use_manual_api_and_editor_typing_does_not_move_robot(game_win
     window.source.replace_source('print 1\nwhile true\n')
     window.start(True)
     window.step()
-    window.game_action.trigger()
+    window.toggle_game(True)
     camera = window.game.camera
     QTest.keyClick(camera, Qt.Key.Key_W)
     assert window.controller.state == 'manual' and window.controller.robot.col == 1
@@ -149,7 +151,7 @@ def test_game_keys_use_manual_api_and_editor_typing_does_not_move_robot(game_win
 def test_text_and_blocks_edit_same_buffer_in_game_mode(game_window):
     from core.parser import parse
     window = game_window
-    window.game_action.trigger()
+    window.toggle_game(True)
     assert window.editor_tabs.currentWidget() is window.block_page
     window.focus_code()
     QTest.keyClicks(window.source, 'print 1')
@@ -186,7 +188,7 @@ def test_game_program_and_log_match_quiet_mode_through_view_switches(app, tmp_pa
 def test_game_mode_automatic_instruction_limit_remains_exact(game_window, app):
     window = game_window
     window.source.replace_source('while true\n')
-    window.game_action.trigger()
+    window.toggle_game(True)
     window.speed.setCurrentIndex(0)
     window.start(False)
     deadline = time.monotonic() + 20
@@ -199,7 +201,7 @@ def test_game_mode_automatic_instruction_limit_remains_exact(game_window, app):
 
 def test_game_log_and_reset_stay_available(game_window, monkeypatch):
     window = game_window
-    window.game_action.trigger()
+    window.toggle_game(True)
     window.source.replace_source('step forward 1\nmine here\n')
     window.start(True)
     window.step()
@@ -222,7 +224,7 @@ def test_game_panels_fit_and_required_widgets_are_visible(game_window, app, size
     if text_mode:
         window.focus_code()
     window.resize(*size)
-    window.game_action.trigger()
+    window.toggle_game(True)
     app.processEvents()
     for panel in [window.game.editor_panel, window.game.map_panel, window.game.inspector_panel]:
         assert window.game.rect().contains(panel.geometry())

@@ -72,7 +72,7 @@ class MainWindow(QMainWindow):
         self.source.redoAvailable.connect(self.update_edit_actions)
         self.source.setPlainText(self.input_document.source)
         self.source_changed()
-        self.focus_editor()
+        self.toggle_game(True)
 
     def action(self, label: str, callback, shortcut: str = '') -> QAction:
         action = QAction(label, self)
@@ -101,6 +101,8 @@ class MainWindow(QMainWindow):
         self.help_action = self.action('Használati útmutató', self.show_help, 'F1')
         self.syntax_help_action = self.action('Súgó', self.show_syntax_help, 'F2')
         self.appearance_action = self.action('Megjelenés', self.show_appearance)
+        self.panels_action = self.action('Panelek', lambda: self.game.show_panel_menu(), 'F4')
+        self.hide_ui_action = self.action('Felület elrejtése / visszahozása', lambda: self.game.toggle_hud(), 'F11')
         self.exit_action = self.action('Kilépés', self.close, 'Alt+F4')
         self.speed = QComboBox()
         self.speed.setAccessibleName('Futtatási sebesség')
@@ -110,7 +112,7 @@ class MainWindow(QMainWindow):
         self.speed.currentIndexChanged.connect(lambda: self.controller.timer.setInterval(self.speed.currentData()))
 
     def _create_layout(self) -> None:
-        self.game = GameWorkspace(self.controller.robot)
+        self.game = GameWorkspace(self.controller.robot, settings=self.settings)
         self.setCentralWidget(self.game)
         header = QHBoxLayout(self.game.header)
         header.setContentsMargins(0, 0, 0, 0)
@@ -128,6 +130,8 @@ class MainWindow(QMainWindow):
         self.filename.setObjectName('mutedText')
         self.filename.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         identity.addWidget(self.filename)
+        for handle in (brand, title, self.filename, self.game.header):
+            self.game.header.add_drag_handle(handle)
         header.addWidget(brand, 1)
         header.addStretch(1)
         self.header_buttons = []
@@ -184,7 +188,6 @@ class MainWindow(QMainWindow):
 
         self.dimensions = QLabel()
         self.dimensions.setObjectName('mutedText')
-        self.game.map_layout.itemAt(0).widget().setText('BÁNYA // TÉRKÉP')
         self.maze_view = MazeWidget(self.controller.robot)
         self.maze_view.setMinimumSize(150, 80)
         self.game.map_layout.addWidget(self.maze_view, 1)
@@ -301,10 +304,14 @@ class MainWindow(QMainWindow):
         self.appearance.activateWindow()
 
     def focus_code(self) -> None:
+        self.game.reveal_panel('editor')
         self.editor_tabs.setCurrentWidget(self.source)
         self.source.setFocus()
 
     def focus_editor(self) -> None:
+        if self.game.editor_panel.isHidden():
+            self.game.panel_button.setFocus()
+            return
         if self.editor_tabs.currentWidget() is self.source:
             self.source.setFocus()
         else:
@@ -521,6 +528,7 @@ class MainWindow(QMainWindow):
             return False
 
     def open_log(self) -> None:
+        self.game.reveal_panel('inspector')
         self.output_tabs.setCurrentWidget(self.log_page)
 
     def show_syntax_help(self) -> None:
@@ -540,7 +548,13 @@ class MainWindow(QMainWindow):
         browser = QTextBrowser()
         browser.document().setDefaultStyleSheet(self.theme.help_css())
         browser.setHtml('''<h2>MineScript</h2>
-        <h3>Játéknézet</h3><p><b>F9</b> vagy a Játéknézet gomb: robotkamera be/ki.
+        <h3>Panelek</h3><p>Induláskor a játéknézet nyílik meg. A panel címét húzva
+        mozgathatod, a jobb alsó fogantyúval méretezheted, az × gombbal elrejtheted.
+        A fejléc a MINE // SCRIPT feliratánál húzható. A jobb felső <b>Panelek</b>
+        menü (<b>F4</b>) visszahozza az elrejtett elemeket, vagy visszaállítja az elrendezést.
+        <b>F11</b>: a felület elrejtése/visszahozása. A két nézet külön elrendezést őriz meg.
+        <b>Esc</b> a kameráról visszahozza a kódot, <b>Ctrl+L</b> a naplót.</p>
+        <h3>Játéknézet</h3><p><b>F9</b> vagy a nézetváltó gomb: robotkamera be/ki.
         A kód bal alul, a térkép jobb felül, a kézi gombok és a futási panelek jobb alul maradnak.
         Kattints a kameraképre: <b>W / fel</b> előre, <b>A / bal</b> balfordulat,
         <b>D / jobb</b> jobbfordulat, <b>E / szóköz</b> bányászás. <b>Esc</b> vissza a kódhoz.

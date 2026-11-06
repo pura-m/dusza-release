@@ -10,6 +10,15 @@ ROOT = Path(__file__).resolve().parents[1]
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
 
+@pytest.fixture(autouse=True)
+def isolated_gui_preferences(request, monkeypatch, tmp_path):
+    if 'app' in request.fixturenames:
+        from PySide6.QtCore import QSettings
+        from gui import main_window
+        monkeypatch.setattr(main_window, 'QSettings', lambda *_args:
+                            QSettings(str(tmp_path / 'ui.ini'), QSettings.Format.IniFormat))
+
+
 @pytest.fixture
 def run():
     def execute(source: str, map_text: str = '1 5\n>.@.#\n') -> Interpreter:

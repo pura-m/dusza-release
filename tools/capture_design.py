@@ -7,7 +7,7 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from PySide6.QtCore import QSettings
+from PySide6.QtCore import QPoint, QSettings, Qt
 from PySide6.QtGui import QFontDatabase
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
@@ -76,6 +76,29 @@ def main():
     window.reset()
     capture('empty.png')
     window.source.replace_source(window.saved_source)
+    window.resize(1440, 900)
+    window.toggle_game(True)
+    window.editor_tabs.setCurrentWidget(window.block_page)
+
+    def drag(widget, delta):
+        start = widget.rect().center()
+        target = widget.mapToGlobal(start) + delta
+        QTest.mousePress(widget, Qt.MouseButton.LeftButton, pos=start)
+        QTest.mouseMove(widget, widget.mapFromGlobal(target))
+        QTest.mouseRelease(widget, Qt.MouseButton.LeftButton, pos=widget.mapFromGlobal(target))
+
+    drag(window.game.editor_panel.title, QPoint(20, -100))
+    drag(window.game.editor_panel.resize_handle, QPoint(-190, -40))
+    drag(window.game.map_panel.title, QPoint(-200, 75))
+    drag(window.game.map_panel.resize_handle, QPoint(60, 70))
+    window.game.set_panel_visible('inspector', False)
+    capture('custom_layout.png')
+    window.game.show_panel_menu()
+    capture('panels_menu.png', window.game.panel_menu)
+    window.game.panel_menu.close()
+    window.game.toggle_hud()
+    capture('hidden_ui.png')
+    window.game.reset_layout()
     window.close()
     print(folder)
 

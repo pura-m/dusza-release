@@ -4,7 +4,8 @@ Forrás: a PDF 17–19. oldala. A táblázat az alkalmazás funkcionális ellen�
 különbözteti meg a még elkészítendő videófelvételtől. A videó legfeljebb 15 perc,
 500 MB; az 1–9. pont legfeljebb 10 perc, a 10. pont legfeljebb 5 perc.
 
-Javasolt felbontás: 1920×1080. A panelek fogantyújával adj több helyet annak,
+Javasolt felbontás: 1920×1080. Induláskor a játéknézet látható; F9-cel válthatsz
+a teljes magasságú szerkesztőre. A panelek címével és sarokfogantyújával adj több helyet annak,
 amit éppen bemutatsz. Blokképítés előtt válts a **Blokkok** fülre; az alatta lévő
 élő forráskód maradjon látható. A Kód fül szöveges szerkesztése külön extra funkció,
 nem helyettesíti a 3. pontban kért blokképítést.
@@ -30,7 +31,7 @@ nem helyettesíti a 3. pontban kért blokképítést.
 | 8.2 | If arany végére `if true`, bele `print 1`; új vezérlőblokk ott már tilos. Futtatás után részfa törlése | mélységkorlát, tranzakció és részfatörlés tesztelve | [ ] |
 | 8.3 | Program végére `mine here`, futtatás: E_NO_GOLD; blokk törlése | motor- és Qt-hibakijelzési teszt | [ ] |
 | 8.4 | Program végére `while true`, bele `print 1`; Azonnal sebesség, F5: limit; részfa törlése | Qt-időzített futás, pontos 1001 naplósor tesztelve | [ ] |
-| 9 | F9 játéknézet, bal alsó editor, minimap, W/A/D/E kézi vezérlés; visszaváltás; szöveges szerkesztés és közös visszavonás | játéknézet, fókusz, állapotmegőrzés, naplóegyezés és szöveges editor tesztelve | [ ] |
+| 9 | Alapértelmezett játéknézet, bal alsó editor, minimap; panelek mozgatása/méretezése, elrejtés és visszahozás; F9 nézetváltás; W/A/D/E kézi vezérlés; szöveges szerkesztés és közös visszavonás | játéknézet, panelek, fókusz, állapotmegőrzés, naplóegyezés és szöveges editor tesztelve | [ ] |
 | 10 | A közös léptethető motor vagy hibaprioritás magyarázata, saját hangalámondással | megvalósítás és szakmai vázlat lent; felvétel nem készült | [ ] |
 
 ## A normál program várt végállapota

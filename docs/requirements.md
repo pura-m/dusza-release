@@ -29,6 +29,7 @@ A dokumentum teljes szövege és a 7–10. oldal blokkábrái feldolgozva.
 | Bemutató összes művelete (17–19) | examples/, docs/video_checklist.md | test_video.py, test_gui.py |
 | Magyar felület, sötét téma, átméretezés | gui/, docs/design.md | Qt-képernyőképek és GUI-tesztek |
 | design.md szerinti natív megjelenés, tárolt szín, csökkentett kameramozgás | gui/theme.py, appearance.py, game_workspace.py | test_design.py |
+| Alapértelmezett játéknézet; mozgatható, méretezhető, elrejthető panelek | gui/workspace_panel.py, game_workspace.py | test_workspace.py |
 
 ## Utólag kapott szervezői pontosítás
 
@@ -70,6 +71,10 @@ helyett. A naplófájl formátuma és lépésenkénti írása változatlan.
   A kamera rajzolása nem hívja az isThere függvényt, így nem tár fel új mezőket.
   A kb. 150 ms-os kameramozgás kizárólag vizuális: a modell és a napló azonnal frissül.
   A billentyűs mozgás ugyanarra a kézi API-ra jut, mint a gombok.
+- A játéknézet az alapértelmezett. A panelmozgatás, -méretezés és -elrejtés
+  csak a megjelenítést módosítja; a blokkos szerkesztő és minden kötelező funkció
+  megmarad. A mindig látható Panelek menü és az F4/F11 gyorsbillentyűk biztosítják
+  a visszahozást; elrejtett panel mellett a futás nem áll le.
 
 ## Motor
 

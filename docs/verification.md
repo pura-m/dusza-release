@@ -7,26 +7,29 @@ PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 
 | Ellenőrzés | Eredmény |
 | --- | --- |
-| `python -m pytest -q` a kiadási mappában | **247 passed in 17.22s**, nincs kihagyott vagy sikertelen teszt |
+| `python -m pytest -q` a kiadási mappában | **260 passed in 27.73s**, nincs kihagyott vagy sikertelen teszt |
 | `build.bat` teljes telepítés/teszt/build folyamata | Sikeres; a teljes tesztkészlet után elkészült a végleges EXE |
 | `tools/check_exe.py` a végleges binárison | **15 sikeres integrációs eset**, teljes naplóegyezés, 0 kilépési kód, üres stdout/stderr |
 | Önálló EXE a forrásfától elkülönítve | Az EXE-t ideiglenes mappába másolva, onnan futott mind a 15 eset |
 | `tools/check_exe_gui.py` a végleges binárison | Valódi Windows Qt-főablak létrejött, WM_CLOSE után szabályos kilépés **0** kóddal |
 | Tömeges futtatás regressziós tesztjei | A teljes pytest-futásban: fájlnevek, számozás, ZIP-gyökér, korábbi ZIP megőrzése hiba esetén |
-| `tools/capture_design.py` | **26** tényleges Qt-képernyőkép: 4 méret × 2 nézet × 2 editor, továbbá nyomkövetés, kész futás, két súgóméret, blokkablak, megjelenés két színnel, színezett munkafelület, hibás és üres kód |
+| `tools/capture_design.py` | **29** tényleges Qt-képernyőkép: 4 méret × 2 nézet × 2 editor, nyomkövetés, kész futás, két súgóméret, blokkablak, megjelenés két színnel, színezett munkafelület, hibás és üres kód, egyéni elrendezés, panelmenü és elrejtett felület |
 | Szintaxissegéd példái | Mind a 15 másolható program sikeresen fut; a kiírt értékek egyeznek a magyarázattal |
 | Belső nézet szélső térképméretekkel | 1×1 és 15×15 térkép sikeresen kirajzolva; a felfedezettség változatlan |
 | PDF bemutatóprogram | 64 feldolgozott sor, 4 arany, konzol `4`, végpozíció (3,9), szenzor fal |
 | PDF kézi vezérlés | A controlleren át az összes **8** arany begyűjtve, falnál megáll, kézi műveletek nem bővítik a naplót |
-| `dist/project.zip` beadandócsomag | 83 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
+| `dist/project.zip` beadandócsomag | 86 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
 | Egyedi robotikon | A csapat PNG-je változatlan bájtokkal szerepel a forrásban és az EXE-ben; normál térképen és minitérképen ellenőrzött megjelenítés |
 | Betűkészlet és stílus az EXE-ben | Montserrat TTF, OFL-licenc, robotkép és QSS bájtról bájtra egyezik a forrással; nincs WebEngine/Chromium a binárisban |
 | Színek és beállítások | 13 szín kontrasztja, saját hexérték mentése, hibás bevitel visszautasítása, újranyitás, csökkentett kameramozgás |
 | Ablakgeometria | 4 ablakméret × 2 nézet: panelütközés, fejléc, futásvezérlők, sebesség és kézi gombok ellenőrzése |
+| Mozgatható panelek | 13 új eset: alapértelmezett játéknézet, valódi egérhúzás és sarokméretezés, mind a 4 panel elrejtése/visszahozása, külön mentett nézetek, újranyitás, visszaállítás, kis ablak, hibás mentett adatok |
 
 A GUI-indítási ellenőrzés külön, nem látható Windows-asztalt hozott létre;
 nem nyúlt a felhasználó meglévő ablakaihoz. A Qt-widget tesztek és a képernyőképek
 offscreen platformon futottak, helyi Montserrat és explicit betöltött rendszerfontokkal.
+A GUI-tesztek saját ideiglenes QSettings-fájlt használtak; a felhasználó mentett
+elrendezését nem módosították.
 
 ## A tesztek által lefedett követelmények
 
@@ -69,12 +72,18 @@ offscreen platformon futottak, helyi Montserrat és explicit betöltött rendsze
 - Témaváltás közben megmaradó interpreter, robotállapot, forrás, kurzor és napló.
 - Betöltött Montserrat betűcsalád és magyar ékezetes karakterek.
 - Az alkalmazáson belüli naplómegnyitás nem indít külső programot.
+- A panelek mozgatása, méretezése és elrejtése megtartja a futó interpretert,
+  a robotot, a kódot, a kurzort és a naplót.
+- A panelmenü elérhető marad teljes elrejtés után; az Esc a kódot,
+  a Ctrl+L a naplót is visszahozza. A visszaállítás nem állítja alaphelyzetbe a robotot.
+- A kisebb ablakhoz igazítás után visszanagyítva helyreáll a mentett geometria;
+  hibás JSON és érvénytelen geometria esetén használható alapelrendezés indul.
 
 ## Végleges bináris
 
 - Fájl: `dist/robot.exe`
-- Méret: **47 080 338 bájt**
-- SHA-256: `9CD98ED5212C262DF39A477C273CD96362812C50345409F35440A57A1BA8DD8E`
+- Méret: **47 111 731 bájt**
+- SHA-256: `CB92C26B2DEBFE109B548AD2AE5B770BBFDC0C4FB5B5897DD1338F22C6664305`
 
 A kiadási mappa forrásaiból újraépített EXE-n mind a 15 integrációs esetet és a Windows GUI
 indítási/bezárási ellenőrzését ismét lefuttattuk; minden ellenőrzés sikeres.
@@ -83,8 +92,9 @@ indítási/bezárási ellenőrzését ismét lefuttattuk; minden ellenőrzés si
 A `dusza-release` önálló Git-repó. A források, tesztek és dokumentáció mellett
 a `dist/robot.exe` és a `dist/project.zip` is verziókövetett. A virtuális környezet,
 gyorsítótárak, ideiglenes munkafájlok és futási naplók nem részei a kiadásnak.
-Az `ai.md` nyilatkozat a natív áttervezést is tartalmazza. A `core/` és `services/`
-Python-fájljai az áttervezés előtti 5e7de98 commithoz képest változatlanok.
+Az `ai.md` nyilatkozat a natív áttervezést és a személyre szabható paneleket is
+tartalmazza. A `core/` és `services/` Python-fájljai az áttervezés előtti
+5e7de98 commithoz és az előző kiadáshoz (d245f2c) képest változatlanok.
 
 ## Képernyőképek és használhatóság
 
@@ -104,6 +114,12 @@ Hibás kód mellett is elérhető a nézetváltás, a futtatás viszont letiltot
 Blokkos módban a játék szerkesztőpanelje magasabb; a legkisebb ablakban is legalább
 három blokk sora és az élő forrásnézet egyszerre elérhető.
 Tervezési és javítási részletek: [design.md](design.md).
+
+Az alapértelmezett játéknézet 1000×680 és 1440×900 képeit, valamint a tényleges
+egérhúzással átrendezett paneleket, a visszahozási menüt és az F11 állapotát
+külön megtekintettük. A címsorok és sarokfogantyúk hozzáférhetők; a Panelek gomb
+akkor is látható, amikor a fejléc és mindhárom munkapanel rejtett.
+Kép: [egyéni elrendezés](images/egyeni_elrendezes.png).
 
 ## Ismert korlátok és még szükséges beadási lépések
 

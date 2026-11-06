@@ -75,6 +75,11 @@ QFontDatabase segítségével; nincs futás közbeni letöltés. A betűkészlet
 licence ugyanebben a mappában található. A natív alkalmazás nem használ
 webnézetet, HTML-felületet vagy böngészőfolyamatot. A színt és a csökkentett
 kameramozgást QSettings tárolja a `MineScript/Native` beállításcsoportban.
+A panelpozíciók, méretek, sorrend és láthatóság nézetenként a
+`workspace/layoutV1` kulcs alatt találhatók. Az F11 átmeneti elrejtése nem íródik
+be ebbe a beállításba. Hibás mentett adatoknál a használható alapelrendezés töltődik be.
+A Qt-tesztek külön ideiglenes beállításfájlt használnak, ezért nem módosítják
+a felhasználó mentett elrendezését.
 
 A kapcsolható játéknézet szintén PySide6/QPainter alapú, külön motor, OpenGL vagy
 további függőség nélkül. A kőfal- és aranygrafikát a program állítja elő;

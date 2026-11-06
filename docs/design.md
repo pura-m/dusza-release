@@ -49,7 +49,8 @@ a futtatás és a blokkszerkesztés továbbra is tiltott.
 
 ## Kapcsolható játéknézet
 
-Az F9 és a fejléc Játéknézet gombja a meglévő paneleket rendezi át. A kamera
+Az alkalmazás játéknézetben indul. Az F9 és a fejléc nézetváltó gombja
+a meglévő paneleket rendezi át. A kamera
 kitölti a hátteret, a szerkesztő bal alul, a térkép jobb felül, a kézi vezérlés
 és a futási fülek jobb alul maradnak. Ugyanazok a widgetek és ugyanaz a robot
 szerepelnek mindkét nézetben. A középső terület szabadon hagyja a bányaképet.
@@ -66,6 +67,31 @@ A kameramozgás ease-out cubic átmenetet használ. A Megjelenés ablakban a
 kameramozgás kikapcsolható; ez nem változtatja meg a futtatás sebességét.
 A terv FiveM-specifikus emblémái és szövegei helyett a MineScript címe,
 valós programadatai és a csapat robotikonja szerepelnek.
+
+## Személyre szabható elrendezés
+
+A fejléc, a robotprogram, a térkép és a futási adatok panelje mozgatható,
+méretezhető és külön elrejthető. A cím a mozgatófogantyú; a jobb alsó sarok
+két átlós vonala méretezést jelez. A szerkesztő belső felülete továbbra is
+szövegkijelölésre, blokképítésre és görgetésre szolgál, nem indít panelhúzást.
+Az egérglobális koordinátáiból számított elmozdulás elkerüli a húzott widget
+saját koordinátáinak változásából eredő ugrálást.
+
+A Panelek menü a jobb felső sarokban mindig elérhető, F4-gyel is megnyitható.
+Visszahozza az egyenként elrejtett elemeket, és visszaállítja az aktuális nézet
+elrendezését. F11 ideiglenesen elrejti vagy visszahozza a felületet; a mentett
+egyéni láthatóság megmarad. A kódfókusz és a naplómegnyitás az elrejtett panelt
+is előhozza. A futás, a robot, a napló és a szerkesztett program nem változik.
+
+A QSettings-be az ablakhoz viszonyított arányok kerülnek, külön a két nézethez.
+Átméretezéskor a panelek az ablakon belül maradnak, használható minimumot kapnak;
+a kisebb ablak átmeneti korrekciója nem írja felül a nagyobbhoz mentett arányokat.
+Az egyéni elrendezésben az átfedés megengedett, a címre kattintott panel előrekerül.
+A visszaállítás újra a design.md eredeti margóit és pozícióit használja.
+
+Technikai források: [Qt QMouseEvent](https://doc.qt.io/qtforpython-6/PySide6/QtGui/QMouseEvent.html),
+[Qt QSettings](https://doc.qt.io/qtforpython-6/PySide6/QtCore/QSettings.html).
+Példa: [egyéni elrendezés](images/egyeni_elrendezes.png).
 
 ## Képernyőképes ellenőrzés és javítások
 

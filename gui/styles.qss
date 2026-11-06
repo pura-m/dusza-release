@@ -25,6 +25,9 @@ QWidget#executionBar { border-top: 1px solid @LINE@; }
 QWidget#executionBar QToolButton, QWidget#executionBar QComboBox { font-size: 11px; padding: 5px 7px; }
 QPushButton#closeButton { font-size: 23px; font-weight: 300; background: transparent; padding: 0; }
 QPushButton#closeButton:hover { background: @HOVER@; }
+QToolButton#panelClose { font-size: 20px; font-weight: 300; min-height: 0; padding: 0; color: @MUTED@; }
+QToolButton#panelClose:hover { color: @INK@; background: @HOVER@; }
+QToolButton#panelMenuButton { background: #141414; font-size: 11px; padding: 4px 12px; }
 QLineEdit, QComboBox, QSpinBox { background: #202020; border: 0; border-bottom: 1px solid @LINE@; border-radius: 0; padding: 7px 8px; min-height: 18px; selection-background-color: @ACCENT@; selection-color: @INVERSE@; }
 QLineEdit:focus, QComboBox:focus, QSpinBox:focus { border-bottom: 1px solid @INK@; }
 QComboBox::drop-down { border: none; width: 18px; }
