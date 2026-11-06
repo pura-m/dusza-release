@@ -1,0 +1,86 @@
+# Build és fejlesztői környezet
+
+Ténylegesen használt környezet, 2026. november 6.:
+
+| Összetevő | Verzió |
+| --- | --- |
+| Operációs rendszer | Windows 11, 10.0.26300, 64 bit |
+| Python | CPython 3.12.10, 64 bit |
+| GUI | PySide6 6.12.0 |
+| Tesztelés | pytest 9.2.0 |
+| Csomagoló | PyInstaller 6.22.3 |
+| Fejlesztés | OpenAI Codex, PowerShell, Git-munkamappa, helyi Python venv |
+
+A forrás Python 3.11+ szintaxist használ. A ténylegesen ellenőrzött interpreter
+3.12.10; más Python- és Windows-verzión külön ellenőrzés szükséges.
+
+## Telepítés és build
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\build.bat
+```
+
+A `build.bat` szükség esetén létrehozza a virtuális környezetet, telepíti/ellenőrzi
+a rögzített függőségeket, futtatja a pytest teszteket, majd elkészíti a binárist.
+Sikertelen teszt vagy build esetén hibakóddal leáll. A pontos csomagolási parancs:
+
+```powershell
+.\.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean --onefile --console --name robot --add-data "gui/styles.qss;gui" --add-data "examples;examples" main.py
+```
+
+Eredmény: **`dist/robot.exe`**. A Python-interpreter, Qt-könyvtárak, a stíluslap és
+a mintabemenetek be vannak csomagolva. A `--console` megőrzi a parancssori
+hibajelzéseket; a GUI mellett konzolablak is megjelenhet. A `-q` ág nem importálja
+vagy inicializálja a PySide6-t, és nem nyit grafikus ablakot.
+
+```powershell
+.\dist\robot.exe examples\input_video.txt output_video.txt
+.\dist\robot.exe -q examples\input_001.txt output_001.txt
+```
+
+A onefile csomag induláskor ideiglenes könyvtárba bontja ki a szükséges állományokat,
+ezért az első indulás lassabb lehet. A 200+ bemenetes futáshoz az alapértelmezett
+`tools/run_batch.py` egyetlen Python-folyamatot használ; az `--exe` mód a binárist
+teszteli, minden bemenethez külön folyamatban.
+
+## Ellenőrző parancsok
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe tools\check_exe.py
+.\.venv\Scripts\python.exe tools\check_exe_gui.py
+.\.venv\Scripts\python.exe tools\capture_gui.py
+```
+
+A GUI-tesztek valódi Qt-widgeteket és eseményhurkot használnak, ablak nélküli
+megjelenítési platformon. A `check_exe_gui.py` kizárólag Windows alatt fut;
+elkülönített, nem látható Windows-asztalon indítja a kész EXE-t, megkeresi a
+főablakot, és normál bezárási üzenettel ellenőrzi a szabályos kilépést.
+
+A PDF-feldolgozás fejlesztési segédje opcionális, az alkalmazásnak nem függősége:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install pymupdf
+.\.venv\Scripts\python.exe tools\inspect_pdf.py C:\utvonal\Robotszimulátor.pdf
+```
+
+## Beadandó összeállítása
+
+```powershell
+.\.venv\Scripts\python.exe tools\package_project.py
+```
+
+Eredmény: **`dist/project.zip`**. A ZIP gyökerében található a `robot.exe`,
+`main.py`, `build.md`, `ai.md`, README, buildszkriptek; mellettük a forrásmodulok,
+tesztek, példák, dokumentáció és segédprogramok. A virtuális környezet, a
+fejlesztési munkafájlok és a build-gyorsítótár nem kerül a csomagba.
+
+A `results.zip` külön készül a tényleges versenybemenetekből. A videó külön
+`bemutato.mp4`, legfeljebb 500 MB; 10 perc programbemutató és 5 perc magyarázat.
+A felvételi lépéseket a `docs/video_checklist.md` tartalmazza.
+
+Felhasznált technikai dokumentáció:
+[Qt for Python – QTimer](https://doc.qt.io/qtforpython-6/PySide6/QtCore/QTimer.html),
+[PyInstaller használat](https://pyinstaller.org/en/stable/usage.html).

@@ -1,0 +1,61 @@
+# Követelménymátrix és végrehajtási terv
+
+Elsődleges forrás: `Robotszimulátor.pdf`, Dusza 2026/2027 I. forduló, 19 oldal.
+A dokumentum teljes szövege és a 7–10. oldal blokkábrái feldolgozva.
+
+| Előírás (PDF-oldal) | Megvalósítás | Ellenőrzés |
+| --- | --- | --- |
+| Bemenet, 1–15 méret, minden térképszimbólum (1–2) | core/maze.py | test_robot.py |
+| Normál és -q indítás (1) | main.py, services/application_controller.py | test_quiet_mode.py |
+| Teljes EBNF, 0–100 literál, ASCII azonosító, tiltott nevek (3–4) | core/lexer.py, parser.py, ast_nodes.py | test_parser.py |
+| Változó behúzásszélesség, else társítás, üres törzs (3–4, 10) | core/parser.py | test_parser.py |
+| Szigorú típusok, létrehozás sikeres set után (5) | core/runtime.py, interpreter.py | test_interpreter.py, test_errors.py |
+| Balról jobbra azonnali operandusellenőrzés, nincs rövidzár (5) | core/runtime.py | test_errors.py |
+| Robot API, köztes mezők, balra fordulás, térképszél (6) | core/robot.py | test_robot.py |
+| Mind a hét futásidejű hiba, első hiba (6) | core/errors.py, interpreter.py | test_errors.py |
+| Betöltés, két kódnézet, lassított és léptetett futás (7) | gui/main_window.py, services/execution_controller.py | test_gui.py |
+| AST-t módosító blokkok, mezők, menük (7–9) | core/editor.py, gui/block_editor.py, block_widgets.py | test_editor.py, test_gui.py |
+| Beszúrás elé/mögé/törzsbe/else ágba, nem lineáris építés (8, 18) | core/editor.py, gui/block_editor.py | test_video.py |
+| Max. három vezérlőszint, teljes részfa törlése (10) | core/parser.py, editor.py | test_editor.py |
+| Futásonként felülírás, élő napló, while/else sorok (11–12) | core/logger.py, interpreter.py | test_logging.py |
+| Hivatalos naplópélda, API-értékek és hibák formátuma (11–12) | core/logger.py, interpreter.py | test_logging.py, test_errors.py |
+| Üres program, EOR, 1000/1001 határ (12) | core/interpreter.py | test_instruction_limit.py |
+| Felfedezés, szenzor mellékhatás nélkül, aranyszámláló (12–13) | core/robot.py, gui/maze_widget.py | test_robot.py, test_gui.py |
+| Kézi irányítás megszakít, nem naplóz (13) | services/execution_controller.py | test_gui.py, test_video.py |
+| Build, AI-dokumentáció, forrás + bináris (13–16) | build.bat, build.md, ai.md, tools/package_project.py | Windows-build és EXE-integráció |
+| results.zip gyökérbeli output fájlok (14–15) | tools/run_batch.py | test_quiet_mode.py |
+| Bemutató összes művelete (17–19) | examples/, docs/video_checklist.md | test_video.py, test_gui.py |
+| Magyar felület, sötét téma, átméretezés | gui/, docs/design.md | Qt-képernyőképek és GUI-tesztek |
+
+## Döntések és bizonytalanságok
+
+- Az `else` az `if`-fel azonos behúzáson van. A 4. oldal „az if törzsével” mondata
+  ellentmond a 3., 11., 17. oldal példáinak és a 10. oldal kifejezett szabályának;
+  az utóbbi, egymással összhangban lévő forrásokat követjük.
+- A `block = { command }` miatt az üres if/else/while törzs érvényes.
+  A 10. oldal szemléltető `while` sora hiányos; a valódi nyelvtan szerint feltétel kell.
+- A literálok 0–100 közöttiek. Számítás eredménye lehet negatív vagy 100 fölötti;
+  a PDF nem rögzít egészszám-túlcsordulást, ezért Python egész számokat használunk.
+  A CPython int→szöveg konverziójának számjegykorlátját pontos Decimal-konverzió
+  hidalja át, a globális Python-biztonsági beállítás megváltoztatása nélkül.
+- Ütközéskor a robot az utolsó sikeresen elért mezőn marad, a köztes mezők felfedezettek.
+  Ez a 6. oldali „soron következő lépésnél” megfogalmazást követi.
+- Megszakításkor (Leállítás/kézi irányítás) a megkezdett program naplója lezárul EOR-ral.
+  A kézi műveletek maguk soha nem kapnak naplóbejegyzést. A PDF nem ad külön
+  megszakításjelölőt; az EOR-t a 11. oldal általános befejezési szabálya indokolja.
+- A fájlban LF sorvéget, UTF-8 kódolást és az utolsó sor után is sortörést használunk.
+- A forrásnézet írásvédett: a PDF 7. oldala csak a blokkos szerkesztést követeli meg.
+  A parser és a serializer külön-külön is használható, a blokkos módosítások azonnal
+  frissítik a forrást és újraszámozzák a sorokat. Betöltéskor az eredeti sorazonosítók maradnak.
+
+## Motor
+
+A Qt-tól független AST-ből explicit végrehajtási verem készül. Egy `step()` egy
+forrássort dolgoz fel: a while-fej és a végrehajtott else is önálló lépés. Ugyanezt
+hívja a csendes ciklus, a GUI időzítője és a debugger. A naplóbejegyzés a sor
+kiértékelésével együtt épül, így hibánál a már feloldott API-adatok megmaradnak.
+A feltétel és az operandusok típusellenőrzése futásidejű. A modell soha nem importál Qt-t.
+
+A szerkesztő tranzakcióként módosít egy AST-másolatot, majd serializer/parser
+ellenőrzéssel érvényesíti. Hibás név vagy túl mély vezérlőblokk nem változtatja meg
+a dokumentumot. Visszavonás és újraalkalmazás teljes dokumentumállapotot őriz.

@@ -1,0 +1,47 @@
+"""Valódi Qt-felületek pillanatképei, kézi és automatizált ellenőrzéshez."""
+from pathlib import Path
+import os
+import sys
+
+os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from PySide6.QtWidgets import QApplication
+from PySide6.QtGui import QFontDatabase, QFont
+from gui.main_window import MainWindow
+
+
+def main() -> None:
+    app = QApplication([])
+    # A Windows offscreen Qt-platform nem tölti be a rendszer betűkészleteit.
+    for filename in ['segoeui.ttf', 'segoeuib.ttf', 'consola.ttf']:
+        font_path = Path(os.environ.get('WINDIR', 'C:/Windows')) / 'Fonts' / filename
+        if font_path.exists():
+            QFontDatabase.addApplicationFont(str(font_path))
+    app.setStyle('Fusion')
+    app.setFont(QFont('Segoe UI', 10))
+    output = ROOT / '.work/screenshots'
+    output.mkdir(parents=True, exist_ok=True)
+    window = MainWindow(ROOT / 'examples/input_video_complete.txt', output / 'capture_log.txt')
+    window.show()
+    for width, height in [(1440, 900), (1920, 1080), (1080, 720)]:
+        window.resize(width, height)
+        app.processEvents()
+        window.grab().save(str(output / f'editor_{width}.png'))
+    window.resize(1440, 900)
+    window.start(True)
+    for _ in range(18):
+        window.controller.advance()
+    app.processEvents()
+    window.grab().save(str(output / 'debug_1440.png'))
+    while window.controller.active:
+        window.controller.advance()
+    app.processEvents()
+    window.grab().save(str(output / 'completed_1440.png'))
+    window.close()
+    print(output)
+
+
+if __name__ == '__main__':
+    main()

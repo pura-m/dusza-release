@@ -1,0 +1,145 @@
+# Dusza release — MineScript IDE és robotszimulátor
+
+Magyar nyelvű, sötét témájú Windows-alkalmazás a Dusza Árpád Országos Programozói
+Emlékverseny 2026/2027. I. fordulójának `Robotszimulátor.pdf` feladatához.
+
+A program saját MineScript-értelmezőt, AST-alapú blokkszerkesztőt, robot- és
+térképszimulációt, élő naplózást és valódi soronkénti nyomkövetést tartalmaz.
+A motor kizárólag a Python standard libraryre támaszkodik; a grafikus felület PySide6.
+
+Ez a kiadási repó a teljes forráskódot, teszteket, dokumentációt és a futtatható
+Windows-alkalmazást tartalmazza. A kész beadandócsomag a `dist/project.zip`.
+
+![A MineScript IDE nyomkövetés közben](docs/images/nyomkovetes.png)
+
+## Indítás
+
+Az elkészített önálló alkalmazás: **`dist/robot.exe`**. Python telepítése nélkül használható.
+Ha a `project.zip` beadandócsomagot bontod ki, a bináris közvetlenül a gyökérben
+található; onnan `robot.exe` néven indítsd, `dist\` előtag nélkül.
+
+```powershell
+.\dist\robot.exe examples\input_video.txt output_video.txt
+.\dist\robot.exe -q examples\input_001.txt output_001.txt
+```
+
+Paraméterek nélkül egy előre megírt mintaprogram nyílik meg. A `run.bat` a Python-forrást indítja.
+
+```powershell
+.\run.bat
+.\run.bat examples\input_video_complete.txt output_video.txt
+```
+
+Fejlesztői telepítés és tesztelés:
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe main.py
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+Ahol a `python` parancs elérhető, a `python main.py` is használható. A tesztelt gépen
+a Python-indító `py`, az interpreter pedig `.venv\Scripts\python.exe` néven érhető el.
+
+## A felület használata
+
+Bal oldalon a blokkstruktúra és alatta az élő forráskód látható. A másik fül a teljes
+forráskódot mutatja. Jobbra a térkép, a szenzor, az aranyszámláló és a kézi vezérlők,
+alul a konzol, a futási napló, az üzenetek és a változók találhatók. A panelek közötti
+fogantyúkat húzva módosítható az elrendezés. Kis ablakban a szimulátor görgethető.
+
+1. A **Fájl → Bemenet megnyitása** paranccsal tölts be egy térképet és programot.
+2. Az **Új blokk** menüben válassz parancsot vagy vezérlőblokkot.
+3. Állítsd be a beszúrás helyét: program vége, kijelölt elé/mögé, törzs/if ág vége,
+   vagy else ág vége. A jobb egérgomb menüje ugyanezeket közvetlenül is felajánlja.
+4. A párbeszédablakban add meg a paramétereket. A `set` értékblokkjának típusa
+   külön menüből választható: egyszerű érték, `isThere`, `not`, illetve valamennyi bináris művelet.
+5. Dupla kattintás vagy **Módosítás**: a kijelölt blokk paramétereinek szerkesztése.
+6. A **Törlés** a teljes részfát törli. **Ctrl+Z / Ctrl+Y**: visszavonás / újraalkalmazás.
+
+Üres vezérlőtörzs is megengedett. A `while megy` blokk létrehozható a `megy`
+inicializálása előtt. A szerkesztő csak a nyelvtani szerkezetet ellenőrzi;
+a nem inicializált változó és a rossz típus futásidejű hiba. Az azonosító
+angol betűvel kezdődik, csak angol betűt és számjegyet tartalmazhat, és nem lehet
+kulcsszó egyik kis- vagy nagybetűs változata sem. A vezérlőblokkok maximális mélysége három.
+
+A forrásnézet írásvédett, a szerkesztés blokkokkal történik. A **Mentés** az eredeti
+térképet és a szerkesztett programot egy közös bemeneti fájlba írja; a robot aktuális
+helyzete és a már kibányászott arany nem írja felül a kiinduló térképet.
+
+## Futtatás és nyomkövetés
+
+| Művelet | Billentyű | Viselkedés |
+| --- | --- | --- |
+| Futtatás | F5 | Új futás az eredeti térképről, üres változólistával |
+| Nyomkövetés | F6 | Új futás, az első sor végrehajtása előtt megáll |
+| Következő lépés | F10 | Pontosan egy forrássort dolgoz fel |
+| Szünet / folytatás | F8 | A folyamatban lévő futás megállítása / folytatása |
+| Leállítás | Shift+F5 | A futás megszakítása és a napló lezárása |
+| Alaphelyzet | Ctrl+R | Robot, térkép és változók visszaállítása |
+| Napló megnyitása | Ctrl+L | Az élő napló megnyitása külső szövegszerkesztőben |
+| Súgó | F1 | Beépített használati útmutató |
+
+A **Lépésköz** beállítás az automatikus futás sorai közötti idő. A while-fej minden
+feltételvizsgálata és a végrehajtott else sora külön lépés. A kiemelés a következő
+végrehajtandó sort jelzi; hibánál a hibás sor piros hátteret kap. Befejezéskor az
+utolsó feldolgozott sor marad kiemelve.
+
+Az aktuális futás alatt a blokkszerkesztő nem módosítható. A **Leállítás** után újra
+szerkeszthető. Egy új **Futtatás** vagy **Nyomkövetés** mindig elölről indul, míg
+a **Folytatás** megőrzi az aktuális állapotot.
+
+Minden új futás felülírja a megadott naplófájlt. A napló lépésenként kiüríti a
+fájlpuffert, ezért külső szerkesztőből is követhető. Normál befejezésnél és futási
+hibánál `EOR` zárja. Ha az 1000. feldolgozott sor után újabb sor következne,
+`INSTRUCTION_COUNT_LIMIT_EXCEEDED` zárja, `EOR` nélkül.
+
+## Térkép és kézi irányítás
+
+A körben látható nyíl a robot iránya, a rombusz az arany, a téglalap a fal.
+Az ismeretlen mezők halványabbak, szaggatott kerettel; tartalmuk a fedés kapcsolóval
+elrejthető. A meglátogatott vagy `isThere` hívással megvizsgált mező felfedezett.
+A szenzor kijelzése önmagában nem módosítja a felfedezettséget.
+
+Az **Előre**, **Balra**, **Jobbra**, **Bányászás** gomb az aktuális robotot vezérli.
+Az első kézi művelet megszakítja a programot, de a robot a jelenlegi helyén marad.
+A kézi műveletek nem kerülnek a naplóba. Falnál a robot megáll, a program nem omlik össze.
+
+## Példák és tömeges futtatás
+
+- `examples/input_001.txt`: a PDF 11–12. oldali hivatalos naplópéldája.
+- `examples/expected_001.txt`: az ehhez tartozó pontos elvárt napló.
+- `examples/input_video.txt`: a PDF 17. oldalának térképe, üres programmal.
+- `examples/input_video_complete.txt`: ugyanaz a térkép a bemutató teljes programjával.
+- `examples/input_demo.txt`: a paraméter nélküli indítás mintája.
+
+```powershell
+.\.venv\Scripts\python.exe tools\run_batch.py C:\verseny\bemenetek --zip results.zip
+.\.venv\Scripts\python.exe tools\run_batch.py C:\verseny\bemenetek --exe dist\robot.exe --zip results.zip
+```
+
+Az alapértelmezett tömeges futtató ugyanazt a `run_quiet` függvényt használja, mint
+a `-q` kapcsoló; nincs külön végrehajtási algoritmusa. Az `--exe` minden bemenethez
+külön `robot.exe -q` folyamatot indít. A számozás kihagyásmentességét ellenőrzi.
+A ZIP gyökerébe `output_001.txt`, `output_002.txt` stb. kerül. Sikertelen feldolgozáskor
+a korábbi ZIP nem íródik felül.
+
+## Felépítés és ellenőrzés
+
+- `core/`: nyelvtan, AST, robotmodell, szigorú típuskezelés, léptethető interpreter,
+  naplózó és tranzakciós blokkszerkesztő-modell. Nincs Qt-import.
+- `gui/`: a modellből dolgozó PySide6-nézetek.
+- `services/`: csendes futtatás és QTimer-alapú GUI-vezérlés.
+- `tests/`: nyelvi, robot-, napló-, CLI-, szerkesztő-, Qt- és videóforgatókönyv-tesztek.
+- `tools/`: build-ellenőrzés, képernyőképek, tömeges futtatás és beadandó-csomagolás.
+
+A követelmények tételes megfeleltetése és a PDF kétértelműségeinek kezelése:
+[docs/requirements.md](docs/requirements.md). A videóhoz:
+[docs/video_checklist.md](docs/video_checklist.md). A tényleges ellenőrzési eredmények:
+[docs/verification.md](docs/verification.md). A build részletei: [build.md](build.md).
+
+A hivatalos, csapatnak kiadott versenybemenetek nincsenek ebben a projektben;
+ezeken még külön le kell futtatni a programot. A bemutatóvideót a csapatnak kell
+felvennie, a kihívást bemutató részhez saját hangalámondással. A teljes pontszám
+előzetesen nem igazolható.
