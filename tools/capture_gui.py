@@ -9,6 +9,7 @@ sys.path.insert(0, str(ROOT))
 
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QFontDatabase, QFont
+from PySide6.QtTest import QTest
 from gui.main_window import MainWindow
 
 
@@ -25,20 +26,33 @@ def main() -> None:
     output.mkdir(parents=True, exist_ok=True)
     window = MainWindow(ROOT / 'examples/input_video_complete.txt', output / 'capture_log.txt')
     window.show()
-    for width, height in [(1440, 900), (1920, 1080), (1080, 720)]:
+
+    def capture(filename: str) -> None:
+        # A tablak kesleltetett oszlopszelesseg-szamitasa es festese is fejezodjon be.
+        QTest.qWait(50)
+        window.grab().save(str(output / filename))
+
+    for width, height in [(1440, 900), (1920, 1080), (1080, 720), (1000, 680)]:
         window.resize(width, height)
-        app.processEvents()
-        window.grab().save(str(output / f'editor_{width}.png'))
+        capture(f'editor_{width}.png')
     window.resize(1440, 900)
     window.start(True)
     for _ in range(18):
         window.controller.advance()
-    app.processEvents()
-    window.grab().save(str(output / 'debug_1440.png'))
+    capture('debug_1440.png')
     while window.controller.active:
         window.controller.advance()
-    app.processEvents()
-    window.grab().save(str(output / 'completed_1440.png'))
+    capture('completed_1440.png')
+    window.editor_tabs.setCurrentIndex(1)
+    capture('blocks_1440.png')
+    window.resize(1000, 680)
+    capture('blocks_1000.png')
+    window.source.replace_source('set count to\n')
+    capture('error_1000.png')
+    window.source.replace_source('')
+    window.reset()
+    capture('empty_1000.png')
+    window.source.replace_source(window.saved_source)
     window.close()
     print(output)
 

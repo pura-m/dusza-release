@@ -3,7 +3,7 @@
 Magyar nyelvű, sötét témájú Windows-alkalmazás a Dusza Árpád Országos Programozói
 Emlékverseny 2026/2027. I. fordulójának `Robotszimulátor.pdf` feladatához.
 
-A program saját MineScript-értelmezőt, AST-alapú blokkszerkesztőt, robot- és
+A program saját MineScript-értelmezőt, szöveges és blokkos szerkesztőt, robot- és
 térképszimulációt, élő naplózást és valódi soronkénti nyomkövetést tartalmaz.
 A motor kizárólag a Python standard libraryre támaszkodik; a grafikus felület PySide6.
 
@@ -48,12 +48,23 @@ a Python-indító `py`, az interpreter pedig `.venv\Scripts\python.exe` néven �
 
 ## A felület használata
 
-Bal oldalon a blokkstruktúra és alatta az élő forráskód látható. A másik fül a teljes
-forráskódot mutatja. Jobbra a térkép, a szenzor, az aranyszámláló és a kézi vezérlők,
-alul a konzol, a futási napló, az üzenetek és a változók találhatók. A panelek közötti
-fogantyúkat húzva módosítható az elrendezés. Kis ablakban a szimulátor görgethető.
+Bal oldalon a **Kód** fülön közvetlenül szerkeszthető a MineScript-program.
+Jobbra a térkép, a szenzor, az aranyszámláló és a négy kézi vezérlő látható.
+Alul a konzol, a napló és a változók találhatók. A panelek mérete a köztük lévő
+fogantyúkkal állítható; a fő vezérlők 1000×680 méretnél is elérhetők.
 
-1. A **Fájl → Bemenet megnyitása** paranccsal tölts be egy térképet és programot.
+Nyisd meg a bemenetet, írd be a kódot, majd válaszd a **Futtatás** vagy **Léptetés**
+gombot. A Tab két szóközt szúr be, a Shift+Tab csökkenti a behúzást. Kijelölt sorok
+együtt is behúzhatók. Az Enter megtartja a behúzást, if/while/else után pedig növeli.
+A szintaktikai hiba a hibás sor kiemelésével jelenik meg. Félkész kód is menthető;
+futtatni és blokkokkal szerkeszteni csak érvényes programot lehet. A nyelvtan szerint
+a programban nincs üres sor, a tokenek között pontosan egy szóköz áll.
+
+A **Blokkok** fül megőrzi a PDF 7. és 18. oldalán előírt vizuális szerkesztést,
+alatta azonnal frissülő szöveges előnézettel. A szöveges szerkesztő kiegészíti ezt;
+a versenybemutatóban továbbra is blokkokkal kell felépíteni a programot.
+
+1. Válts a **Blokkok** fülre.
 2. Az **Új blokk** menüben válassz parancsot vagy vezérlőblokkot.
 3. Állítsd be a beszúrás helyét: program vége, kijelölt elé/mögé, törzs/if ág vége,
    vagy else ág vége. A jobb egérgomb menüje ugyanezeket közvetlenül is felajánlja.
@@ -68,7 +79,7 @@ a nem inicializált változó és a rossz típus futásidejű hiba. Az azonosít
 angol betűvel kezdődik, csak angol betűt és számjegyet tartalmazhat, és nem lehet
 kulcsszó egyik kis- vagy nagybetűs változata sem. A vezérlőblokkok maximális mélysége három.
 
-A forrásnézet írásvédett, a szerkesztés blokkokkal történik. A **Mentés** az eredeti
+Mindkét szerkesztési mód közös visszavonási előzményt használ. A **Mentés** az eredeti
 térképet és a szerkesztett programot egy közös bemeneti fájlba írja; a robot aktuális
 helyzete és a már kibányászott arany nem írja felül a kiinduló térképet.
 
@@ -78,7 +89,7 @@ helyzete és a már kibányászott arany nem írja felül a kiinduló térképet
 | --- | --- | --- |
 | Futtatás | F5 | Új futás az eredeti térképről, üres változólistával |
 | Nyomkövetés | F6 | Új futás, az első sor végrehajtása előtt megáll |
-| Következő lépés | F10 | Pontosan egy forrássort dolgoz fel |
+| Léptetés | F10 | Szükség esetén új nyomkövetést indít, majd egy forrássort dolgoz fel |
 | Szünet / folytatás | F8 | A folyamatban lévő futás megállítása / folytatása |
 | Leállítás | Shift+F5 | A futás megszakítása és a napló lezárása |
 | Alaphelyzet | Ctrl+R | Robot, térkép és változók visszaállítása |
@@ -90,7 +101,7 @@ feltételvizsgálata és a végrehajtott else sora külön lépés. A kiemelés 
 végrehajtandó sort jelzi; hibánál a hibás sor piros hátteret kap. Befejezéskor az
 utolsó feldolgozott sor marad kiemelve.
 
-Az aktuális futás alatt a blokkszerkesztő nem módosítható. A **Leállítás** után újra
+Az aktuális futás alatt egyik szerkesztő sem módosítható. A **Leállítás** után újra
 szerkeszthető. Egy új **Futtatás** vagy **Nyomkövetés** mindig elölről indul, míg
 a **Folytatás** megőrzi az aktuális állapotot.
 
@@ -102,8 +113,8 @@ hibánál `EOR` zárja. Ha az 1000. feldolgozott sor után újabb sor következn
 ## Térkép és kézi irányítás
 
 A körben látható nyíl a robot iránya, a rombusz az arany, a téglalap a fal.
-Az ismeretlen mezők halványabbak, szaggatott kerettel; tartalmuk a fedés kapcsolóval
-elrejthető. A meglátogatott vagy `isThere` hívással megvizsgált mező felfedezett.
+Az ismeretlen mezők halványabbak, szaggatott kerettel.
+A meglátogatott vagy `isThere` hívással megvizsgált mező felfedezett.
 A szenzor kijelzése önmagában nem módosítja a felfedezettséget.
 
 Az **Előre**, **Balra**, **Jobbra**, **Bányászás** gomb az aktuális robotot vezérli.

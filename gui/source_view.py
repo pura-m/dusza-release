@@ -32,18 +32,74 @@ class LineNumbers(QWidget):
 
 
 class SourceView(QPlainTextEdit):
-    def __init__(self, parent=None) -> None:
+    def __init__(self, parent=None, *, editable: bool = False) -> None:
         super().__init__(parent)
-        self.setReadOnly(True)
+        self.setReadOnly(not editable)
         self.setFont(QFont('Consolas', 11))
         self.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
-        self.setPlaceholderText('A blokkokból összeállított MineScript-forrás itt jelenik meg.')
+        self.setTabStopDistance(self.fontMetrics().horizontalAdvance(' ') * 2)
+        self.setPlaceholderText('Írd ide a MineScript-programot. Például: step forward 1' if editable else 'A blokkok szöveges forráskódja.')
         self.setAccessibleName('MineScript szöveges forráskód')
         self.numbers = LineNumbers(self)
         self.highlighter = MineHighlighter(self.document())
         self.blockCountChanged.connect(self.update_margins)
         self.updateRequest.connect(self.update_numbers)
         self.update_margins()
+
+    def replace_source(self, text: str) -> None:
+        """A blokkos módosítás is egyetlen visszavonható szövegszerkesztés."""
+        if text == self.toPlainText():
+            return
+        cursor = self.textCursor()
+        cursor.beginEditBlock()
+        cursor.select(QTextCursor.SelectionType.Document)
+        cursor.insertText(text)
+        cursor.endEditBlock()
+        self.setTextCursor(cursor)
+
+    def keyPressEvent(self, event) -> None:
+        if self.isReadOnly():
+            super().keyPressEvent(event)
+            return
+        cursor = self.textCursor()
+        if event.key() in (Qt.Key.Key_Tab, Qt.Key.Key_Backtab):
+            backwards = event.key() == Qt.Key.Key_Backtab or bool(event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
+            if not backwards and not cursor.hasSelection():
+                cursor.insertText('  ')
+                self.setTextCursor(cursor)
+                return
+            first = self.document().findBlock(cursor.selectionStart())
+            last = self.document().findBlock(max(cursor.selectionStart(), cursor.selectionEnd() - 1))
+            blocks = []
+            block = first
+            while block.isValid():
+                blocks.append(block)
+                if block == last:
+                    break
+                block = block.next()
+            cursor.beginEditBlock()
+            for block in reversed(blocks):
+                edit = QTextCursor(block)
+                if backwards:
+                    count = min(2, len(block.text()) - len(block.text().lstrip(' ')))
+                    edit.setPosition(block.position() + count, QTextCursor.MoveMode.KeepAnchor)
+                    edit.removeSelectedText()
+                else:
+                    edit.insertText('  ')
+            cursor.endEditBlock()
+            self.setTextCursor(cursor)
+            return
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and not cursor.hasSelection():
+            prefix = cursor.block().text()[:cursor.positionInBlock()]
+            indent = ' ' * (len(prefix) - len(prefix.lstrip(' ')))
+            if re.fullmatch(r' *(?:(?:if|while)\s+\S+|else)\s*', prefix):
+                indent += '  '
+            cursor.beginEditBlock()
+            cursor.insertText('\n' + indent)
+            cursor.endEditBlock()
+            self.setTextCursor(cursor)
+            return
+        super().keyPressEvent(event)
 
     def number_width(self) -> int:
         return 22 + self.fontMetrics().horizontalAdvance('9') * max(2, len(str(self.blockCount())))
@@ -80,7 +136,7 @@ class SourceView(QPlainTextEdit):
             block = block.next()
             number += 1
 
-    def highlight_line(self, line: int | None, error: bool = False) -> None:
+    def highlight_line(self, line: int | None, error: bool = False, *, follow: bool = True) -> None:
         selections = []
         if line is not None:
             selection = QTextEdit.ExtraSelection()
@@ -89,6 +145,7 @@ class SourceView(QPlainTextEdit):
             selection.cursor = QTextCursor(self.document().findBlockByNumber(line - 1))
             selection.cursor.clearSelection()
             selections.append(selection)
-            self.setTextCursor(selection.cursor)
-            self.ensureCursorVisible()
+            if follow:
+                self.setTextCursor(selection.cursor)
+                self.ensureCursorVisible()
         self.setExtraSelections(selections)

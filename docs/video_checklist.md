@@ -5,7 +5,9 @@ különbözteti meg a még elkészítendő videófelvételtől. A videó legfelj
 500 MB; az 1–9. pont legfeljebb 10 perc, a 10. pont legfeljebb 5 perc.
 
 Javasolt felbontás: 1920×1080. A panelek fogantyújával adj több helyet annak,
-amit éppen bemutatsz. Blokképítéskor az élő forráskód maradjon látható.
+amit éppen bemutatsz. Blokképítés előtt válts a **Blokkok** fülre; az alatta lévő
+élő forráskód maradjon látható. A Kód fül szöveges szerkesztése külön extra funkció,
+nem helyettesíti a 3. pontban kért blokképítést.
 
 | PDF-pont | Művelet és várt eredmény | Funkcionális ellenőrzés | Felvétel |
 | --- | --- | --- | --- |
@@ -28,7 +30,7 @@ amit éppen bemutatsz. Blokképítéskor az élő forráskód maradjon látható
 | 8.2 | If arany végére `if true`, bele `print 1`; új vezérlőblokk ott már tilos. Futtatás után részfa törlése | mélységkorlát, tranzakció és részfatörlés tesztelve | [ ] |
 | 8.3 | Program végére `mine here`, futtatás: E_NO_GOLD; blokk törlése | motor- és Qt-hibakijelzési teszt | [ ] |
 | 8.4 | Program végére `while true`, bele `print 1`; Azonnal sebesség, F5: limit; részfa törlése | Qt-időzített futás, pontos 1001 naplósor tesztelve | [ ] |
-| 9 | Visszavonás/újraalkalmazás, sebesség, szünet/folytatás, fedés, súgó | alapfunkciók tesztelve; a fedés és súgó bemutatása kézzel | [ ] |
+| 9 | Szöveges szerkesztés, közös visszavonás/újraalkalmazás, sebesség, szünet/folytatás, súgó | szöveges editor és alapfunkciók tesztelve; súgó bemutatása kézzel | [ ] |
 | 10 | A közös léptethető motor vagy hibaprioritás magyarázata, saját hangalámondással | megvalósítás és szakmai vázlat lent; felvétel nem készült | [ ] |
 
 ## A normál program várt végállapota

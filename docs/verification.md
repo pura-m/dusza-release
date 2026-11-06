@@ -7,17 +7,17 @@ PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 
 | Ellenőrzés | Eredmény |
 | --- | --- |
-| `python -m pytest -q` a kiadási mappában | **171 passed in 7.55s**, nincs kihagyott vagy sikertelen teszt |
+| `python -m pytest -q` a kiadási mappában | **184 passed in 7.98s**, nincs kihagyott vagy sikertelen teszt |
 | `build.bat` teljes telepítés/teszt/build folyamata | Sikeres; későbbi javítások után a végleges EXE ugyanazzal a PyInstaller-konfigurációval újraépítve |
 | `tools/check_exe.py` a végleges binárison | **15 sikeres integrációs eset**, teljes naplóegyezés, 0 kilépési kód, üres stdout/stderr |
 | Önálló EXE a forrásfától elkülönítve | Az EXE-t ideiglenes mappába másolva, onnan futott mind a 15 eset |
 | `tools/check_exe_gui.py` a végleges binárison | Valódi Windows Qt-főablak létrejött, WM_CLOSE után szabályos kilépés **0** kóddal |
 | Tömeges futtatás Python-motorral | 2 bemenet, ZIP gyökerében 2 megfelelő nevű kimenet |
 | Tömeges futtatás `--exe dist/robot.exe` módban | Ugyanaz a 2 bemenet, a kimenetek bájtról bájtra egyeznek a Python-futáséval és az elvárt eredménnyel |
-| `tools/capture_gui.py` | Öt tényleges Qt-képernyőkép elkészült, mind megtekintve |
+| `tools/capture_gui.py` | Tíz tényleges Qt-képernyőkép elkészült, mind megtekintve |
 | PDF bemutatóprogram | 64 feldolgozott sor, 4 arany, konzol `4`, végpozíció (3,9), szenzor fal |
 | PDF kézi vezérlés | A controlleren át az összes **8** arany begyűjtve, falnál megáll, kézi műveletek nem bővítik a naplót |
-| `dist/project.zip` beadandócsomag | 63 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
+| `dist/project.zip` beadandócsomag | 64 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
 
 A GUI-indítási ellenőrzés külön, nem látható Windows-asztalt hozott létre;
 nem nyúlt a felhasználó meglévő ablakaihoz. A Qt-widget tesztek és a képernyőképek
@@ -45,6 +45,11 @@ offscreen platformon futottak, explicit betöltött rendszerfontokkal.
 - Időzített GUI-futás, szünet/folytatás, léptetés, változólista, sor kiemelése,
   kézi megszakítás, alaphelyzet, ismételt futás, hiba- és limitkijelzés.
 - Eredeti térkép mentése a robot megváltozott állapota után is.
+- Szöveges gépelés, automatikus és kijelöléses behúzás, kurzor megőrzése.
+- Szöveg/blokk kétirányú szinkron és közös visszavonás/újraalkalmazás.
+- Félkész szöveg mentése és újranyitása, nem mentett módosítások védelme.
+- Hibás szövegnél a korábbi érvényes program sem indul el, és a napló nem íródik felül.
+- A PDF nem lineáris blokképítése az új GUI-n át, majd a teljes program léptetése.
 - `-q` külön folyamatban és `python -S` mellett, elérhető külső Python-csomagok nélkül.
 - Tömeges feldolgozás: fájlnevek, ZIP-gyökér, kihagyásmentes számozás,
   korábbi ZIP megőrzése feldolgozási hiba esetén.
@@ -52,24 +57,25 @@ offscreen platformon futottak, explicit betöltött rendszerfontokkal.
 ## Végleges bináris
 
 - Fájl: `dist/robot.exe`
-- Méret: **46 679 228 bájt**
-- SHA-256: `B827594C7C843F2256C7EF54D8F237FB76631A46F8006DCF3CEAED79B4C7FE9B`
+- Méret: **46 679 788 bájt**
+- SHA-256: `D8010C9727C0B3E195959D3425704AD204694305C5AEBF5B055795394F6CD860`
 
-A kiadási mappába másolt EXE-n mind a 15 integrációs esetet és a Windows GUI
+A kiadási mappa forrásaiból újraépített EXE-n mind a 15 integrációs esetet és a Windows GUI
 indítási/bezárási ellenőrzését ismét lefuttattuk; minden ellenőrzés sikeres.
 Új build készítésekor a hash megváltozhat; a jegyzőkönyv az itt rögzített példányra vonatkozik.
 
 A `dusza-release` önálló Git-repó. A források, tesztek és dokumentáció mellett
 a `dist/robot.exe` és a `dist/project.zip` is verziókövetett. A virtuális környezet,
 gyorsítótárak, ideiglenes munkafájlok és futási naplók nem részei a kiadásnak.
-Az `ai.md` nyilatkozat tartalma megegyezik a fejlesztői példányéval.
+Az `ai.md` nyilatkozat az utólagos felületegyszerűsítést is tartalmazza.
 
 ## Képernyőképek és használhatóság
 
-Megtekintett képek: 1440×900, 1920×1080 és 1080×720 szerkesztőnézet,
-valamint 1440×900 nyomkövetési és befejezett állapot. A feliratok olvashatók,
-a szenzor és aranyszámláló a modellből frissül. A blokknézet hosszú programnál
-görgethető; kis ablakban a szimulátor alsó vezérlőihez is görgetni kell.
+Megtekintett képek: 1000×680, 1080×720, 1440×900 és 1920×1080 szöveges editor;
+1440×900 nyomkövetési és befejezett állapot; 1000×680 és 1440×900 blokkos nézet;
+1000×680 hibás és üres program. A feliratok olvashatók, a szenzor és aranyszámláló
+a modellből frissül. A kézi vezérlés minden vizsgált méretnél a képernyőn marad.
+Hosszú programnál a kód és a blokkfa, kis ablakban a változólista görgethető.
 Tervezési és javítási részletek: [design.md](design.md).
 
 ## Ismert korlátok és még szükséges beadási lépések
@@ -82,8 +88,9 @@ Tervezési és javítási részletek: [design.md](design.md).
    ellenőriznie és kitöltenie. Ismeretlen adatokhoz nincs kitalált verziószám.
 4. Nem történt versenybeadás vagy SFTP-feltöltés. A helyi mintakimenetekből készült ZIP
    kizárólag ellenőrzés, nem hivatalos versenyeredmény.
-5. A szöveges forrás írásvédett, a szerkesztés a PDF által kért blokkos módon történik.
-   Drag-and-drop nincs; a menük és beszúrási pozíciók biztosítják az összes kért műveletet.
+5. A szöveges editor alapértelmezett, de a PDF által előírt blokkos mód továbbra is
+   elérhető a Blokkok fülön. A bemutató blokképítését ott kell elvégezni.
+   Drag-and-drop nincs; a menük és beszúrási pozíciók biztosítják a kért műveleteket.
 6. A felület Windows asztali méretekre készült. Más OS-en, nagyobb DPI-skálázásokon,
    illetve más Python/Qt-verziókkal nem történt teljes ellenőrzés.
 

@@ -15,6 +15,7 @@ A dokumentum teljes szövege és a 7–10. oldal blokkábrái feldolgozva.
 | Mind a hét futásidejű hiba, első hiba (6) | core/errors.py, interpreter.py | test_errors.py |
 | Betöltés, két kódnézet, lassított és léptetett futás (7) | gui/main_window.py, services/execution_controller.py | test_gui.py |
 | AST-t módosító blokkok, mezők, menük (7–9) | core/editor.py, gui/block_editor.py, block_widgets.py | test_editor.py, test_gui.py |
+| Kiegészítő szöveges editor, kétirányú szinkron, félkész szöveg és közös visszavonás | gui/source_view.py, main_window.py | test_text_editor.py |
 | Beszúrás elé/mögé/törzsbe/else ágba, nem lineáris építés (8, 18) | core/editor.py, gui/block_editor.py | test_video.py |
 | Max. három vezérlőszint, teljes részfa törlése (10) | core/parser.py, editor.py | test_editor.py |
 | Futásonként felülírás, élő napló, while/else sorok (11–12) | core/logger.py, interpreter.py | test_logging.py |
@@ -44,9 +45,13 @@ A dokumentum teljes szövege és a 7–10. oldal blokkábrái feldolgozva.
   A kézi műveletek maguk soha nem kapnak naplóbejegyzést. A PDF nem ad külön
   megszakításjelölőt; az EOR-t a 11. oldal általános befejezési szabálya indokolja.
 - A fájlban LF sorvéget, UTF-8 kódolást és az utolsó sor után is sortörést használunk.
-- A forrásnézet írásvédett: a PDF 7. oldala csak a blokkos szerkesztést követeli meg.
-  A parser és a serializer külön-külön is használható, a blokkos módosítások azonnal
-  frissítik a forrást és újraszámozzák a sorokat. Betöltéskor az eredeti sorazonosítók maradnak.
+- Az alapértelmezett nézet szöveges editor. A PDF 7. és 18. oldala előírja a vizuális
+  blokkos szerkesztést, ezért az teljes funkcionalitással, külön Blokkok fülön megmarad.
+  A blokkos módosítások azonnal frissítik a forrást és újraszámozzák a sorokat;
+  a szöveges változatból csak sikeres parse után frissül a blokkmodell.
+  Hibás szöveg is menthető és újranyitható, de nem futtatható. Ilyenkor a blokkos mód
+  le van tiltva, így nem lehet a legutóbbi érvényes AST-t véletlenül futtatni vagy szerkeszteni.
+  Mindkét nézet módosításai a szöveges editor közös visszavonási előzményébe kerülnek.
 
 ## Motor
 

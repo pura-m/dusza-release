@@ -51,7 +51,7 @@ def main() -> None:
     def inspect(hwnd, _param):
         title = c.create_unicode_buffer(512)
         user.GetWindowTextW(hwnd, title, len(title))
-        if title.value.startswith('MineScript'):
+        if title.value.endswith(' — MineScript'):
             found.append(hwnd)
         return True
 

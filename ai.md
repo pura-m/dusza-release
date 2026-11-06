@@ -20,6 +20,10 @@ teszteket, a build- és csomagolósegédeket, valamint a dokumentációt.
 A most létrehozott projektkód becsült AI-val előállított aránya **közel 100%**;
 ez nem tartalmazza a Python, Qt és egyéb külső könyvtárak kódját.
 
+Az utólagos felületegyszerűsítés és a szöveges editor is AI segítségével készült.
+A kötelező blokkos mód megmaradt; az új szöveges szerkesztést, közös visszavonást,
+félkész program mentését és a hibás kód futtatásának tiltását külön Qt-tesztek ellenőrzik.
+
 ## Ellenőrzés
 
 A nyelvi viselkedést a PDF alapján, előre rögzített elvárt naplókkal teszteltük.
