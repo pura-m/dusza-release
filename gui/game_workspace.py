@@ -3,6 +3,7 @@ import json
 import math
 
 from PySide6.QtCore import QPoint, QRect, Qt
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QGraphicsDropShadowEffect, QMenu, QTabWidget, QToolButton, QWidget
 
 from core.robot import Robot
@@ -35,6 +36,7 @@ class GameWorkspace(QWidget):
         self.inspector_panel.setMinimumSize(330, 250)
         self.panels = {'header': self.header, 'editor': self.editor_panel,
                        'map': self.map_panel, 'inspector': self.inspector_panel}
+        self.camera.backdrop_changed.connect(self.refresh_glass)
         self.inspector = QTabWidget()
         self.inspector.setMinimumHeight(90)
         self.inspector_layout.addWidget(self.inspector, 1)
@@ -69,11 +71,17 @@ class GameWorkspace(QWidget):
     def panel(self, title, name, *, right=False):
         panel = WorkspacePanel(name, self, title, right=right)
         shadow = QGraphicsDropShadowEffect(panel)
-        shadow.setBlurRadius(32)
+        shadow.setBlurRadius(24)
         shadow.setOffset(0, 6)
-        shadow.setColor(Qt.GlobalColor.black)
+        shadow.setColor(QColor(0, 0, 0, 120))
         panel.setGraphicsEffect(shadow)
         return panel, panel.content_layout
+
+    def refresh_glass(self):
+        if self.immersive:
+            for panel in self.panels.values():
+                if panel.isVisible():
+                    panel.update()
 
     def load_layout(self):
         if self.settings is None:

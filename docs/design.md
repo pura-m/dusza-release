@@ -8,7 +8,7 @@ a robotmodell és a futásvezérlés forrása az áttervezés során nem változ
 
 A fekete munkafelületen balra a robotprogram, jobbra a térkép, alatta a kézi
 vezérlés és a Változók / Konzol / Napló fülek láthatók. A felső MINE // SCRIPT
-felirat vékony és vastag szedést párosít. A panelek 3 pixeles függőleges vonala
+felirat vékony és vastag szedést párosít. Az üvegpanelek finom fényes pereme
 jelzi a csoportokat; a gombok és mezők szögletesek. A főablak margója vízszintesen
 5%, függőlegesen 6,5%. A hosszú fájlnév teljes alakja eszköztippben olvasható.
 
@@ -62,11 +62,35 @@ A kamerára kattintva a W/A/D/E és a nyilak ugyanazt a kézi API-t hívják, mi
 a gombok; kódgépelés közben nem mozgatnak. A kézi művelet megszakítja a programot,
 és nem ír új műveletet a naplóba.
 
-Árnyékot csak a játéknézet lebegő panelei kapnak; háttérelmosás nincs.
+Árnyékot csak a játéknézet lebegő panelei kapnak. A későbbi felhasználói kérés
+alapján a korábbi sötét felületek áttetsző, finoman elmosott üvegpanelekké váltak.
 A kameramozgás ease-out cubic átmenetet használ. A Megjelenés ablakban a
 kameramozgás kikapcsolható; ez nem változtatja meg a futtatás sebességét.
 A terv FiveM-specifikus emblémái és szövegei helyett a MineScript címe,
 valós programadatai és a csapat robotikonja szerepelnek.
+
+## Áttetsző üvegfelületek
+
+A fejléc, a szerkesztő, a térkép és a futási panel az aktuális bányaképből vesz
+mintát. A háttér 12 logikai pixel sugarú elmosást, áttetsző sötét réteget és
+visszafogott, semleges fényes peremet kap. A mezők és a kód sorszámsávja is
+áteresztik ezt a hátteret. A betűk, gombok és térképszimbólumok élesek maradnak.
+Az eredeti szögletes forma és a felhasználó által választott akcentusszín megmaradt.
+
+A natív felület `QGraphicsBlurEffect` segítségével, külön képen szűri a kamera
+eredményét; CSS `backdrop-filter` nem kerül a Qt-stíluslapba. A mintavétel a
+játékvilágot tartalmazza, más panelek szövegét nem. A panel mozgatása csak a
+kivágást változtatja. A közös elmosott kép a kamerakép vagy a méretezési arány
+változásakor készül újra; elrejtett panelekhez nem számolunk elmosást.
+Szerkesztőnézetben ugyanez az üvegfelület a semleges háttér fölött látható.
+
+A szűrés előtt a képszélek ismétlésével kibővített képet készítünk, így nem kerül
+fekete vagy átlátszó perem a látható képbe. Az új megjelenítés nem olvassa ki
+újra az utasításokat és nem módosítja a robotot, a felfedezettséget vagy a naplót.
+A képernyőképes ellenőrzés a fehér és a lila témára, a kis és normál ablakra,
+valamint az egyéni elrendezésre is kiterjedt.
+
+Technikai forrás: [Qt QGraphicsBlurEffect](https://doc.qt.io/qtforpython-6/PySide6/QtWidgets/QGraphicsBlurEffect.html).
 
 ## Személyre szabható elrendezés
 
@@ -103,7 +127,7 @@ szín a gombokon is megjelenik, és a lebegő panelek árnyékot kaphatnak.
 | --- | --- | --- |
 | Tipográfia | Segoe UI, sárga kódkulcsszavak | Helyi Montserrat, fehér kód |
 | Navigáció | Menüsor és eszköztár | Közös fejléc, szerkesztő alatti futásvezérlés |
-| Panelek | Osztott keretes munkaterület | 3 fő panel, 3 px függőleges csoportjelzés |
+| Panelek | Osztott keretes munkaterület | 3 fő panel és fejléc, áttetsző üvegfelület és finom perem |
 | Játéknézet | Külön elrendezésbe áthelyezett widgetek | Azonos szülőn maradó panelek, csak geometriai váltás |
 | Napló | Külső program is megnyílhatott | Belső Napló fül és másolás |
 | Személyre szabás | Rögzített téma | 9 szín, saját hexérték, tárolás, csökkentett kameramozgás |

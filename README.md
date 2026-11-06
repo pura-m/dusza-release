@@ -57,7 +57,10 @@ A jobb alsó panelen a konzol, a napló és a változók fülei találhatók. A 
 a forráselőnézet aránya húzással állítható; a fő vezérlők 1000×680 méretnél is elérhetők.
 
 A felület a mellékelt **design.md** alapján készült: fekete hátterek, szögletes
-vezérlők, Montserrat feliratok és fehér alapértelmezett kiemelés. A **Megjelenés**
+vezérlők, Montserrat feliratok és fehér alapértelmezett kiemelés. Mind a négy főpanel
+áttetsző üveghátteret, enyhe háttérelmosást és finom fényes peremet kapott.
+A mögöttes bányakép mozog és frissül, a kód és a vezérlők élesek maradnak.
+A **Megjelenés**
 gombbal kilenc alapszín, saját hexadecimális szín és csökkentett kameramozgás
 választható. A beállítások megmaradnak a következő indításra. A kód fehér,
 az eredeti robotikon és a bánya színei változatlanok. A program natív Qt-alkalmazás.

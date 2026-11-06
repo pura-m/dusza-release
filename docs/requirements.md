@@ -30,6 +30,7 @@ A dokumentum teljes szövege és a 7–10. oldal blokkábrái feldolgozva.
 | Magyar felület, sötét téma, átméretezés | gui/, docs/design.md | Qt-képernyőképek és GUI-tesztek |
 | design.md szerinti natív megjelenés, tárolt szín, csökkentett kameramozgás | gui/theme.py, appearance.py, game_workspace.py | test_design.py |
 | Alapértelmezett játéknézet; mozgatható, méretezhető, elrejthető panelek | gui/workspace_panel.py, game_workspace.py | test_workspace.py |
+| Áttetsző panelek, natív háttérelmosás, éles paneltartalom | gui/glass.py, game_view.py, workspace_panel.py | test_glass.py |
 
 ## Utólag kapott szervezői pontosítás
 

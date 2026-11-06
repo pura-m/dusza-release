@@ -10,6 +10,7 @@ from core.maze import DELTAS
 from core.robot import Robot
 from gui.raycast import cast_ray
 from gui.theme import Theme
+from gui.glass import blur_image
 
 
 def wall_texture() -> QImage:
@@ -63,6 +64,7 @@ def gold_sprite() -> QImage:
 class GameView(QWidget):
     manual_requested = Signal(str)
     editor_requested = Signal()
+    backdrop_changed = Signal()
 
     def __init__(self, robot: Robot, parent=None) -> None:
         super().__init__(parent)
@@ -80,6 +82,8 @@ class GameView(QWidget):
         self.gold = gold_sprite()
         self.cached_frame: QImage | None = None
         self.cached_key = None
+        self.cached_glass = None
+        self.cached_glass_key = None
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent)
         self.setAccessibleName('Robotkamera. W: elore, A/D: fordulas, E: banyaszas, Escape: kod.')
@@ -236,22 +240,44 @@ class GameView(QWidget):
         painter.end()
         return image
 
-    def paintEvent(self, event) -> None:
+    def world_frame(self) -> QImage:
         width = min(560, max(320, self.width() // 2))
         height = max(1, round(width * self.height() / max(1, self.width())))
         key = (width, height, self.camera, tuple(''.join(row) for row in self.robot.cells))
         if key != self.cached_key:
             self.cached_frame = self.render_world(width, height)
             self.cached_key = key
-        painter = QPainter(self)
-        painter.drawImage(self.rect(), self.cached_frame)
-        # Az állapot a közös térképpanelben látható; csak a célkereszt marad a képen.
-        shade = QLinearGradient(0, 0, 0, self.height())
+            self.backdrop_changed.emit()
+        return self.cached_frame
+
+    @staticmethod
+    def paint_shade(painter, rect):
+        shade = QLinearGradient(0, 0, 0, rect.height())
         shade.setColorAt(0, QColor(0, 0, 0, 150))
         shade.setColorAt(.30, QColor(0, 0, 0, 0))
         shade.setColorAt(.72, QColor(0, 0, 0, 0))
         shade.setColorAt(1, QColor(0, 0, 0, 140))
-        painter.fillRect(self.rect(), shade)
+        painter.fillRect(rect, shade)
+
+    def glass_frame(self) -> QImage:
+        frame = self.world_frame()
+        key = (frame.cacheKey(), self.width())
+        if key != self.cached_glass_key:
+            background = frame.copy()
+            painter = QPainter(background)
+            self.paint_shade(painter, background.rect())
+            painter.end()
+            # 12 logikai pixel, ablakmérettől és kijelzőskálázástól függetlenül.
+            self.cached_glass = blur_image(background, 12 * frame.width() / max(1, self.width()))
+            self.cached_glass_key = key
+        return self.cached_glass
+
+    def paintEvent(self, event) -> None:
+        frame = self.world_frame()
+        painter = QPainter(self)
+        painter.drawImage(self.rect(), frame)
+        # Az állapot a közös térképpanelben látható; csak a célkereszt marad a képen.
+        self.paint_shade(painter, self.rect())
         painter.setPen(QPen(self.theme.color(.55), 1))
         center_x, center_y = self.width() // 2, int(self.height() * .46)
         painter.drawLine(center_x - 6, center_y, center_x - 2, center_y)

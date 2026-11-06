@@ -7,23 +7,24 @@ PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 
 | Ellenőrzés | Eredmény |
 | --- | --- |
-| `python -m pytest -q` a kiadási mappában | **260 passed in 27.73s**, nincs kihagyott vagy sikertelen teszt |
+| `python -m pytest -q` a kiadási mappában | **265 passed in 31.05s**, nincs kihagyott vagy sikertelen teszt |
 | `build.bat` teljes telepítés/teszt/build folyamata | Sikeres; a teljes tesztkészlet után elkészült a végleges EXE |
 | `tools/check_exe.py` a végleges binárison | **15 sikeres integrációs eset**, teljes naplóegyezés, 0 kilépési kód, üres stdout/stderr |
 | Önálló EXE a forrásfától elkülönítve | Az EXE-t ideiglenes mappába másolva, onnan futott mind a 15 eset |
 | `tools/check_exe_gui.py` a végleges binárison | Valódi Windows Qt-főablak létrejött, WM_CLOSE után szabályos kilépés **0** kóddal |
 | Tömeges futtatás regressziós tesztjei | A teljes pytest-futásban: fájlnevek, számozás, ZIP-gyökér, korábbi ZIP megőrzése hiba esetén |
-| `tools/capture_design.py` | **29** tényleges Qt-képernyőkép: 4 méret × 2 nézet × 2 editor, nyomkövetés, kész futás, két súgóméret, blokkablak, megjelenés két színnel, színezett munkafelület, hibás és üres kód, egyéni elrendezés, panelmenü és elrejtett felület |
+| `tools/capture_design.py` | **30** tényleges Qt-képernyőkép: 4 méret × 2 nézet × 2 editor, nyomkövetés, kész futás, két súgóméret, blokkablak, megjelenés két színnel, színezett munkafelület, hibás és üres kód, egyéni elrendezés, panelmenü, elrejtett felület és lila üvegpanelek |
 | Szintaxissegéd példái | Mind a 15 másolható program sikeresen fut; a kiírt értékek egyeznek a magyarázattal |
 | Belső nézet szélső térképméretekkel | 1×1 és 15×15 térkép sikeresen kirajzolva; a felfedezettség változatlan |
 | PDF bemutatóprogram | 64 feldolgozott sor, 4 arany, konzol `4`, végpozíció (3,9), szenzor fal |
 | PDF kézi vezérlés | A controlleren át az összes **8** arany begyűjtve, falnál megáll, kézi műveletek nem bővítik a naplót |
-| `dist/project.zip` beadandócsomag | 86 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
+| `dist/project.zip` beadandócsomag | 88 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
 | Egyedi robotikon | A csapat PNG-je változatlan bájtokkal szerepel a forrásban és az EXE-ben; normál térképen és minitérképen ellenőrzött megjelenítés |
 | Betűkészlet és stílus az EXE-ben | Montserrat TTF, OFL-licenc, robotkép és QSS bájtról bájtra egyezik a forrással; nincs WebEngine/Chromium a binárisban |
 | Színek és beállítások | 13 szín kontrasztja, saját hexérték mentése, hibás bevitel visszautasítása, újranyitás, csökkentett kameramozgás |
 | Ablakgeometria | 4 ablakméret × 2 nézet: panelütközés, fejléc, futásvezérlők, sebesség és kézi gombok ellenőrzése |
 | Mozgatható panelek | 13 új eset: alapértelmezett játéknézet, valódi egérhúzás és sarokméretezés, mind a 4 panel elrejtése/visszahozása, külön mentett nézetek, újranyitás, visszaállítás, kis ablak, hibás mentett adatok |
+| Üvegpanelek | 5 új eset: tényleges elmosás, sötét képszél elkerülése, közös gyorsítótár, pozícióhelyes mintavétel, rejtett panelhez nincs számítás, változatlan interpreter és napló |
 
 A GUI-indítási ellenőrzés külön, nem látható Windows-asztalt hozott létre;
 nem nyúlt a felhasználó meglévő ablakaihoz. A Qt-widget tesztek és a képernyőképek
@@ -78,12 +79,16 @@ elrendezését nem módosították.
   a Ctrl+L a naplót is visszahozza. A visszaállítás nem állítja alaphelyzetbe a robotot.
 - A kisebb ablakhoz igazítás után visszanagyítva helyreáll a mentett geometria;
   hibás JSON és érvénytelen geometria esetén használható alapelrendezés indul.
+- A kamerakép éles határvonala az üvegháttérben lágy átmenetté válik; az egyenletes
+  szín a képszéleken is megmarad. A kód és a vezérlők nem részei a szűrt képnek.
+- Egy új kameraképhez a négy panel együtt egyetlen elmosást készít. Mozgatás és
+  paneltartalom-változás a közös képet használja; kameraforduláskor frissül.
 
 ## Végleges bináris
 
 - Fájl: `dist/robot.exe`
-- Méret: **47 111 731 bájt**
-- SHA-256: `CB92C26B2DEBFE109B548AD2AE5B770BBFDC0C4FB5B5897DD1338F22C6664305`
+- Méret: **47 115 931 bájt**
+- SHA-256: `7DF57C747DD00D08D1A8B5560E9B54733571776072240485806E52B09C4EC77C`
 
 A kiadási mappa forrásaiból újraépített EXE-n mind a 15 integrációs esetet és a Windows GUI
 indítási/bezárási ellenőrzését ismét lefuttattuk; minden ellenőrzés sikeres.
@@ -92,9 +97,9 @@ indítási/bezárási ellenőrzését ismét lefuttattuk; minden ellenőrzés si
 A `dusza-release` önálló Git-repó. A források, tesztek és dokumentáció mellett
 a `dist/robot.exe` és a `dist/project.zip` is verziókövetett. A virtuális környezet,
 gyorsítótárak, ideiglenes munkafájlok és futási naplók nem részei a kiadásnak.
-Az `ai.md` nyilatkozat a natív áttervezést és a személyre szabható paneleket is
-tartalmazza. A `core/` és `services/` Python-fájljai az áttervezés előtti
-5e7de98 commithoz és az előző kiadáshoz (d245f2c) képest változatlanok.
+Az `ai.md` nyilatkozat a natív áttervezést, a személyre szabható paneleket és
+az üveghatást is tartalmazza. A `core/` és `services/` Python-fájljai az áttervezés
+előtti 5e7de98 commithoz és az előző kiadáshoz (fa2dbd4) képest változatlanok.
 
 ## Képernyőképek és használhatóság
 
@@ -120,6 +125,13 @@ egérhúzással átrendezett paneleket, a visszahozási menüt és az F11 állap
 külön megtekintettük. A címsorok és sarokfogantyúk hozzáférhetők; a Panelek gomb
 akkor is látható, amikor a fejléc és mindhárom munkapanel rejtett.
 Kép: [egyéni elrendezés](images/egyeni_elrendezes.png).
+
+Az üvegfelületeket fehér és lila témával is megtekintettük. A kód és a feliratok
+élesek, a mögöttes arany és falak láthatóan elmosódnak. A képszéli teszt először
+enyhe sötétedést talált; a szűrés előtti peremismétlés bővítése ezt kijavította.
+Az elmosott kép újraszámításának helyi mediánja 30 mérésből **5,499 ms** volt
+1440×900 ablaknál, 560×350 belső képen; a gyorsítótáras lekérés átlaga 200 mérésből
+**0,003 ms**. Ez csak az elmosás költsége, nem a teljes renderelési idő vagy FPS.
 
 ## Ismert korlátok és még szükséges beadási lépések
 

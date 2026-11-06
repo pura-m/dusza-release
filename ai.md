@@ -48,6 +48,12 @@ méretezhető, elrejthető paneleket is. A nézetenkénti elrendezésmentést, a
 vezérlők visszahozását, a kis ablakhoz igazítást és a futás változatlanságát
 valódi Qt-egéreseményekkel tesztelte. A `build.md` és ez a nyilatkozat magyar nyelvű.
 
+Az utólag kért, „liquid glass” jellegű áttetsző panelek és a natív háttérelmosás
+is MI segítségével készült. A megoldás a meglévő kameraképet használja, közös
+gyorsítótárral; új képi asset nem készült. Külön tesztek ellenőrzik az elmosást,
+a kép szélének megőrzését, a panelpozíciónak megfelelő mintavételt, a gyorsítótárat
+és a futó program változatlan állapotát.
+
 ## Ellenőrzés
 
 A nyelvi viselkedést a PDF alapján, előre rögzített elvárt naplókkal teszteltük.

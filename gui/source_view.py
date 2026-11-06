@@ -128,7 +128,6 @@ class SourceView(QPlainTextEdit):
 
     def paint_numbers(self, event) -> None:
         painter = QPainter(self.numbers)
-        painter.fillRect(event.rect(), QColor('#0c0c0c'))
         painter.setPen(self.theme.color(.48))
         painter.setFont(self.font())
         block = self.firstVisibleBlock()

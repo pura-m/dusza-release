@@ -99,6 +99,9 @@ def main():
     window.game.toggle_hud()
     capture('hidden_ui.png')
     window.game.reset_layout()
+    window.set_accent('#a855f7')
+    capture('glass_purple.png')
+    window.set_accent('#ffffff')
     window.close()
     print(folder)
 

@@ -1,7 +1,7 @@
 QWidget { background: transparent; color: @INK@; font-family: "Montserrat"; font-size: 13px; }
 QMainWindow, QWidget#workspace { background: #0b0b0b; }
-QFrame[panel="left"] { background: rgba(10, 10, 10, 238); border: none; border-left: 3px solid @RULE@; }
-QFrame[panel="right"] { background: rgba(10, 10, 10, 238); border: none; border-right: 3px solid @RULE@; }
+QFrame[panel="left"] { background: transparent; border: none; border-left: 3px solid @RULE@; }
+QFrame[panel="right"] { background: transparent; border: none; border-right: 3px solid @RULE@; }
 QLabel#brand { font-size: 40px; font-weight: 300; }
 QLabel#sectionTitle { font-size: 12px; font-weight: 800; }
 QLabel#dialogTitle { font-size: 22px; font-weight: 300; }
@@ -28,7 +28,7 @@ QPushButton#closeButton:hover { background: @HOVER@; }
 QToolButton#panelClose { font-size: 20px; font-weight: 300; min-height: 0; padding: 0; color: @MUTED@; }
 QToolButton#panelClose:hover { color: @INK@; background: @HOVER@; }
 QToolButton#panelMenuButton { background: #141414; font-size: 11px; padding: 4px 12px; }
-QLineEdit, QComboBox, QSpinBox { background: #202020; border: 0; border-bottom: 1px solid @LINE@; border-radius: 0; padding: 7px 8px; min-height: 18px; selection-background-color: @ACCENT@; selection-color: @INVERSE@; }
+QLineEdit, QComboBox, QSpinBox { background: rgba(12, 16, 20, 110); border: 0; border-bottom: 1px solid @LINE@; border-radius: 0; padding: 7px 8px; min-height: 18px; selection-background-color: @ACCENT@; selection-color: @INVERSE@; }
 QLineEdit:focus, QComboBox:focus, QSpinBox:focus { border-bottom: 1px solid @INK@; }
 QComboBox::drop-down { border: none; width: 18px; }
 QComboBox QAbstractItemView { background: #202020; selection-background-color: @ACCENT@; selection-color: @INVERSE@; border: 0; }

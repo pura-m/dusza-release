@@ -86,6 +86,12 @@ további függőség nélkül. A kőfal- és aranygrafikát a program állítja 
 nincs letöltendő textúracsomag. A kép retro hatású, legfeljebb 560 pixel széles
 belső képből méreteződik át, a kezelőfelület teljes ablakfelbontáson marad.
 
+Az üvegpanelek háttérelmosását a meglévő Qt `QGraphicsBlurEffect` végzi egy
+külön kameraképen. Mind a négy panel ugyanazt a gyorsítótárazott elmosott képet
+használja, saját pozíciójának megfelelő kivágással. Nem szükséges új függőség,
+webnézet vagy operációsrendszer-szintű ablakelmosás. A panel tartalma nem kerül
+az elmosási effektbe. Az összes panel elrejtésekor nincs elmosásszámítás.
+
 A PDF-feldolgozás fejlesztési segédje opcionális, az alkalmazásnak nem függősége:
 
 ```powershell

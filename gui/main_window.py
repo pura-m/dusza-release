@@ -115,7 +115,7 @@ class MainWindow(QMainWindow):
         self.game = GameWorkspace(self.controller.robot, settings=self.settings)
         self.setCentralWidget(self.game)
         header = QHBoxLayout(self.game.header)
-        header.setContentsMargins(0, 0, 0, 0)
+        header.setContentsMargins(12, 4, 12, 4)
         header.setSpacing(8)
         brand = QWidget()
         brand.setMaximumWidth(360)

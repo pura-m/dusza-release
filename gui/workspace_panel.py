@@ -1,7 +1,8 @@
 """Mozgatható, méretezhető panelek ugyanazon natív munkafelületen."""
-from PySide6.QtCore import QEvent, QRect, Qt, Signal
+from PySide6.QtCore import QEvent, QRect, QRectF, Qt, Signal
 from PySide6.QtGui import QPainter, QPalette, QPen
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QToolButton, QVBoxLayout, QWidget
+from gui.glass import paint_glass_finish
 
 
 class ResizeHandle(QWidget):
@@ -102,3 +103,20 @@ class WorkspacePanel(QFrame):
         super().resizeEvent(event)
         self.resize_handle.move(self.width() - 18, self.height() - 18)
         self.resize_handle.raise_()
+
+    def moveEvent(self, event):
+        super().moveEvent(event)
+        self.update()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        workspace = self.parentWidget()
+        if workspace.immersive:
+            image = workspace.camera.glass_frame()
+            sx, sy = image.width() / max(1, workspace.width()), image.height() / max(1, workspace.height())
+            source = QRectF(self.x() * sx, self.y() * sy, self.width() * sx, self.height() * sy)
+            painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+            painter.drawImage(QRectF(self.rect()), image, source)
+        paint_glass_finish(painter, QRectF(self.rect()))
+        painter.end()
+        super().paintEvent(event)
