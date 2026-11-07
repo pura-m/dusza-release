@@ -55,11 +55,19 @@ teszteli, minden bemenethez külön folyamatban.
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe tools\check_exe.py
 .\.venv\Scripts\python.exe tools\check_exe_gui.py
+.\.venv\Scripts\python.exe tools\benchmark_ui.py
 .\.venv\Scripts\python.exe tools\capture_gui.py
 .\.venv\Scripts\python.exe tools\capture_game.py
 .\.venv\Scripts\python.exe tools\capture_design.py
 .\.venv\Scripts\python.exe tools\capture_help.py
 ```
+
+A `benchmark_ui.py` izolált beállításokkal méri a változatlan felület frissítését
+(100 változó, 1000 megjelenített naplósor, 20 mérés), illetve a 15×15-ös térkép
+kamerarajzolását és elmosását Normál/Kímélő módban (1440×900, módonként 24 mérés).
+Az eredmény medián milliszekundum; nem teljes alkalmazás-FPS és nem tesztküszöb.
+A fájlhibák reprodukálását a `tests/test_io_failures.py`, a növekményes frissítést
+a `tests/test_ui_updates.py` ellenőrzi. Új külső függőség nincs.
 
 A grafikus felület tesztjei valódi Qt-felületelemeket és eseményhurkot használnak, ablak nélküli
 megjelenítési platformon. A `check_exe_gui.py` kizárólag Windows alatt fut;

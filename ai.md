@@ -91,6 +91,15 @@ használja. A régi és új megjelenítés egyezését 15 teljes kameraképen el
 
 ## Ellenőrzés
 
+Az MI stabilitási vizsgálata szimulált írási és lezárási hibával két hibás naplókezelési
+ágat reprodukált. A javítás után ezek leállítják a futást, nem jelentenek sikeres
+befejezést, és a következő futás ismét indítható. Az MI ideiglenes fájlon át történő
+programmentést, csak az új sorokat hozzáfűző konzol- és naplónézetet, valamint csak a
+megváltozott cellákat frissítő változótáblát készített. A Megjelenés ablakban választható
+Kímélő mód csökkenti a kamerakép részletességét és frissítési gyakoriságát; a Normál
+mód az alapértelmezett. A regressziós tesztek fájlhibákat, állapotmegőrzést, kijelölést,
+görgetést és beállításmentést vizsgálnak. A helyi mérések nem általános FPS-garanciák.
+
 A csapat által továbbított szervezői pontosítás alapján az MI javította a megszakított
 futás naplózását: félbehagyott nyomkövetés után nem kerül EOR a fájlba.
 A soronkénti azonnali fájlírás és az új futáskor történő felülírás már működött.

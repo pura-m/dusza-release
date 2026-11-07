@@ -74,6 +74,7 @@ class GameView(QWidget):
         self.theme = Theme()
         self.reduced_motion = False
         self.fov_degrees = 95
+        self.quality = 'normal'
         self.motion_duration_ms = self.MOVE_DURATION_MS
         self.robot = robot
         self.camera = self.pose(robot)
@@ -149,6 +150,11 @@ class GameView(QWidget):
             self.fov_degrees = max(70, min(110, int(degrees)))
         except (ValueError, TypeError, OverflowError):
             self.fov_degrees = 95
+        self.update()
+
+    def set_quality(self, quality) -> None:
+        self.quality = quality if quality in ('normal', 'economy') else 'normal'
+        self.animation.setInterval(34 if self.quality == 'economy' else 16)
         self.update()
 
     def showEvent(self, event) -> None:
@@ -268,7 +274,8 @@ class GameView(QWidget):
         painter.drawImage(rect, self.pickaxe)
 
     def world_frame(self) -> QImage:
-        width = min(560, max(320, self.width() // 2))
+        limit, minimum = (360, 240) if self.quality == 'economy' else (560, 320)
+        width = min(limit, max(minimum, self.width() // 2))
         height = max(1, round(width * self.height() / max(1, self.width())))
         key = (width, height, self.camera, self.fov_degrees, tuple(''.join(row) for row in self.robot.cells))
         if key != self.cached_key:

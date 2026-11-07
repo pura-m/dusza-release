@@ -31,8 +31,14 @@ class ExecutionController(QObject):
 
     def start(self, program: Program, debug: bool = False) -> None:
         self.stop()
-        logger = RunLogger(self.output_path)
-        self.engine = Interpreter(program, self.maze, logger)
+        try:
+            logger = RunLogger(self.output_path)
+            engine = Interpreter(program, self.maze, logger)
+        except OSError:
+            self.state = 'error'
+            self.changed.emit()
+            raise
+        self.engine = engine
         self.robot = self.engine.robot
         self.state = 'debug' if debug else 'running'
         if self.engine.done:
@@ -48,11 +54,8 @@ class ExecutionController(QObject):
         try:
             self.engine.step()
         except OSError as exc:
-            self.timer.stop()
-            self.engine.logger.close()
-            self.engine.done = True
-            self.state = 'error'
-            self.message.emit(f'A naplófájl nem írható: {exc}')
+            self.log_failed(exc)
+            return
         if self.engine.done:
             self.timer.stop()
             self.state = self.engine.reason or 'error'
@@ -60,6 +63,18 @@ class ExecutionController(QObject):
                 self.message.emit(str(self.engine.error))
             elif self.engine.reason == 'limit':
                 self.message.emit(MESSAGES['INSTRUCTION_COUNT_LIMIT_EXCEEDED'] + ' (INSTRUCTION_COUNT_LIMIT_EXCEEDED)')
+        self.changed.emit()
+
+    def log_failed(self, error: OSError) -> None:
+        self.timer.stop()
+        assert self.engine is not None
+        self.engine.done = True
+        self.engine.reason = self.state = 'error'
+        try:
+            self.engine.logger.close()
+        except OSError:
+            pass
+        self.message.emit(f'A naplófájl írása vagy lezárása sikertelen; a futás leállt: {error}')
         self.changed.emit()
 
     def pause(self) -> None:
@@ -76,9 +91,13 @@ class ExecutionController(QObject):
         self.timer.stop()
         if self.active:
             assert self.engine is not None
-            self.engine.stop()
-            self.state = 'stopped'
-            self.changed.emit()
+            try:
+                self.engine.stop()
+            except OSError as exc:
+                self.log_failed(exc)
+            else:
+                self.state = 'stopped'
+                self.changed.emit()
 
     def reset(self) -> None:
         self.stop()

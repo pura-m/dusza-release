@@ -122,3 +122,57 @@ def test_invalid_saved_fov_recovers_to_usable_range(camera, stored, expected):
     camera.set_fov(stored)
     assert camera.fov_degrees == expected
     assert not camera.world_frame().isNull()
+
+
+def test_economy_reduces_frame_and_blur_work_preserving_model_and_normal_image(camera):
+    camera.resize(1440, 900)
+    normal = camera.world_frame().copy()
+    normal_glass = camera.glass_frame()
+    model = deepcopy(camera.robot.__dict__)
+    camera.set_quality('economy')
+    smaller = camera.world_frame()
+    smaller_glass = camera.glass_frame()
+    assert smaller.width() == 360 < normal.width() == 560
+    assert smaller_glass.width() == 360 and normal_glass.width() == 560
+    assert smaller.width() / smaller.height() == normal.width() / normal.height()
+    assert camera.animation.interval() == 34 and not camera.animation.isActive()
+    assert camera.glass_frame().cacheKey() == smaller_glass.cacheKey()
+    camera.set_quality('normal')
+    assert camera.world_frame() == normal and camera.robot.__dict__ == model
+    assert camera.animation.interval() == 16
+
+
+def test_graphics_choice_persists_during_debug_and_keeps_animation_target(app, tmp_path):
+    path = tmp_path / 'input.txt'
+    path.write_text('1 3\n>.#\nturn by 1\nprint 7\n', encoding='utf-8')
+    settings = QSettings(str(tmp_path / 'graphics.ini'), QSettings.Format.IniFormat)
+    window = MainWindow(path, tmp_path / 'output.txt', settings_store=settings)
+    window.show()
+    try:
+        window.start(True)
+        window.step()
+        engine = window.controller.engine
+        camera = window.game.camera
+        target, origin = camera.target, camera.origin
+        log = window.output_path.read_bytes()
+        window.show_appearance()
+        window.appearance.quality.setCurrentIndex(1)
+        assert camera.quality == 'economy' and camera.animation.isActive()
+        assert camera.target == target and camera.origin == origin
+        assert window.controller.engine is engine and engine.count == 1
+        assert window.output_path.read_bytes() == log
+        assert settings.value('camera/quality') == 'economy'
+    finally:
+        window.close()
+    reopened = MainWindow(path, tmp_path / 'reopened.txt', settings_store=settings)
+    try:
+        reopened.show_appearance()
+        assert reopened.game.camera.quality == reopened.appearance.quality.currentData() == 'economy'
+    finally:
+        reopened.close()
+
+
+@pytest.mark.parametrize('stored', ['broken', None, 99])
+def test_invalid_graphics_quality_falls_back_to_normal(camera, stored):
+    camera.set_quality(stored)
+    assert camera.quality == 'normal' and camera.animation.interval() == 16

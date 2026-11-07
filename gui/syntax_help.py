@@ -99,6 +99,9 @@ GUIDE_TOPICS = (
         <p>Minden végrehajtott sor naplóbejegyzése azonnal az output fájlba kerül.
         Félbehagyott nyomkövetésnél csak ezek a sorok maradnak meg, EOR nélkül.
         A Folytatás hozzáír, az új Futtatás vagy Nyomkövetés felülírja a naplót.</p>
+        <p>Ha a naplófájl írása vagy lezárása hibát jelez, a futás leáll.
+        Ellenőrizd a szabad helyet és a kimeneti fájl elérhetőségét, majd indíts új futást.
+        A Napló és Konzol visszagörgetve a helyén marad; a végére görgetve ismét követi az új sorokat.</p>
         <p><a href="topic:Hibakódok">Hibakódok és javításuk</a> ·
         <a href="topic:Futás, korlát">Napló és utasításkorlát</a></p>''', category='Használat'),
     Topic('Fájlok és csendes mód', '''
@@ -110,12 +113,18 @@ GUIDE_TOPICS = (
         <p>A Megnyitás új bemenetet tölt be. A Mentés és Mentés másként az eredeti
         térképet és az aktuális kódot írja ki; a már begyűjtött arany nem változtatja meg
         a mentett kezdőállapotot. Módosított program eldobása előtt megerősítést kérünk.</p>
+        <p>A mentés csak teljes kiírás után cseréli le az eredeti fájlt.
+        Sikertelen mentésnél a korábbi változat megmarad, a szerkesztett kód mentetlen marad.</p>
         <p>Parancssori indítás a kiadási mappában:</p>
         <pre>robot.exe input.txt output.txt\nrobot.exe -q input.txt output.txt</pre>
         <p>A -q mód ablak nélkül fut, az eredményt a kimeneti naplóba írja.
         A bemenet és a kimenet eltérő fájl legyen. A kimeneti fájl minden új futáskor
         felülíródik. A forrásrepóban az EXE a dist mappában található.</p>''', category='Használat'),
     Topic('Panelek és megjelenés', '''
+        <p><b>Megjelenés → Grafika → Kímélő:</b> kisebb grafikai részletesség és ritkább
+        kamerafrissítés gyengébb gépekhez. Az üveghatás megmarad, a választás elmentődik.
+        A Normál mód az eredeti részletességet használja. A grafika átállítása nem
+        módosítja a programot, a robotot vagy a naplót.</p>
         <p>A program játéknézetben indul. A panel címénél húzva mozgatható, a jobb alsó
         saroknál méretezhető, az × gombbal elrejthető. A fejléc a MINE // SCRIPT feliratnál fogható meg.</p>
         <p>Eltűnt egy panel? A mindig látható <b>Panelek</b> menü (F4) visszahozza.

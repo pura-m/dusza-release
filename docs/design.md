@@ -267,3 +267,10 @@ blokknyomkövetési sorjelölést. Képek:
 Képek: [nyomkövetés](images/nyomkovetes.png), [játéknézet](images/jateknezet.png),
 [szintaxissegéd](images/szintaxis.png), [megjelenés](images/megjelenes.png).
 A futtatások eredménye: [ellenőrzési jegyzőkönyv](verification.md).
+
+A Megjelenés ablak Grafika listája Normál és Kímélő módot kínál, a meglévő
+színválasztó és FOV alatt. A normál képi világ az alapértelmezett; a kímélő mód
+kisebb részletességet és ritkább kamerafrissítést ad, az üvegpaneleket megtartja.
+A 960×540-es és 1440×900-as munkaterület mindkét módban megtekintett, a beállítóablak
+520×507–509-es méretben olvasható. A kimeneti nézetek hozzáfűzése megtartja a
+kijelölést és a visszagörgetett pozíciót; a lista végén automatikusan követik a futást.

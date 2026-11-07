@@ -5,7 +5,7 @@ from PySide6.QtCore import Qt, QSettings, QTimer
 from PySide6.QtGui import QAction, QFont, QIcon
 from PySide6.QtWidgets import (
     QAbstractItemView, QApplication, QComboBox, QFileDialog,
-    QHBoxLayout, QHeaderView, QLabel, QMainWindow, QMenu, QMessageBox, QPlainTextEdit,
+    QHBoxLayout, QHeaderView, QLabel, QMainWindow, QMenu, QMessageBox,
     QProgressBar, QPushButton, QSizePolicy, QTableWidget, QTableWidgetItem,
     QTabWidget, QToolButton, QVBoxLayout, QWidget,
 )
@@ -19,10 +19,12 @@ from gui.block_editor import BlockEditor
 from gui.controls import action_button, ExecutionBar
 from gui.game_workspace import GameWorkspace
 from gui.maze_widget import MazeWidget
+from gui.output_view import OutputView
 from gui.source_view import SourceView
 from gui.syntax_help import SyntaxHelpDialog
 from gui.theme import Theme, load_fonts
 from services.execution_controller import ExecutionController
+from services.file_store import save_text
 
 ROOT = Path(__file__).resolve().parents[1]
 STATE_NAMES = {
@@ -32,8 +34,8 @@ STATE_NAMES = {
 }
 
 
-def text_console(placeholder: str) -> QPlainTextEdit:
-    widget = QPlainTextEdit()
+def text_console(placeholder: str) -> OutputView:
+    widget = OutputView()
     widget.setReadOnly(True)
     widget.setFont(QFont('Consolas', 11))
     widget.setPlaceholderText(placeholder)
@@ -57,6 +59,7 @@ class MainWindow(QMainWindow):
         self.syntax_error: SyntaxIssue | None = None
         self.execution_source: str | None = None
         self._notified_completion = None
+        self._variable_values = {}
         self.syntax_help: SyntaxHelpDialog | None = None
         self.controller = ExecutionController(self.input_document.maze, self.output_path, self)
         self.resize(1440, 900)
@@ -265,6 +268,7 @@ class MainWindow(QMainWindow):
         self.game.camera.editor_requested.connect(self.focus_code)
         self.game.camera.reduced_motion = self.reduced_motion
         self.game.camera.set_fov(self.settings.value('camera/fov', self.game.camera.fov_degrees))
+        self.game.camera.set_quality(self.settings.value('camera/quality', 'normal'))
 
     def apply_theme(self) -> None:
         self.setStyleSheet(self.theme.stylesheet(self.ui_scale))
@@ -334,12 +338,15 @@ class MainWindow(QMainWindow):
 
     def show_appearance(self) -> None:
         if self.appearance is None:
-            self.appearance = AppearanceDialog(self.theme, self.reduced_motion, self, fov=self.game.camera.fov_degrees)
+            self.appearance = AppearanceDialog(self.theme, self.reduced_motion, self,
+                                               fov=self.game.camera.fov_degrees, quality=self.game.camera.quality)
             self.appearance.accent_changed.connect(self.set_accent)
             self.appearance.motion_changed.connect(self.set_reduced_motion)
             self.appearance.fov_changed.connect(self.set_fov)
+            self.appearance.quality_changed.connect(self.set_quality)
         self.appearance.sync(self.theme.raw)
         self.appearance.sync_fov(self.game.camera.fov_degrees)
+        self.appearance.sync_quality(self.game.camera.quality)
         self.appearance.set_ui_scale(self.ui_scale)
         self.appearance.show()
         self.appearance.raise_()
@@ -348,6 +355,11 @@ class MainWindow(QMainWindow):
     def set_fov(self, degrees: int) -> None:
         self.game.camera.set_fov(degrees)
         self.settings.setValue('camera/fov', self.game.camera.fov_degrees)
+        self.settings.sync()
+
+    def set_quality(self, quality: str) -> None:
+        self.game.camera.set_quality(quality)
+        self.settings.setValue('camera/quality', self.game.camera.quality)
         self.settings.sync()
 
     def focus_code(self) -> None:
@@ -444,8 +456,8 @@ class MainWindow(QMainWindow):
         self.filename.setText(self.input_path.name + (' *' if self.source.toPlainText() != self.saved_source else ''))
         self.filename.setToolTip(str(self.input_path))
         if engine:
-            self._set_output(self.console, '\n'.join(engine.runtime.console))
-            self._set_output(self.log_view, engine.logger.text)
+            self.console.sync_lines(engine.runtime.console)
+            self.log_view.sync_lines(engine.logger.lines)
         else:
             self.console.clear()
         values = engine.runtime.variables if engine else {}
@@ -453,11 +465,19 @@ class MainWindow(QMainWindow):
         self.variables_empty.setVisible(not values)
         self.variables.setRowCount(len(values))
         for row, (name, value) in enumerate(values.items()):
-            for col, text in enumerate([name, 'logikai' if type(value) is bool else 'egész', value_text(value)]):
-                item = QTableWidgetItem(text)
-                if col == 2:
-                    item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-                self.variables.setItem(row, col, item)
+            name_item = self.variables.item(row, 0)
+            previous = self._variable_values.get(name)
+            if name_item is None or name_item.text() != name:
+                for col, text in enumerate([name, 'logikai' if type(value) is bool else 'egész', value_text(value)]):
+                    item = QTableWidgetItem(text)
+                    if col == 2:
+                        item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+                    self.variables.setItem(row, col, item)
+            elif type(previous) is not type(value) or previous != value:
+                if type(previous) is not type(value):
+                    self.variables.item(row, 1).setText('logikai' if type(value) is bool else 'egész')
+                self.variables.item(row, 2).setText(value_text(value))
+        self._variable_values = values.copy()
         line = None
         error = False
         if self.syntax_error is not None:
@@ -471,12 +491,6 @@ class MainWindow(QMainWindow):
             self._notified_completion = engine
             self.show_message(f'Feldolgozott sorok: {engine.count} · Arany: {robot.gold} / {robot.maze.gold_count}',
                               'success', title='FUTÁS BEFEJEZVE')
-
-    @staticmethod
-    def _set_output(widget: QPlainTextEdit, content: str) -> None:
-        if widget.toPlainText() != content.rstrip('\n'):
-            widget.setPlainText(content.rstrip('\n'))
-            widget.verticalScrollBar().setValue(widget.verticalScrollBar().maximum())
 
     def start(self, debug: bool) -> bool:
         if self.syntax_error is not None:
@@ -492,7 +506,7 @@ class MainWindow(QMainWindow):
             self.game.inspector.setCurrentWidget(self.variables_panel if debug else self.console)
             return True
         except OSError as exc:
-            self.show_message(f'A naplófájl nem hozható létre: {exc}')
+            self.show_message(f'A naplófájl nem hozható létre vagy nem írható: {exc}')
             return False
 
     def step(self) -> None:
@@ -573,7 +587,7 @@ class MainWindow(QMainWindow):
                 raise ValueError('A bemenet és a naplófájl nem lehet azonos.')
             source = self.source.toPlainText()
             text = InputDocument(self.input_document.maze, source).to_text()
-            path.write_text(text, encoding='utf-8', newline='\n')
+            save_text(path, text)
             self.input_path, self.saved_source = path, source
             self.setWindowTitle(f'{path.name}[*] — MineScript')
             self.setWindowModified(False)

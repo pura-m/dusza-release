@@ -35,15 +35,27 @@ class RunLogger:
     def write(self, line: str) -> None:
         if self.closed:
             raise RuntimeError('A napló már lezárult.')
+        try:
+            if self.stream is not None:
+                self.stream.write(line + '\n')
+                self.stream.flush()
+        except OSError:
+            # Az eredeti írási hibát őrizzük meg akkor is, ha a lezárás is hibás.
+            try:
+                self.close()
+            except OSError:
+                pass
+            raise
         self.lines.append(line)
-        if self.stream is not None:
-            self.stream.write(line + '\n')
-            self.stream.flush()
 
     def close(self) -> None:
-        if self.stream is not None:
-            self.stream.close()
-        self.closed = True
+        if self.closed:
+            return
+        try:
+            if self.stream is not None:
+                self.stream.close()
+        finally:
+            self.closed = True
 
     @property
     def text(self) -> str:

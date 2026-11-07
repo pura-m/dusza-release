@@ -22,6 +22,10 @@ A dokumentum teljes szövege és a 7–10. oldal blokkábrái feldolgozva.
 | Max. három vezérlőszint, teljes részfa törlése (10) | core/parser.py, editor.py | test_editor.py |
 | Futásonként felülírás, élő napló, while/else sorok (11–12) | core/logger.py, interpreter.py | test_logging.py |
 | Félbehagyott nyomkövetés: végrehajtott sorok, EOR nélkül (szervezői pontosítás) | core/interpreter.py, services/execution_controller.py | test_logging.py, test_gui.py, test_game_view.py |
+| Naplófájl hibájánál szabályos leállás, következő futás indítható | core/logger.py, services/execution_controller.py | test_io_failures.py |
+| Mentési hiba nem írja felül a korábbi bemenetet | services/file_store.py, gui/main_window.py | test_io_failures.py |
+| Új kimeneti sorok és megváltozott változócellák frissítése | gui/output_view.py, main_window.py | test_ui_updates.py |
+| Kímélő grafika változatlan robotmodellel és naplóval | gui/game_view.py, appearance.py | test_camera.py |
 | Hivatalos naplópélda, API-értékek és hibák formátuma (11–12) | core/logger.py, interpreter.py | test_logging.py, test_errors.py |
 | Üres program, EOR, 1000/1001 határ (12) | core/interpreter.py | test_instruction_limit.py |
 | Felfedezés, szenzor mellékhatás nélkül, aranyszámláló (12–13) | core/robot.py, gui/maze_widget.py | test_robot.py, test_gui.py |
@@ -105,6 +109,12 @@ helyett. A naplófájl formátuma és lépésenkénti írása változatlan.
   Ez kizárólag a megjelenítést érinti, az interpreter és a napló változatlan.
 
 ## Motor
+
+A teljesítményjavítás nem módosítja a nyelv korlátait, hibakódjait vagy a napló
+formátumát. A fájlpuffer továbbra is minden naplósor után kiürül. Fájlhiba esetén
+a futtatás leáll, a felület hibát jelez; a hibakezelő nem pótol EOR-t. A naplófájl
+folyamatosan íródik, csak a bemeneti program mentése használ ideiglenes fájlt és cserét.
+A Normál grafika változatlan; a választható Kímélő mód kizárólag a megjelenítést érinti.
 
 A Qt-tól független AST-ből explicit végrehajtási verem készül. Egy `step()` egy
 forrássort dolgoz fel: a while-fej és a végrehajtott else is önálló lépés. Ugyanezt

@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
 )
 
 from gui.theme import Theme
+from gui.value_choice import ChoiceCombo
 
 PRESETS = [
     ('Fehér', '#ffffff'), ('Lila', '#a855f7'), ('Kék', '#3b82f6'),
@@ -34,8 +35,9 @@ class AppearanceDialog(QDialog):
     accent_changed = Signal(str)
     motion_changed = Signal(bool)
     fov_changed = Signal(int)
+    quality_changed = Signal(str)
 
-    def __init__(self, theme: Theme, reduced: bool, parent=None, *, fov=95):
+    def __init__(self, theme: Theme, reduced: bool, parent=None, *, fov=95, quality='normal'):
         super().__init__(parent)
         self.setWindowTitle('MineScript — megjelenés')
         self.setMinimumWidth(520)
@@ -90,6 +92,17 @@ class AppearanceDialog(QDialog):
         camera_row.addWidget(self.fov)
         camera_row.addWidget(self.fov_value)
         layout.addLayout(camera_row)
+        quality_row = QHBoxLayout()
+        quality_row.addWidget(QLabel('Grafika'), 1)
+        self.quality = ChoiceCombo()
+        self.quality.setAccessibleName('Grafikai részletesség')
+        self.quality.addItem('Normál', 'normal')
+        self.quality.addItem('Kímélő', 'economy')
+        self.quality.setToolTip('Kímélő módban kisebb a kamerakép részletessége és ritkább a frissítés. Az üveghatás megmarad.')
+        self.sync_quality(quality)
+        self.quality.currentIndexChanged.connect(lambda: self.quality_changed.emit(self.quality.currentData()))
+        quality_row.addWidget(self.quality)
+        layout.addLayout(quality_row)
         self.motion = QCheckBox('Kameramozgás csökkentése')
         self.motion.setChecked(reduced)
         self.motion.toggled.connect(self.motion_changed)
@@ -115,6 +128,11 @@ class AppearanceDialog(QDialog):
         self.fov.setValue(degrees)
         self.fov.blockSignals(blocked)
         self.fov_value.setText(f'{self.fov.value()}°')
+
+    def sync_quality(self, quality):
+        blocked = self.quality.blockSignals(True)
+        self.quality.setCurrentIndex(max(0, self.quality.findData(quality)))
+        self.quality.blockSignals(blocked)
 
     def choose(self, raw):
         self.error.hide()

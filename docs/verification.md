@@ -7,13 +7,14 @@ PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 
 | Ellenőrzés | Eredmény |
 | --- | --- |
-| `python -m pytest -q` a kiadási mappában | **323 passed in 74.08s**, nincs kihagyott vagy sikertelen teszt |
+| `python -m pytest -q` a kiadási mappában | **350 passed in 58.77s**, nincs kihagyott vagy sikertelen teszt |
 | `build.bat` teljes telepítés/teszt/build folyamata | Sikeres; a teljes tesztkészlet után elkészült a végleges EXE |
 | `tools/check_exe.py` a végleges binárison | **15 sikeres integrációs eset**, teljes naplóegyezés, 0 kilépési kód, üres stdout/stderr |
 | Önálló EXE a forrásfától elkülönítve | Az EXE-t ideiglenes mappába másolva, onnan futott mind a 15 eset |
 | `tools/check_exe_gui.py` a végleges binárison | Valódi Windows Qt-főablak létrejött, WM_CLOSE után szabályos kilépés **0** kóddal |
 | Tömeges futtatás regressziós tesztjei | A teljes pytest-futásban: fájlnevek, számozás, ZIP-gyökér, korábbi ZIP megőrzése hiba esetén |
 | Szervezői pontosítás a folyamatos naplózásról | 13 új eset és a kézi vezérlés meglévő próbái: soronként olvasható output, EOR nélküli megszakítás az első lépés előtt és közben, leállítás/alaphelyzet/bemenetváltás/bezárás, új futás felülírása, időzített szünet/folytatás |
+| Stabilitás és részleges felületfrissítés | 27 új eset: napló write/flush/close hibák, eredeti hiba megőrzése, helyreállás új futással, EOR-írás hibája, sikertelen programmentés és fájlcsere, kijelölés/görgetés, változócellák, Normál/Kímélő grafika és tárolása |
 | `tools/capture_design.py` | **33** tényleges Qt-képernyőkép: 4 méret × 2 nézet × 2 editor, szöveges és blokkos nyomkövetés, kész futás, két súgóméret, blokkablak, megjelenés két színnel, színezett munkafelület, hibás és üres kód, egyéni elrendezés, panelmenü, elrejtett felület, lila üvegpanelek és 70°/110° látómező |
 | `tools/capture_responsive.py` | **58** további Qt-képernyőkép: 9 méret × 2 nézet × 2 editor, két párbeszédablak; 150% és 200% DPI mellett további 2 méret × 2 nézet × 2 editor és két-két párbeszédablak |
 | Szintaxissegéd példái | Mind a 15 másolható program sikeresen fut; a kiírt értékek egyeznek a magyarázattal |
@@ -22,7 +23,7 @@ PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 | Belső nézet szélső térképméretekkel | 1×1 és 15×15 térkép sikeresen kirajzolva; a felfedezettség változatlan |
 | PDF bemutatóprogram | 64 feldolgozott sor, 4 arany, konzol `4`, végpozíció (3,9), szenzor fal |
 | PDF kézi vezérlés | A controlleren át az összes **8** arany begyűjtve, falnál megáll, kézi műveletek nem bővítik a naplót |
-| `dist/project.zip` beadandócsomag | 111 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
+| `dist/project.zip` beadandócsomag | 116 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
 | Egyedi robotikon | A csapat PNG-je változatlan bájtokkal szerepel a forrásban és az EXE-ben; normál térképen és minitérképen ellenőrzött megjelenítés |
 | Grafika, betűkészlet és stílus az EXE-ben | Mind a 9 mellékelt fájl (csákány, robotkép, Montserrat, licencek és QSS) bájtról bájtra egyezik a forrással; nincs WebEngine/Chromium a binárisban |
 | Színek és beállítások | 13 szín kontrasztja, saját hexérték mentése, hibás bevitel visszautasítása, újranyitás, csökkentett kameramozgás |
@@ -115,8 +116,8 @@ elrendezését nem módosították.
 ## Végleges bináris
 
 - Fájl: `dist/robot.exe`
-- Méret: **47 171 223 bájt**
-- SHA-256: `AEACD943AA95F58E6B0BA7851426EF19D9A4436245CF545C50174F8BF17FF6A2`
+- Méret: **47 176 095 bájt**
+- SHA-256: `6494BBA11BCD788DCCEE87DDFCC680FFB22473FE261F34424B59148C0033D91B`
 
 A kiadási mappa forrásaiból újraépített EXE-n mind a 15 integrációs esetet és a Windows GUI
 indítási/bezárási ellenőrzését ismét lefuttattuk; minden ellenőrzés sikeres.
@@ -127,9 +128,23 @@ a `dist/robot.exe` és a `dist/project.zip` is verziókövetett. A virtuális k�
 gyorsítótárak, ideiglenes munkafájlok és futási naplók nem részei a kiadásnak.
 Az `ai.md` nyilatkozat a natív áttervezést, a személyre szabható paneleket,
 az üveghatást, a csákány integrálását, a kamera módosításait, a méretezést és a blokkszerkesztő egyszerűsítését is tartalmazza.
-A `services/` Python-fájljai az előző kiadáshoz (e9ae2a4) képest változatlanok.
-A `core/` egyetlen módosítása a szervezői pontosítás szerinti megszakítás:
-az interpreter leállítása EOR hozzáírása nélkül zárja le a naplófájlt.
+Az előző kiadáshoz (5f747d4) képest a `core/` kizárólag a naplóírás hibakezelésében
+változott. A `services/` a szabályos I/O-hibakezelést és a biztonságos programmentést
+tartalmazza. Az interpreter, parser és robotmodell, valamint az elfogadott csákányasset
+változatlan. Megszakításkor továbbra sincs EOR; minden sikeres naplósor azonnal kiíródik.
+
+## Helyi teljesítménymérés
+
+A `tools/benchmark_ui.py` 1440×900-as munkaterületen, 15×15-ös teszttérképpel mért
+mediánjai (módonként 24 képkocka): Normál kamerarajzolás **26,163 ms**, elmosás
+**6,443 ms**; Kímélő kamerarajzolás **16,979 ms**, elmosás **2,587 ms**. Ezen a mintán
+a két művelet összege körülbelül **40%-kal kisebb** kímélő módban. A belső képszélesség
+560 helyett 360 pixel, az animáció ütemezése 16 helyett 34 ms; a mozgás időtartama nem változik.
+
+A változatlan, 100 változós és 1000 naplósoros felület frissítése 20 ismétlés mediánjában
+**0,389 ms** volt; az átvizsgálás korábbi változatán ugyanez a minta **1,723 ms** volt.
+A változótábla csak módosult cellákat ír át, a kimeneti dokumentum csak új sorokat kap.
+Ezek helyi műveleti idők, nem teljes alkalmazás-FPS és nem más gépekre szóló garanciák.
 
 ## Képernyőképek és használhatóság
 

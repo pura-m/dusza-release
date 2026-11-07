@@ -108,6 +108,9 @@ kulcsszó egyik kis- vagy nagybetűs változata sem. A vezérlőblokkok maximál
 Mindkét szerkesztési mód közös visszavonási előzményt használ. A **Mentés** az eredeti
 térképet és a szerkesztett programot egy közös bemeneti fájlba írja; a robot aktuális
 helyzete és a már kibányászott arany nem írja felül a kiinduló térképet.
+A mentés előbb ugyanabban a mappában ideiglenes fájlt készít, és csak sikeres
+kiírás után cseréli le az eredetit. Sikertelen mentésnél a korábbi fájl megmarad,
+a szerkesztő továbbra is mentetlenként jelöli a módosításokat.
 
 A fejléc **Súgó** gombja vagy **F2** megnyitja a közös használati útmutatót és
 szintaxissegédet; **F1** ugyanennek az első lépések oldalára visz. A **26 téma**
@@ -153,6 +156,10 @@ Alaphelyzet, másik bemenet megnyitása és az ablak bezárása sem ír hozzá z
 A Szünet/Folytatás ugyanazt a naplót folytatja. Normál befejezésnél és futási
 hibánál `EOR` zárja. Ha az 1000. feldolgozott sor után újabb sor következne,
 `INSTRUCTION_COUNT_LIMIT_EXCEEDED` zárja, `EOR` nélkül.
+A naplóírás vagy a fájl lezárásának hibája leállítja a futást és hibajelzést ad;
+ilyenkor nem jelenik meg sikeres befejezési értesítés. A hiba okának megszüntetése
+után új futás indítható. A Napló és Konzol új sorai hozzáfűzéssel jelennek meg;
+visszagörgetéskor és másoláshoz kijelöléskor a nézet nem ugrik a végére.
 
 ## Térkép és kézi irányítás
 
@@ -161,6 +168,10 @@ textúrázott falakkal, aranyrögökkel és a robot kezében gyémántcsákánny
 A fordulás 320 ms-os, finoman gyorsuló és lassuló átmenetet használ.
 A vízszintes látómező alapból **95°**; a **Megjelenés → Látómező (FOV)**
 csúszkával 70–110° között állítható, és a választás újraindítás után is megmarad.
+A **Megjelenés → Grafika → Kímélő** kisebb részletességű kameraképet és körülbelül
+30 FPS-re ütemezett kameramozgást használ. Az üveghatás megmarad; a tényleges
+képsebesség a géptől függ. Az alapértelmezett **Normál** mód megtartja az eredeti
+részletességet. A választás elmentődik, és futás közben is átállítható.
 A kód bal alul, a felülnézeti térkép jobb felül, a kézi vezérlők és a
 Változók/Konzol/Napló fülek jobb alul maradnak. Újabb F9 visszavált a normál editorra.
 A kód, a visszavonási előzmények, a robot és a folyamatban lévő futás megmaradnak.
