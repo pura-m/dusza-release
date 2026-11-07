@@ -13,6 +13,9 @@
   A referencia alapján a kamera a másik oldalra került, a fej balra nyúlik,
   a nyél ferdén lefelé áll. A renderben a textúramintavétel legközelebbi szomszédos,
   az anyag matt, tükrös csillanás nélkül; az eredeti glTF-fájl változatlan maradt.
+  Az oldalfordítás a kamera helyi függőleges tengelye körül 55°, a korábbi nézethez
+  képest további 15° képsíkbeli dőléssel. A kamera perspektivikus, 50 mm-es objektívvel
+  és 36 mm-es érzékelővel: az oldallapok és a térbeli rövidülés a modellből készülnek.
 - Származékos kép: `gui/assets/pickaxe/first_person.png`, ugyanilyen CC BY 4.0 licenccel.
   A fogás a képernyő alá esik, így a referencia szerint külön alkar és kesztyű nem látható.
 - Megismételhető renderelés: `tools/render_pickaxe.py`; leírás a [build.md](../build.md) fájlban.

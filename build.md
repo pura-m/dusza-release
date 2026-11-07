@@ -115,6 +115,8 @@ kamerával és fényekkel; az eredeti geometriát és textúrát nem módosítja
 A kamera iránya és dőlése, valamint a matt renderanyag a csapat legutóbbi
 Minecraft-referenciáját követi. A nyél a jobb alsó képszélen kívülre fut;
 a játék nem rajzol külön kesztyűt a csákány elé.
+Az oldalnézethez a renderkamera perspektivikus (50 mm / 36 mm), a térbeli
+55°-os elfordítás és a további 15°-os dőlés külön quaternion-művelet.
 A forrás és a CC BY 4.0 licenc részletei: [grafikai forrásjegyzék](docs/assets.md).
 A 95°-os alapértelmezett látómező a Megjelenés ablakban 70–110° között állítható,
 a választás QSettings alatt a `camera/fov` kulcsba kerül.

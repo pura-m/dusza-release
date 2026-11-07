@@ -261,8 +261,8 @@ class GameView(QWidget):
     def paint_pickaxe(self, painter, width, height):
         # Rögzített kézbeli méret: a FOV csak a bányát változtatja, a szerszámot nem.
         # A referencia szerint a markolat a kép alá esik, a fej balra nyúlik.
-        size = min(height * .84, width * .60)
-        rect = QRectF(width - size * .78, height * .42, size, size)
+        size = min(height, width * .60)
+        rect = QRectF(width - size * .81, height * .39, size, size)
         painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, False)
         painter.drawImage(rect, self.pickaxe)
 

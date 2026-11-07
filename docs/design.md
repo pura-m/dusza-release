@@ -119,6 +119,9 @@ alapján a fej balra nyúlik, a nyél ferdén lefelé fut, a fogás az alsó ké
 marad. A kép matt megvilágítást és éles textúramintavételt használ; külön rajzolt
 alkar vagy kesztyű nincs a látómezőben. Az elhelyezés a magassággal arányos,
 széles képernyőn is a jobb szélhez kötött.
+A korrigált tartás valódi perspektivikus renderből készül: a kamera helyi
+függőleges tengelye körüli 55°-os elfordítás külön beállítás a képsíkbeli dőléstől.
+Az oldallapok láthatók, a közelebbi és távolabbi részek mérete eltér.
 A [modell forrása és licence](assets.md) a kiadás része.
 A terv FiveM-specifikus emblémái és szövegei helyett a MineScript címe,
 valós programadatai és a csapat robotikonja szerepelnek.

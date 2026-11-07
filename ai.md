@@ -84,6 +84,9 @@ kameráját, megvilágítását, matt anyagbeállítását és textúramintavét
 a csákány képernyőbeli elhelyezését. A referencia szerint a fej balra nyúlik,
 a markolat a képszél alá kerül, és a külön rajzolt alkar/kesztyű eltűnt.
 Az eredeti modell és textúra változatlan maradt.
+Az oldalfordításról kapott visszajelzés után az MI az ortografikus renderkamerát
+perspektivikusra cserélte, és külön tengelyen állította be a térbeli elfordítást.
+A nézetet több kamerabeállítással, majd a tényleges játékban is ellenőrizte.
 
 A nyelvi viselkedést a PDF alapján, előre rögzített elvárt naplókkal teszteltük.
 A hivatalos 11–12. oldali példa teljes naplójára pontos szövegegyezés a feltétel.

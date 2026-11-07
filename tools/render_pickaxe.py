@@ -23,13 +23,14 @@ extent = max(max(point[axis] for point in points) - min(point[axis] for point in
 camera_data = bpy.data.cameras.new('PickaxeCamera')
 camera = bpy.data.objects.new('PickaxeCamera', camera_data)
 bpy.context.collection.objects.link(camera)
-camera.location = center + Vector((extent * .45, -extent * .2, -extent * 2.5))
-camera.rotation_euler = (center - camera.location).to_track_quat('-Z', 'Y').to_euler()
-camera.rotation_euler = (camera.rotation_euler.to_quaternion() @ Quaternion((0, 0, 1), pi * 16 / 9)).to_euler()
-camera_data.type = 'ORTHO'
-bpy.context.view_layer.update()
-projected = [camera.matrix_world.inverted() @ point for point in points]
-camera_data.ortho_scale = max(max(p[i] for p in projected) - min(p[i] for p in projected) for i in (0, 1)) * 1.14
+# A térbeli oldalfordítás külön tengelyt kap a képsíkbeli dőléstől.
+front = (-Vector((.45, -.2, -2.5))).to_track_quat('-Z', 'Y') @ Quaternion((0, 0, 1), pi * 16 / 9)
+rotation = front @ Quaternion((0, 1, 0), pi * 55 / 180) @ Quaternion((0, 0, 1), pi * 15 / 180)
+camera.rotation_euler = rotation.to_euler()
+camera.location = center + rotation @ Vector((0, 0, extent * 2.1))
+camera_data.type = 'PERSP'
+camera_data.lens = 50
+camera_data.sensor_width = 36
 bpy.context.scene.camera = camera
 
 # A textúra képpontjai és a matt felület a referencia játékbeli nézetét követik.
