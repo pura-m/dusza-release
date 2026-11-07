@@ -13,7 +13,7 @@ def package(target: Path) -> None:
     if not binary.is_file():
         raise FileNotFoundError('Előbb futtasd a build.bat parancsot: a dist/robot.exe még nem létezik.')
     files: list[tuple[Path, str]] = [(binary, 'robot.exe')]
-    for name in ['.gitattributes', '.gitignore', 'main.py', 'requirements.txt', 'requirements-dev.txt', 'pytest.ini', 'install.bat', 'build.bat', 'run.bat', 'README.md', 'build.md', 'ai.md', 'design.md']:
+    for name in ['.gitattributes', '.gitignore', 'main.py', 'requirements.txt', 'requirements-dev.txt', 'pytest.ini', 'install.bat', 'build.bat', 'run.bat', 'pickaxe_tool.bat', 'README.md', 'build.md', 'ai.md', 'design.md']:
         files.append((ROOT / name, name))
     for folder in ['core', 'gui', 'services', 'tests', 'tools', 'examples', 'docs']:
         for path in sorted((ROOT / folder).rglob('*')):

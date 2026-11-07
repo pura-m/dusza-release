@@ -1,6 +1,5 @@
 """Retro belso nezet a meglevo robotmodellhez, kulon jatekszabalyok nelkul."""
 from math import atan2, cos, hypot, radians, sin, tan
-from pathlib import Path
 from random import Random
 
 from PySide6.QtCore import QElapsedTimer, QPointF, QRectF, Qt, QTimer, Signal
@@ -12,6 +11,7 @@ from core.robot import Robot
 from gui.raycast import cast_ray
 from gui.theme import Theme
 from gui.glass import blur_image
+from gui.pickaxe import PickaxeProfile, renderer
 
 
 def wall_texture() -> QImage:
@@ -86,9 +86,8 @@ class GameView(QWidget):
         self.animation.timeout.connect(self.animate)
         self.texture = wall_texture()
         self.gold = gold_sprite()
-        self.pickaxe = QImage(str(Path(__file__).parent / 'assets/pickaxe/first_person.png'))
-        if self.pickaxe.isNull():
-            raise RuntimeError('A mellékelt gyémántcsákány képe nem tölthető be.')
+        self.pickaxe_profile = PickaxeProfile()
+        self.pickaxe = renderer().original
         self.cached_frame: QImage | None = None
         self.cached_key = None
         self.cached_glass = None
@@ -191,7 +190,7 @@ class GameView(QWidget):
             previous = current
         return QPolygonF([QPointF(width / 2 + projection * lateral / depth, horizon + projection * .5 / depth) for depth, lateral in clipped])
 
-    def render_world(self, width: int, height: int) -> QImage:
+    def render_world(self, width: int, height: int, *, include_pickaxe=True) -> QImage:
         image = QImage(width, height, QImage.Format.Format_RGB32)
         image.fill(QColor('#141b1d'))
         painter = QPainter(image)
@@ -254,22 +253,28 @@ class GameView(QWidget):
                 if depth < depths[column]:
                     u = max(0., min(47., (column - left) / size * 48))
                     painter.drawImage(QRectF(column, top, 1, size), self.gold, QRectF(u, 0, 1, 48))
-        self.paint_pickaxe(painter, width, height)
+        if include_pickaxe:
+            self.paint_pickaxe(painter, width, height)
         painter.end()
         return image
 
     def paint_pickaxe(self, painter, width, height):
         # Rögzített kézbeli méret: a FOV csak a bányát változtatja, a szerszámot nem.
         # A referencia szerint a markolat a kép alá esik, a fej balra nyúlik.
-        size = min(height, width * .60)
-        rect = QRectF(width - size * .81, height * .39, size, size)
+        rect = self.pickaxe_profile.rectangle(width, height)
         painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, False)
         painter.drawImage(rect, self.pickaxe)
+
+    def set_pickaxe(self, profile, image=None):
+        self.pickaxe_profile = profile
+        self.pickaxe = renderer().image(profile) if image is None else image
+        self.update()
 
     def world_frame(self) -> QImage:
         width = min(560, max(320, self.width() // 2))
         height = max(1, round(width * self.height() / max(1, self.width())))
-        key = (width, height, self.camera, self.fov_degrees, tuple(''.join(row) for row in self.robot.cells))
+        key = (width, height, self.camera, self.fov_degrees, tuple(''.join(row) for row in self.robot.cells),
+               self.pickaxe_profile, self.pickaxe.cacheKey())
         if key != self.cached_key:
             self.cached_frame = self.render_world(width, height)
             self.cached_key = key

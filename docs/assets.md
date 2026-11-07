@@ -19,6 +19,10 @@
 - Származékos kép: `gui/assets/pickaxe/first_person.png`, ugyanilyen CC BY 4.0 licenccel.
   A fogás a képernyő alá esik, így a referencia szerint külön alkar és kesztyű nem látható.
 - Megismételhető renderelés: `tools/render_pickaxe.py`; leírás a [build.md](../build.md) fájlban.
+- A kézi csákánybeállító a változatlan eredeti geometriából és textúrából készít
+  egyéni szögű, 512×512-es natív QPainter-képeket. A futás közbeni származékos
+  képekre is a fenti CC BY 4.0 licenc vonatkozik. A gyári szögnél az eredeti
+  Blender-render marad; az egyéni kép csak a memóriabeli gyorsítótárba kerül.
 
 Az eredeti archívum által kért forrásmegjelölés:
 

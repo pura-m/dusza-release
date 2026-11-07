@@ -22,6 +22,8 @@ from gui.maze_widget import MazeWidget
 from gui.source_view import SourceView
 from gui.syntax_help import SyntaxHelpDialog
 from gui.theme import Theme, load_fonts
+from gui.pickaxe import PickaxeProfile
+from gui.pickaxe_editor import PickaxeEditor
 from services.execution_controller import ExecutionController
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,6 +51,7 @@ class MainWindow(QMainWindow):
         self.ui_scale = 1.
         self.reduced_motion = self.settings.value('appearance/reducedMotion', False, type=bool)
         self.appearance = None
+        self.pickaxe_editor = None
         self.input_path = input_path or ROOT / 'examples/input_demo.txt'
         self.output_path = output_path or Path.cwd() / 'output.txt'
         self.input_document = read_input(self.input_path)
@@ -107,6 +110,7 @@ class MainWindow(QMainWindow):
         self.help_action = self.action('Használati útmutató', self.show_help, 'F1')
         self.syntax_help_action = self.action('Súgó', self.show_syntax_help, 'F2')
         self.appearance_action = self.action('Megjelenés', self.show_appearance)
+        self.pickaxe_action = self.action('Csákány beállítása…', self.show_pickaxe_editor)
         self.panels_action = self.action('Panelek', lambda: self.game.show_panel_menu(), 'F4')
         self.hide_ui_action = self.action('Felület elrejtése / visszahozása', lambda: self.game.toggle_hud(), 'F11')
         self.exit_action = self.action('Kilépés', self.close, 'Alt+F4')
@@ -149,7 +153,7 @@ class MainWindow(QMainWindow):
         more.setAccessibleName('További műveletek')
         more.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         menu = QMenu(more)
-        menu.addActions([self.save_as_action, self.clear_action, self.log_action, self.help_action])
+        menu.addActions([self.save_as_action, self.clear_action, self.log_action, self.help_action, self.pickaxe_action])
         menu.addSeparator()
         menu.addAction(self.exit_action)
         more.setMenu(menu)
@@ -265,6 +269,7 @@ class MainWindow(QMainWindow):
         self.game.camera.editor_requested.connect(self.focus_code)
         self.game.camera.reduced_motion = self.reduced_motion
         self.game.camera.set_fov(self.settings.value('camera/fov', self.game.camera.fov_degrees))
+        self.game.camera.set_pickaxe(PickaxeProfile.load(self.settings))
 
     def apply_theme(self) -> None:
         self.setStyleSheet(self.theme.stylesheet(self.ui_scale))
@@ -338,12 +343,29 @@ class MainWindow(QMainWindow):
             self.appearance.accent_changed.connect(self.set_accent)
             self.appearance.motion_changed.connect(self.set_reduced_motion)
             self.appearance.fov_changed.connect(self.set_fov)
+            self.appearance.pickaxe_requested.connect(self.show_pickaxe_editor)
         self.appearance.sync(self.theme.raw)
         self.appearance.sync_fov(self.game.camera.fov_degrees)
         self.appearance.set_ui_scale(self.ui_scale)
         self.appearance.show()
         self.appearance.raise_()
         self.appearance.activateWindow()
+
+    def show_pickaxe_editor(self):
+        if self.pickaxe_editor is None:
+            self.pickaxe_editor = PickaxeEditor(self.game.camera, self.settings, self.theme, self)
+            self.controller.changed.connect(self.pickaxe_editor.preview.refresh_background)
+            self.pickaxe_editor.finished.connect(self.pickaxe_editor_closed)
+        self.pickaxe_editor.show()
+        self.pickaxe_editor.raise_()
+        self.pickaxe_editor.activateWindow()
+
+    def pickaxe_editor_closed(self, result):
+        editor = self.pickaxe_editor
+        self.pickaxe_editor = None
+        if result == QDialog.DialogCode.Accepted:
+            self.show_message('A csákány beállításai elmentve.', 'success')
+        editor.deleteLater()
 
     def set_fov(self, degrees: int) -> None:
         self.game.camera.set_fov(degrees)
@@ -661,6 +683,8 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event) -> None:
         if self.can_discard():
+            if self.pickaxe_editor is not None:
+                self.pickaxe_editor.reject()
             self.controller.stop()
             self.game.notifications.clear()
             event.accept()
@@ -668,7 +692,7 @@ class MainWindow(QMainWindow):
             event.ignore()
 
 
-def launch(input_path: str | None, output_path: str | None) -> int:
+def launch(input_path: str | None, output_path: str | None, *, pickaxe_editor=False) -> int:
     app = QApplication.instance() or QApplication(sys.argv[:1])
     app.setApplicationName('MineScript')
     app.setOrganizationName('MineScript')
@@ -678,4 +702,6 @@ def launch(input_path: str | None, output_path: str | None) -> int:
     window = MainWindow(Path(input_path) if input_path else None, Path(output_path) if output_path else None)
     window.fit_to_screen()
     window.show()
+    if pickaxe_editor:
+        QTimer.singleShot(0, window.show_pickaxe_editor)
     return app.exec()

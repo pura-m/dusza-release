@@ -77,6 +77,13 @@ az ikonokat QPainter rajzolja. A megvalósítás deduplikálást, korlátos vár
 lejárati jelzőt és a csökkentett mozgás beállítását is kezeli. A tesztek tényleges
 mentést, futásvéget, hibát, kattintás-áteresztést és háttér nélküli fejlécet vizsgálnak.
 
+Az MI készítette a kézi csákánybeállítót is: az egérrel mozgatható és térben
+forgatható előnézetet, a méret- és szögmezőket, a mentést/visszavonást, a JSON
+profilok importálását és exportálását, valamint a `pickaxe_tool.bat` indítót.
+Az egyéni szögekhez natív Python/QPainter renderelő készült a meglévő külső
+modellből; új MI-generált képi asset nincs. Qt-tesztek ellenőrzik a valódi
+egéreseményeket, az újraindítás utáni beállításokat és a robotprogram változatlanságát.
+
 ## Ellenőrzés
 
 A csapat újabb Minecraft-képernyőképe alapján az MI módosította a Blender-render

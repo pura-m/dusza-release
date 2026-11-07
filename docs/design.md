@@ -199,6 +199,25 @@ Technikai források: [Qt QMouseEvent](https://doc.qt.io/qtforpython-6/PySide6/Qt
 [Qt QSettings](https://doc.qt.io/qtforpython-6/PySide6/QtCore/QSettings.html).
 Példa: [egyéni elrendezés](images/egyeni_elrendezes.png).
 
+## Kézi csákánybeállító
+
+A Megjelenésből, a fejléc további műveletei közül és a `pickaxe_tool.bat` fájllal
+elérhető natív ablak a meglévő Montserrat/fekete stílust követi. Balra a játék
+hátterén látható előnézet, jobbra a helyzet, méret és három forgásszög található.
+A bal egérgomb mozgat, a jobb forgat, a görgő méretez; a súgósor végig látható.
+A számmezők és csúszkák szinkronban maradnak. Kis ablakban a vezérlők görgethetők,
+az alsó mentés és visszavonás külön sorban marad.
+
+A beállítás azonnal látható a játékban is. Az Alkalmazás és mentés tárolja,
+a Mégse/Escape/ablakbezárás visszaállítja a megnyitás előtti képet és profilt.
+A JSON-export megosztható, importnál a séma és az értéktartomány ellenőrzött.
+A képaránypróba nem méretezi át a játék ablakát. A geometria a mellékelt glTF-ből
+származik, a forgatás három dimenziós; a helyzet és méret nem igényel újrarenderelést.
+A renderelő legfeljebb négy szöghöz tárol képet. A háttér és az előnézet
+megjelenítése nem hív robotparancsot.
+
+Képernyőkép: [csákánybeállító](images/csakany_beallito.png).
+
 ## Képernyőképes ellenőrzés és javítások
 
 A tervezési készség iránya True-black flat, kezdőértéke 421685703. A csapat

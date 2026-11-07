@@ -141,6 +141,29 @@ munkamásolatán és külön QSettings-fájllal:
 Futásonként kilenc PNG kerül a `.work/notifications/dpi100`, `dpi150`, illetve
 `dpi200` mappába. A Windows kijelzőbeállításai és a saját programfájlok változatlanok.
 
+## Csákánybeállító
+
+A `pickaxe_tool.bat` a kész EXE-vel nyitja meg a beállítót; EXE nélkül a helyi
+Python-forrást indítja. A kibontott beadandócsomagban is használható.
+
+```powershell
+.\pickaxe_tool.bat
+.\dist\robot.exe --pickaxe-editor
+.\.venv\Scripts\python.exe tools\check_exe_gui.py --pickaxe-editor
+.\.venv\Scripts\python.exe tools\capture_pickaxe_editor.py
+```
+
+A forgatás a mellékelt glTF geometriáját és textúráját használja, Python és
+QPainter segítségével. A beállító nem indít külső alkalmazást, nem igényel
+Blender-telepítést, webnézetet vagy új csomagot. A gyári szögnél a korábbi PNG,
+egyéni forgatásnál gyorsítótárazott natív render jelenik meg. A pozíció és méret
+arányszámként tárolódik, így más ablakméreten is követi a nézetet.
+
+A mentett profil QSettings alatt a `pickaxe/profileV1` kulcsba kerül;
+az exportált JSON külön megosztható fájl. A Mégse nem menti a próbálgatást.
+A képernyőképsegéd külön beállításfájlt használ, és négy PNG-t készít a
+`.work/pickaxe/editor` mappába. A `--pickaxe-editor` és `-q` nem használható együtt.
+
 A PDF-feldolgozás fejlesztési segédje opcionális, az alkalmazásnak nem függősége:
 
 ```powershell
