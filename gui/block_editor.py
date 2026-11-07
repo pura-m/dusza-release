@@ -1,5 +1,5 @@
-from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QAction, QBrush, QColor, QFont
+from PySide6.QtCore import QRect, Qt, Signal
+from PySide6.QtGui import QAction, QColor, QFont
 from PySide6.QtWidgets import (
     QComboBox, QDialog, QHBoxLayout, QLabel, QMenu, QPushButton,
     QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
@@ -11,6 +11,24 @@ from core.errors import SyntaxIssue
 from core.serializer import statement_text
 from gui.block_widgets import BlockDialog, KINDS
 from gui.theme import Theme
+
+
+class BlockTree(QTreeWidget):
+    def __init__(self, editor):
+        super().__init__(editor)
+        self.editor = editor
+
+    def drawRow(self, painter, option, index):
+        super().drawRow(painter, option, index)
+        line = self.editor.highlighted_line
+        if line is not None and index.siblingAtColumn(0).data() == str(line):
+            # A QSS a modell háttérszínét felülírhatja, ezért a jelölés felülre kerül.
+            painter.save()
+            painter.fillRect(option.rect, self.editor.theme.color(.20))
+            marker = QRect(option.rect)
+            marker.setWidth(max(2, round(self.font().pixelSize() / 5)))
+            painter.fillRect(marker, self.editor.theme.color())
+            painter.restore()
 
 
 class BlockEditor(QWidget):
@@ -42,7 +60,7 @@ class BlockEditor(QWidget):
             self.position.addItem(label, value)
         controls.addWidget(self.position, 1)
         layout.addLayout(controls)
-        self.tree = QTreeWidget()
+        self.tree = BlockTree(self)
         self.tree.setHeaderLabels(['Sor', 'Programblokkok'])
         self.tree.setHeaderHidden(True)
         self.tree.setColumnWidth(0, 36)
@@ -152,19 +170,15 @@ class BlockEditor(QWidget):
 
     def highlight_line(self, line, *, follow=True):
         # Csak sorszámot őrzünk: a fa újraépítése törli a régi Qt-elemeket.
-        for item in self.line_items(self.highlighted_line):
-            for column in (0, 1):
-                item.setBackground(column, QBrush())
         self.highlighted_line = line
         for item in self.line_items(line):
-            for column in (0, 1):
-                item.setBackground(column, self.theme.color(.20))
             if follow:
                 parent = item.parent()
                 while parent:
                     parent.setExpanded(True)
                     parent = parent.parent()
                 self.tree.scrollToItem(item)
+        self.tree.viewport().update()
 
     def set_theme(self, theme: Theme) -> None:
         self.theme = theme

@@ -193,7 +193,8 @@ milyen programot építek, és mit csinál most a robot? A blokkfa több helyet 
 a szöveg és a blokk ugyanazon program két füle, az aranyszámláló és a napló továbbra
 is a közös modellből készül. A szélső képméreteken nincs alapértelmezett panelütközés.
 A vizuális ellenőrzés javította a nagyítás után megmaradó régi belső térközöket,
-és a kis ablakban kétsoros vezérlés minimumszélességét. Képek:
+a kis ablakban kétsoros vezérlés minimumszélességét és a QSS által eltakart
+blokknyomkövetési sorjelölést. Képek:
 [laptop](images/laptop.png), [4K játéknézet](images/tv_4k.png).
 
 Képek: [nyomkövetés](images/nyomkovetes.png), [játéknézet](images/jateknezet.png),

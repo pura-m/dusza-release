@@ -7,7 +7,7 @@ PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 
 | Ellenőrzés | Eredmény |
 | --- | --- |
-| `python -m pytest -q` a kiadási mappában | **291 passed in 39.83s**, nincs kihagyott vagy sikertelen teszt |
+| `python -m pytest -q` a kiadási mappában | **291 passed in 36.39s**, nincs kihagyott vagy sikertelen teszt |
 | `build.bat` teljes telepítés/teszt/build folyamata | Sikeres; a teljes tesztkészlet után elkészült a végleges EXE |
 | `tools/check_exe.py` a végleges binárison | **15 sikeres integrációs eset**, teljes naplóegyezés, 0 kilépési kód, üres stdout/stderr |
 | Önálló EXE a forrásfától elkülönítve | Az EXE-t ideiglenes mappába másolva, onnan futott mind a 15 eset |
@@ -99,12 +99,14 @@ elrendezését nem módosították.
   szöveget. Delete teljes részfát töröl, visszavonás helyreállítja azt.
 - A blokknyomkövetés az else sort is külön jelöli, nem változtatja meg a szerkesztési
   kijelölést; az ismételt fa-újraépítés nem őriz hivatkozást törölt Qt-elemekre.
+  A regressziós teszt a kirajzolt képpontokon is ellenőrzi a kiemelés megjelenését
+  és eltűnését, így a QSS nem rejtheti el észrevétlenül az aktuális sor jelölését.
 
 ## Végleges bináris
 
 - Fájl: `dist/robot.exe`
-- Méret: **47 309 387 bájt**
-- SHA-256: `7935174F7C2FFBEF17B58F39F93445F29F75460B4906653EBFB395219E89244C`
+- Méret: **47 316 531 bájt**
+- SHA-256: `CFBA1DE6D756D771A3FD675FFC630929897D1590AA60646746722D28075E8893`
 
 A kiadási mappa forrásaiból újraépített EXE-n mind a 15 integrációs esetet és a Windows GUI
 indítási/bezárási ellenőrzését ismét lefuttattuk; minden ellenőrzés sikeres.

@@ -115,11 +115,17 @@ def test_block_debugger_marks_else_line_without_changing_selection(window):
     assert window.controller.engine.next_line == 3
     assert window.editor.highlighted_line == 3
     assert window.editor.line_items(3)[0].text(1) == 'else'
-    assert window.editor.line_items(3)[0].background(1).color().alpha() > 0
+    QTest.qWait(20)
+    row = tree.visualItemRect(window.editor.line_items(3)[0])
+    # A megjelenített képpont változzon, ne csak a modellben tárolt szín.
+    probe = row.topRight() + QPoint(-20, row.height() // 2)
+    highlighted = tree.viewport().grab().toImage().pixelColor(probe)
     assert window.editor.selected_line() == selected
     window.step()
     assert window.editor.highlighted_line == 4
-    assert window.editor.line_items(3)[0].background(1).style() == Qt.BrushStyle.NoBrush
+    QTest.qWait(20)
+    cleared = tree.viewport().grab().toImage().pixelColor(probe)
+    assert highlighted.lightness() > cleared.lightness() + 15
     window.controller.stop()
     # Újraépítés kiemelt, majd törölt elemekkel is biztonságos marad.
     for _ in range(3):
