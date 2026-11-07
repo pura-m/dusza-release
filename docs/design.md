@@ -10,7 +10,8 @@ A fekete munkafelületen balra a robotprogram, jobbra a térkép, alatta a kézi
 vezérlés és a Változók / Konzol / Napló fülek láthatók. A felső MINE // SCRIPT
 felirat vékony és vastag szedést párosít. Az üvegpanelek finom fényes pereme
 jelzi a csoportokat; a gombok és mezők szögletesek. A főablak margója vízszintesen
-5%, függőlegesen 6,5%. A hosszú fájlnév teljes alakja eszköztippben olvasható.
+3,5%, függőlegesen 3%, használható minimális térközzel. A fejléc fölött külön
+hely marad a Panelek gombnak. A hosszú fájlnév teljes alakja eszköztippben olvasható.
 
 A feliratok helyi Montserrat betűkészlettel jelennek meg, 300–800 közötti
 vastagságokkal. A kód és a napló fehér, Consolas betűkkel. A program nem tölt
@@ -18,8 +19,13 @@ le betűt indításkor. A TTF a [Google Fonts hivatalos gyűjteményéből](http
 származik; az OFL-licenc a fájl mellett van. A natív Qt miatt a tervben szereplő
 WOFF2 helyett ugyanennek a családnak a TTF-változata került a csomagba.
 
-A Blokkok az elsődleges szerkesztő, a Kód szabadon választható. A blokkfa alatt
-élő szöveges előnézet maradt, a kettő aránya állítható. A futtatás, nyomkövetés,
+A Blokkok az elsődleges szerkesztő, a Kód szabadon választható. A blokkfa alatti
+ismételt forrásnézet megszűnt, így több sor marad a blokkoknak. A felső sorban
+az Új blokk és a beszúrás helye maradt; módosítás dupla kattintással vagy Enterrel,
+törlés Delete-tel és a helyi menüből érhető el. A visszavonás/újraalkalmazás a
+szerkesztő … menüjében és a korábbi gyorsbillentyűkkel működik.
+A nyomkövetés a blokkfában is kiemeli az aktuális sort, az else sort külön kezeli.
+A futtatás, nyomkövetés,
 lépés, szünet, leállítás és alaphelyzet gombja a szerkesztő alján van; keskeny
 panelben két sorba rendeződnek. A futási számláló tényleges adatot mutat,
 például `64 / 1000`, a vékony folyamatjelző pedig az utasításkeret felhasználását.
@@ -120,7 +126,32 @@ A QSettings-be az ablakhoz viszonyított arányok kerülnek, külön a két néz
 Átméretezéskor a panelek az ablakon belül maradnak, használható minimumot kapnak;
 a kisebb ablak átmeneti korrekciója nem írja felül a nagyobbhoz mentett arányokat.
 Az egyéni elrendezésben az átfedés megengedett, a címre kattintott panel előrekerül.
-A visszaállítás újra a design.md eredeti margóit és pozícióit használja.
+A visszaállítás az aktuális ablakhoz számított alapelrendezést hozza vissza.
+
+## Ablakméret és kijelzőméretezés
+
+A későbbi kérés alapján az alapelrendezés arányai az ablakot követik; a korábbi
+760/440/320 pixeles panelplafonok megszűntek. A szerkesztő játékban a használható
+szélesség 56%-át kapja, a futási panel 31%-át, a térkép 24%-át. A minimális
+tartalomméret és a panelközök korlátozzák ezeket, hogy laptopon se fedjék egymást.
+Szerkesztőnézetben a két oszlop kitölti a rendelkezésre álló területet.
+
+A betűk, gombok, térközök, táblázatsorok és fogantyúk közös léptéke a logikai
+ablakméretből készül: `max(1, min(2.5, szélesség/1440, magasság/900))`, 0,05-ös
+lépésekre kerekítve. A Windows DPI-szorzóját nem alkalmazzuk másodszor.
+Egy 3840×2160-as, 100%-os nézet 2,4-szeres felületet kap; 200%-os DPI mellett
+ugyanazon fizikai méreten a Qt 1920×1080-as logikai területén 1,2-szeres skála működik.
+A szöveg így mindkét esetben hasonló fizikai méretben jelenik meg.
+
+Az egyénileg mentett panelarányok megmaradnak. A kis ablakhoz igazítás nem írja
+felül őket, visszanagyításkor helyreállnak. A főablak induláskor a kijelző
+használható területének 92%-os szélességét és 90%-os magasságát veszi fel,
+960×540-es logikai minimummal. A csökkentett mozgás és a kamera FOV-ja változatlan.
+
+Ellenőrzés: kilenc logikai ablakméret 960×540-től 3840×2160-ig, továbbá
+1280×720 és 1920×1080 méret 150% és 200% DPI mellett. A tényleges Qt-képek és
+geometriák a `tools/capture_responsive.py` segéddel újra előállíthatók.
+Technikai forrás: [Qt High DPI](https://doc.qt.io/qt-6/highdpi.html).
 
 Technikai források: [Qt QMouseEvent](https://doc.qt.io/qtforpython-6/PySide6/QtGui/QMouseEvent.html),
 [Qt QSettings](https://doc.qt.io/qtforpython-6/PySide6/QtCore/QSettings.html).
@@ -140,7 +171,7 @@ szín a gombokon is megjelenik, és a lebegő panelek árnyékot kaphatnak.
 | Játéknézet | Külön elrendezésbe áthelyezett widgetek | Azonos szülőn maradó panelek, csak geometriai váltás |
 | Napló | Külső program is megnyílhatott | Belső Napló fül és másolás |
 | Személyre szabás | Rögzített téma | 9 szín, saját hexérték, tárolás, csökkentett kameramozgás |
-| Méretek | 1000×680–1920×1080 | 1000×680, 1440×900, 1920×1080, 3440×1440 |
+| Méretek | Rögzített panelplafonok, 1000×680-as minimum | Arányos panelek és felületi lépték, 960×540–3840×2160, 150/200% DPI |
 
 Valódi Qt-képernyőképek készültek a két nézetről, mindkét szerkesztési módban,
 valamint hibás és üres programról, nyomkövetésről, befejezett futásról, súgóról
@@ -153,8 +184,17 @@ Az ellenőrzés `tools/capture_design.py` és `tests/test_design.py` segítség�
 megismételhető. A teszt méri a panelek ütközésmentességét, a vezérlők elérhetőségét,
 a színkontrasztot, a magyar betűk meglétét és az állapot megőrzését. DOM és
 böngészős inspector nem alkalmazható erre a natív Qt-felületre; helyette tényleges
-widgetgeometriát és Qt-képernyőképeket vizsgáltunk. Nagy DPI-skálázáson külön
-használhatósági ellenőrzés még szükséges.
+widgetgeometriát és Qt-képernyőképeket vizsgáltunk. A DPI-próbák szimuláltak;
+fizikai TV-n, eltérő nézési távolságokról külön használhatósági próba még nem történt.
+
+A legutóbbi felülvizsgálat megtartotta a korábbi True-black flat irányt
+(421685703), a csapat által kért üveghatással. A képernyő fő kérdése változatlan:
+milyen programot építek, és mit csinál most a robot? A blokkfa több helyet kapott,
+a szöveg és a blokk ugyanazon program két füle, az aranyszámláló és a napló továbbra
+is a közös modellből készül. A szélső képméreteken nincs alapértelmezett panelütközés.
+A vizuális ellenőrzés javította a nagyítás után megmaradó régi belső térközöket,
+és a kis ablakban kétsoros vezérlés minimumszélességét. Képek:
+[laptop](images/laptop.png), [4K játéknézet](images/tv_4k.png).
 
 Képek: [nyomkövetés](images/nyomkovetes.png), [játéknézet](images/jateknezet.png),
 [szintaxissegéd](images/szintaxis.png), [megjelenés](images/megjelenes.png).

@@ -79,7 +79,7 @@ class Theme:
         color = QColor(self.text)
         return f'rgba({color.red()}, {color.green()}, {color.blue()}, {round(opacity * 255)})'
 
-    def stylesheet(self) -> str:
+    def stylesheet(self, scale: float = 1.) -> str:
         values = {'ACCENT': self.accent, 'INK': self.text, 'INVERSE': self.inverse,
                   'MUTED': self.rgba(.68), 'FAINT': self.rgba(.48), 'DISABLED': self.rgba(.28),
                   'LINE': self.rgba(.24), 'RULE': self.rgba(.28),
@@ -87,6 +87,9 @@ class Theme:
         text = (Path(__file__).parent / 'styles.qss').read_text(encoding='utf-8')
         for name, value in values.items():
             text = text.replace('@' + name + '@', value)
+        if scale != 1:
+            text = re.sub(r'(-?\d+(?:\.\d+)?)px',
+                          lambda match: f'{round(float(match[1]) * scale)}px', text)
         return text
 
     def help_css(self) -> str:

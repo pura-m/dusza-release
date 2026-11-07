@@ -81,6 +81,21 @@ be ebbe a beállításba. Hibás mentett adatoknál a használható alapelrendez
 A Qt-tesztek külön ideiglenes beállításfájlt használnak, ezért nem módosítják
 a felhasználó mentett elrendezését.
 
+A panelek, betűk és vezérlők az ablak logikai méretéhez igazodnak. A Windows
+kijelzőméretezését a Qt kezeli, külön DPI-szorzó nincs a panelképletekben.
+Az átméretezés, a nagy felbontás és a DPI megismételhető ellenőrzése:
+
+```powershell
+.\.venv\Scripts\python.exe tools\capture_responsive.py
+.\.venv\Scripts\python.exe tools\capture_responsive.py --dpi 1.5 --output .work/responsive/dpi150
+.\.venv\Scripts\python.exe tools\capture_responsive.py --dpi 2 --output .work/responsive/dpi200
+```
+
+A segéd offscreen Qt-ablakokat rajzol, elkülönített beállításokkal; PNG-ket és
+`geometry.json` jegyzőkönyvet ír. A `QT_SCALE_FACTOR` csak a segéd saját folyamatában
+változik, a Windows beállításait nem módosítja. A normál alkalmazás a kijelző
+használható területéhez igazított ablakban indul. Részletek: [Qt High DPI](https://doc.qt.io/qt-6/highdpi.html).
+
 A kapcsolható játéknézet szintén PySide6/QPainter alapú, külön motor, OpenGL vagy
 további függőség nélkül. A kőfal- és aranygrafikát a program állítja elő;
 nincs letöltendő textúracsomag. A kép retro hatású, legfeljebb 560 pixel széles

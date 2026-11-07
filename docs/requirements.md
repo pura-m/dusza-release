@@ -31,6 +31,7 @@ A dokumentum teljes szövege és a 7–10. oldal blokkábrái feldolgozva.
 | design.md szerinti natív megjelenés, tárolt szín, csökkentett kameramozgás | gui/theme.py, appearance.py, game_workspace.py | test_design.py |
 | Alapértelmezett játéknézet; mozgatható, méretezhető, elrejthető panelek | gui/workspace_panel.py, game_workspace.py | test_workspace.py |
 | Áttetsző panelek, natív háttérelmosás, éles paneltartalom | gui/glass.py, game_view.py, workspace_panel.py | test_glass.py |
+| Arányos panelek, DPI-t követő felület és egyszerűsített blokkvezérlés | gui/game_workspace.py, main_window.py, block_editor.py | test_responsive.py, test_design.py, capture_responsive.py |
 
 ## Utólag kapott szervezői pontosítás
 
@@ -64,6 +65,10 @@ helyett. A naplófájl formátuma és lépésenkénti írása változatlan.
   Hibás szöveg is menthető és újranyitható, de nem futtatható. Ilyenkor a blokkos mód
   le van tiltva, így nem lehet a legutóbbi érvényes AST-t véletlenül futtatni vagy szerkeszteni.
   Mindkét nézet módosításai a szöveges editor közös visszavonási előzményébe kerülnek.
+  A későbbi egyszerűsítés eltávolította a blokkfa alatti ismételt forráselőnézetet;
+  a PDF 7. oldalán kért két nézet továbbra is a Blokkok és Kód fülön érhető el.
+  A nyomkövetés mindkét nézetben kiemeli a feldolgozandó sort. A módosítás, törlés
+  és az összes beszúrási pozíció továbbra is rendelkezésre áll.
   A nyomkövetés nem vált át másik szerkesztési módra. Az F2 szintaxissegéd a teljes
   nyelvet leírja, másolható példákkal; a súgó nem módosítja a futás állapotát.
 - A játéknézet kiegészítő megjelenítés. Ugyanazok a szerkesztőwidgetek kerülnek

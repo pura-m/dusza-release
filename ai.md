@@ -63,6 +63,13 @@ a [forrásjegyzék](docs/assets.md) rögzíti a készítőt és a felhasználás
 Az MI készítette a finomabb kamerafordulást, a nagyobb és állítható látómezőt,
 valamint a folytonosságot, szöghatárt, vetítést és állapotmegőrzést ellenőrző teszteket.
 
+Az MI készítette az ablakméretet követő panelek és a felületi lépték módosításait,
+valamint a blokkszerkesztő egyszerűsítését is. A megismételt forrásnézet helyett
+a Kód fül maradt, a blokkfában közvetlen futássor-kiemelés készült. A helyi menüt,
+Enter/Delete billentyűket, visszavonást és az átméretezés állapotmegőrzését
+Qt-tesztek ellenőrzik. A megjelenítési próbák kilenc ablakméretet és külön
+folyamatokban 150/200%-os DPI-szimulációt tartalmaznak; fizikai TV-próba nem történt.
+
 ## Ellenőrzés
 
 A nyelvi viselkedést a PDF alapján, előre rögzített elvárt naplókkal teszteltük.

@@ -16,6 +16,7 @@ class MazeWidget(QWidget):
         self.robot_icon = QPixmap(str(Path(__file__).parent / 'assets/robot.png'))
         self.hide_unknown = False
         self.compact = False
+        self.ui_scale = 1.
         self.setMinimumSize(260, 220)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.setAccessibleName('Bánya térképe és robot')
@@ -24,26 +25,27 @@ class MazeWidget(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         robot = self.robot
+        unit = self.ui_scale
         rows, cols = robot.maze.rows, robot.maze.cols
-        margin_x, margin_y = (16, 16) if self.compact else (36, 32)
-        cell = min((self.width() - margin_x) / cols, (self.height() - margin_y) / rows, 82)
-        origin_x = (self.width() - cell * cols) / 2 + (0 if self.compact else 10)
-        origin_y = (self.height() - cell * rows) / 2 + (0 if self.compact else 10)
+        margin_x, margin_y = (v * self.ui_scale for v in ((16, 16) if self.compact else (36, 32)))
+        cell = min((self.width() - margin_x) / cols, (self.height() - margin_y) / rows, 82 * self.ui_scale)
+        origin_x = (self.width() - cell * cols) / 2 + (0 if self.compact else 10 * unit)
+        origin_y = (self.height() - cell * rows) / 2 + (0 if self.compact else 10 * unit)
         font = QFont('Montserrat')
-        font.setPixelSize(10 if cell < 20 else 12)
+        font.setPixelSize(round((10 if cell < 20 * self.ui_scale else 12) * self.ui_scale))
         painter.setFont(font)
         painter.setPen(self.theme.color(.48))
         if not self.compact:
             for col in range(cols):
                 if cell >= 16 or col in (0, cols - 1):
-                    painter.drawText(QRectF(origin_x + col * cell - 8, origin_y - 22, cell + 16, 18), Qt.AlignmentFlag.AlignCenter, str(col + 1))
+                    painter.drawText(QRectF(origin_x + col * cell - 8 * unit, origin_y - 22 * unit, cell + 16 * unit, 18 * unit), Qt.AlignmentFlag.AlignCenter, str(col + 1))
         for row in range(rows):
             if not self.compact and (cell >= 16 or row in (0, rows - 1)):
                 painter.setPen(self.theme.color(.48))
-                painter.drawText(QRectF(origin_x - 28, origin_y + row * cell, 22, cell), Qt.AlignmentFlag.AlignCenter, str(row + 1))
+                painter.drawText(QRectF(origin_x - 28 * unit, origin_y + row * cell, 22 * unit, cell), Qt.AlignmentFlag.AlignCenter, str(row + 1))
             for col in range(cols):
                 known = (row, col) in robot.discovered
-                gap = min(2, cell * .05)
+                gap = min(2 * unit, cell * .05)
                 rect = QRectF(origin_x + col * cell + gap, origin_y + row * cell + gap, cell - 2 * gap, cell - 2 * gap)
                 painter.setPen(Qt.PenStyle.NoPen)
                 painter.setBrush(QColor('#303030' if known else '#1d1d1d'))
@@ -65,7 +67,7 @@ class MazeWidget(QWidget):
                     painter.drawPolygon(QPolygonF([QPointF(center.x(), center.y() - radius), QPointF(center.x() + radius, center.y()), QPointF(center.x(), center.y() + radius), QPointF(center.x() - radius, center.y())]))
                 elif known and (row, col) != (robot.row, robot.col):
                     painter.setBrush(QColor('#666666'))
-                    painter.drawEllipse(center, 2, 2)
+                    painter.drawEllipse(center, 2 * unit, 2 * unit)
         center = QPointF(origin_x + (robot.col + .5) * cell, origin_y + (robot.row + .5) * cell)
         painter.save()
         painter.translate(center)

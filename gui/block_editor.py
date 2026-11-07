@@ -1,5 +1,5 @@
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QColor, QFont
+from PySide6.QtGui import QAction, QBrush, QColor, QFont
 from PySide6.QtWidgets import (
     QComboBox, QDialog, QHBoxLayout, QLabel, QMenu, QPushButton,
     QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
@@ -21,6 +21,7 @@ class BlockEditor(QWidget):
         super().__init__(parent)
         self.document = document
         self.theme = Theme()
+        self.highlighted_line = None
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(8)
@@ -40,13 +41,6 @@ class BlockEditor(QWidget):
         for label, value in [('Program végére', 'end'), ('Kijelölt elé', 'before'), ('Kijelölt mögé', 'after'), ('Törzs / if ág végére', 'body'), ('Else ág végére', 'else')]:
             self.position.addItem(label, value)
         controls.addWidget(self.position, 1)
-        self.edit_button = QPushButton('Módosítás')
-        self.edit_button.clicked.connect(self.edit_dialog)
-        self.delete_button = QPushButton('Törlés')
-        self.delete_button.setToolTip('A kijelölt blokkot a teljes tartalmával törli. Ctrl+Z: visszavonás.')
-        self.delete_button.clicked.connect(self.delete_selected)
-        controls.addWidget(self.edit_button)
-        controls.addWidget(self.delete_button)
         layout.addLayout(controls)
         self.tree = QTreeWidget()
         self.tree.setHeaderLabels(['Sor', 'Programblokkok'])
@@ -58,6 +52,16 @@ class BlockEditor(QWidget):
         self.tree.setUniformRowHeights(True)
         self.tree.setAnimated(False)
         self.tree.setAccessibleName('MineScript blokkstruktúra')
+        self.tree.setToolTip('Dupla kattintás vagy Enter: módosítás. Delete: törlés. Jobb kattintás: blokkműveletek.')
+        self.edit_action = QAction('Paraméterek módosítása', self.tree)
+        self.edit_action.setShortcut('Return')
+        self.edit_action.triggered.connect(self.edit_dialog)
+        self.delete_action = QAction('Blokk és tartalmának törlése', self.tree)
+        self.delete_action.setShortcut('Delete')
+        self.delete_action.triggered.connect(self.delete_selected)
+        for action in (self.edit_action, self.delete_action):
+            action.setShortcutContext(Qt.ShortcutContext.WidgetShortcut)
+            self.tree.addAction(action)
         self.tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.tree.customContextMenuRequested.connect(self.context_menu)
         self.tree.itemSelectionChanged.connect(self.selection_changed)
@@ -75,14 +79,15 @@ class BlockEditor(QWidget):
 
     def selection_changed(self) -> None:
         selected = self.selected_line() is not None
-        self.edit_button.setEnabled(selected)
-        self.delete_button.setEnabled(selected)
+        self.edit_action.setEnabled(selected)
+        self.delete_action.setEnabled(selected)
         item = self.tree.currentItem()
         if item and item.data(1, Qt.ItemDataRole.UserRole):
             branch = item.data(1, Qt.ItemDataRole.UserRole)
             self.position.setCurrentIndex(self.position.findData(branch))
 
     def rebuild(self, select_line: int | None = None) -> None:
+        blocked = self.tree.blockSignals(True)
         self.tree.clear()
         font = self.tree.font()
 
@@ -119,8 +124,47 @@ class BlockEditor(QWidget):
                     self.tree.setCurrentItem(item)
         append(self.document.program.statements, self.tree)
         self.tree.expandAll()
+        self.tree.blockSignals(blocked)
         self.empty.setVisible(not self.document.program.statements)
         self.selection_changed()
+        self.highlight_line(self.highlighted_line, follow=False)
+
+    def set_ui_scale(self, scale):
+        self.tree.setColumnWidth(0, round(36 * scale))
+        self.tree.setIndentation(round(18 * scale))
+        font = QFont('Consolas')
+        font.setPixelSize(round(13 * scale))
+        self.tree.setFont(font)
+        def update_font(parent):
+            for index in range(parent.childCount()):
+                item = parent.child(index)
+                row_font = QFont(font)
+                row_font.setBold(item.font(1).bold())
+                item.setFont(1, row_font)
+                update_font(item)
+        update_font(self.tree.invisibleRootItem())
+        self.layout().setSpacing(round(8 * scale))
+
+    def line_items(self, line):
+        if line is None:
+            return []
+        return self.tree.findItems(str(line), Qt.MatchFlag.MatchExactly | Qt.MatchFlag.MatchRecursive, 0)
+
+    def highlight_line(self, line, *, follow=True):
+        # Csak sorszámot őrzünk: a fa újraépítése törli a régi Qt-elemeket.
+        for item in self.line_items(self.highlighted_line):
+            for column in (0, 1):
+                item.setBackground(column, QBrush())
+        self.highlighted_line = line
+        for item in self.line_items(line):
+            for column in (0, 1):
+                item.setBackground(column, self.theme.color(.20))
+            if follow:
+                parent = item.parent()
+                while parent:
+                    parent.setExpanded(True)
+                    parent = parent.parent()
+                self.tree.scrollToItem(item)
 
     def set_theme(self, theme: Theme) -> None:
         self.theme = theme
@@ -132,6 +176,7 @@ class BlockEditor(QWidget):
                     item.setForeground(1, theme.color(.48))
                 recolor(item)
         recolor(self.tree.invisibleRootItem())
+        self.highlight_line(self.highlighted_line, follow=False)
         self.tree.viewport().update()
 
     def apply(self, operation) -> None:
@@ -171,8 +216,7 @@ class BlockEditor(QWidget):
             self.tree.setCurrentItem(item)
         menu = QMenu(self)
         if self.selected_line() is not None:
-            menu.addAction('Paraméterek módosítása', self.edit_dialog)
-            menu.addAction('Blokk és tartalmának törlése', self.delete_selected)
+            menu.addActions([self.edit_action, self.delete_action])
         for label, position in [('Beszúrás elé', 'before'), ('Beszúrás mögé', 'after'), ('Beszúrás a törzsbe', 'body'), ('Beszúrás az else ágba', 'else'), ('Beszúrás a program végére', 'end')]:
             group = menu.addMenu(label)
             for kind, name in KINDS:

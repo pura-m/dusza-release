@@ -38,6 +38,7 @@ class SourceView(QPlainTextEdit):
     def __init__(self, parent=None, *, editable: bool = False) -> None:
         super().__init__(parent)
         self.theme = Theme()
+        self.ui_scale = 1.
         self.highlighted_line = None
         self.line_error = False
         self.setReadOnly(not editable)
@@ -108,7 +109,7 @@ class SourceView(QPlainTextEdit):
         super().keyPressEvent(event)
 
     def number_width(self) -> int:
-        return 22 + self.fontMetrics().horizontalAdvance('9') * max(2, len(str(self.blockCount())))
+        return round(22 * self.ui_scale) + self.fontMetrics().horizontalAdvance('9') * max(2, len(str(self.blockCount())))
 
     def update_margins(self, *_args) -> None:
         self.setViewportMargins(self.number_width(), 0, 0, 0)
@@ -140,7 +141,7 @@ class SourceView(QPlainTextEdit):
                 painter.setPen(self.theme.color(1 if active else .48))
                 if active:
                     painter.fillRect(1, top, 3, height, self.theme.color())
-                painter.drawText(0, top, self.numbers.width() - 12, self.fontMetrics().height(), Qt.AlignmentFlag.AlignRight, str(number + 1))
+                painter.drawText(0, top, self.numbers.width() - round(12 * self.ui_scale), self.fontMetrics().height(), Qt.AlignmentFlag.AlignRight, str(number + 1))
             top += height
             block = block.next()
             number += 1

@@ -22,12 +22,14 @@ class ExecutionBar(QWidget):
         self.buttons = [action_button(action) for action in actions]
         self.buttons[0].setObjectName('runButton')
         self.speed = speed
+        self.ui_scale = 1.
         self.compact = None
-        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        # A széles, egysoros elrendezés minimuma ne akadályozza a két sorra törést.
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.arrange(True)
 
-    def arrange(self, compact):
-        if compact == self.compact:
+    def arrange(self, compact, *, force=False):
+        if compact == self.compact and not force:
             return
         self.compact = compact
         while self.grid.count():
@@ -39,8 +41,19 @@ class ExecutionBar(QWidget):
         spacer, column = (3, 4) if compact else (6, 7)
         self.grid.setColumnStretch(spacer, 1)
         self.grid.addWidget(self.speed, 0, column, 2 if compact else 1, 1, Qt.AlignmentFlag.AlignVCenter)
-        self.setFixedHeight(78 if compact else 42)
+        self.setFixedHeight(self.grid.sizeHint().height())
+
+    def set_ui_scale(self, scale):
+        self.ui_scale = scale
+        self.grid.setContentsMargins(0, round(8 * scale), 0, 0)
+        self.grid.setSpacing(round(4 * scale))
+        self.reflow(force=True)
+
+    def reflow(self, *, force=False):
+        needed = sum(button.sizeHint().width() for button in self.buttons)
+        needed += self.speed.sizeHint().width() + 7 * self.grid.spacing()
+        self.arrange(self.width() < needed, force=force)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        self.arrange(self.width() < 670)
+        self.reflow()

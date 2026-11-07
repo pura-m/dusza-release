@@ -20,6 +20,7 @@ class GameWorkspace(QWidget):
         self.settings = settings
         self.immersive = False
         self.block_mode = True
+        self.ui_scale = 1.
         self.hud_hidden = False
         self.custom = {'game': {}, 'editor': {}}
         self.hidden = {'game': set(), 'editor': set()}
@@ -27,18 +28,15 @@ class GameWorkspace(QWidget):
         self.camera = GameView(robot, self)
         self.camera.hide()
         self.header = WorkspacePanel('workspaceHeader', self)
-        self.header.setMinimumSize(850, 78)
+        self.header.setMinimumSize(800, 78)
         self.map_panel, self.map_layout = self.panel('BÁNYA // TÉRKÉP', 'mapPanel', right=True)
         self.editor_panel, self.editor_layout = self.panel('ROBOTPROGRAM', 'editorPanel')
         self.inspector_panel, self.inspector_layout = self.panel('KÉZI VEZÉRLÉS', 'inspectorPanel')
-        self.map_panel.setMinimumSize(230, 200)
-        self.editor_panel.setMinimumSize(500, 410)
-        self.inspector_panel.setMinimumSize(330, 250)
         self.panels = {'header': self.header, 'editor': self.editor_panel,
                        'map': self.map_panel, 'inspector': self.inspector_panel}
         self.camera.backdrop_changed.connect(self.refresh_glass)
         self.inspector = QTabWidget()
-        self.inspector.setMinimumHeight(90)
+        self.inspector.setMinimumHeight(64)
         self.inspector_layout.addWidget(self.inspector, 1)
         self.panel_button = QToolButton(self)
         self.panel_button.setText('Panelek')
@@ -63,6 +61,20 @@ class GameWorkspace(QWidget):
         self.panel_menu.addAction('Elrendezés visszaállítása', self.reset_layout)
         self.panel_menu.aboutToShow.connect(self.sync_menu)
         self.load_layout()
+        self.set_ui_scale(1.)
+
+    def set_ui_scale(self, scale):
+        self.ui_scale = scale
+        for name, size in {'header': (800, 78), 'editor': (420, 300),
+                           'map': (230, 170), 'inspector': (310, 210)}.items():
+            self.panels[name].setMinimumSize(*(round(value * scale) for value in size))
+            self.panels[name].set_ui_scale(scale)
+        self.inspector.setMinimumHeight(round(64 * scale))
+        for panel in self.panels.values():
+            if panel.layout() is not None:
+                panel.layout().invalidate()
+                panel.layout().activate()
+        self.arrange_panels()
 
     @property
     def mode(self):
@@ -191,33 +203,40 @@ class GameWorkspace(QWidget):
 
     def arrange_panels(self):
         width, height = self.width(), self.height()
-        sx, sy = round(width * .05), round(height * .065)
+        scale = self.ui_scale
+        sx, sy = max(round(12 * scale), round(width * .035)), max(round(12 * scale), round(height * .03))
         self.camera.setGeometry(self.rect())
         self.panel_button.adjustSize()
         self.panel_button.move(width - self.panel_button.width() - 16, 8)
-        top, bottom = sy + 96, height - sy
+        bottom = height - sy
+        sy = max(sy, self.panel_button.height() + 8)
+        gap = max(round(12 * scale), round(height * .018))
+        header_height = max(round(78 * scale), self.header.minimumSizeHint().height())
+        top = sy + header_height + gap
         available = max(1, bottom - top)
-        gap = 24
+        usable = width - 2 * sx
+        map_min = self.map_panel.minimumSize().expandedTo(self.map_panel.minimumSizeHint()).height()
+        inspector_min = self.inspector_panel.minimumSize().expandedTo(self.inspector_panel.minimumSizeHint()).height()
+        right_min = self.inspector_panel.minimumSize().expandedTo(self.inspector_panel.minimumSizeHint()).width()
         if self.immersive:
-            right_width = min(440, max(330, round(width * .29)))
-            left_width = min(760, width - 2 * sx - right_width - gap)
-            editor_height = min(available, max(430 if self.block_mode else 410,
-                                             min(560, round(height * (.55 if self.block_mode else .43)))))
-            inspector_height = min(available, max(255, min(370, round(height * .36))))
-            map_height = min(260, max(200, available - inspector_height - 24))
-            map_width = min(320, max(230, round(width * .22)))
+            right_width = max(right_min, round(usable * .31))
+            left_width = min(round(usable * .56), usable - right_width - gap)
+            editor_height = min(available, max(round(360 * scale), round(height * .55)))
+            inspector_height = max(inspector_min, min(round(height * .33), available - map_min - gap))
+            map_height = max(map_min, min(round(height * .27), available - inspector_height - gap))
+            map_width = max(round(230 * scale), round(usable * .24))
             defaults = {'editor': QRect(sx, bottom - editor_height, left_width, editor_height),
                         'inspector': QRect(width - sx - right_width, bottom - inspector_height, right_width, inspector_height),
                         'map': QRect(width - sx - map_width, top, map_width, map_height)}
         else:
-            right_width = min(round(height * .68), round((width - 2 * sx) * .40))
-            left_width = min(round(height * .96), width - 2 * sx - right_width - gap)
-            inspector_height = max(250, round(available * .46))
-            map_height = available - inspector_height - 16
+            right_width = max(right_min, round(usable * .38))
+            left_width = usable - right_width - gap
+            inspector_height = max(inspector_min, min(round(available * .46), available - map_min - gap))
+            map_height = available - inspector_height - gap
             defaults = {'editor': QRect(sx, top, left_width, available),
                         'map': QRect(width - sx - right_width, top, right_width, map_height),
                         'inspector': QRect(width - sx - right_width, bottom - inspector_height, right_width, inspector_height)}
-        defaults['header'] = QRect(sx, sy, width - 2 * sx, 78)
+        defaults['header'] = QRect(sx, sy, usable, header_height)
         for name, panel in self.panels.items():
             rect = defaults[name]
             if name in self.custom[self.mode]:

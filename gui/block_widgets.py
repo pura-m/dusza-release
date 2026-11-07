@@ -19,15 +19,17 @@ class BlockDialog(QDialog):
 
     def __init__(self, kind: str, node: Statement | None = None, parent=None) -> None:
         super().__init__(parent)
+        scale = getattr(parent.window(), 'ui_scale', 1.) if parent else 1.
         self.setWindowTitle('Blokk módosítása' if node else 'Új blokk')
-        self.setMinimumWidth(480)
+        self.setMinimumWidth(round(480 * scale))
         self.result_node: Statement | None = None
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(24, 24, 24, 24)
-        layout.setSpacing(16)
-        dialog_heading(layout, 'BLOKK', 'SZERKESZTÉS', self.reject)
+        layout.setContentsMargins(*(round(24 * scale) for _ in range(4)))
+        layout.setSpacing(round(16 * scale))
+        close = dialog_heading(layout, 'BLOKK', 'SZERKESZTÉS', self.reject)
+        close.setFixedSize(round(32 * scale), round(32 * scale))
         form = QFormLayout()
-        form.setVerticalSpacing(12)
+        form.setVerticalSpacing(round(12 * scale))
         self.kind_combo = QComboBox()
         for key, label in KINDS:
             self.kind_combo.addItem(label, key)

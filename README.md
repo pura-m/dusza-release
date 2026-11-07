@@ -53,8 +53,12 @@ a Python-indító `py`, az interpreter pedig `.venv\Scripts\python.exe` néven �
 Az alkalmazás **játéknézetben indul**. Bal alul alapértelmezetten a **Blokkok** fül nyílik meg. Mellette a **Kód** fülön
 ugyanaz a MineScript-program közvetlenül, szövegként is szerkeszthető.
 Jobb felül a térkép, a szenzor és az aranyszámláló látható.
-A jobb alsó panelen a konzol, a napló és a változók fülei találhatók. A blokkfa és
-a forráselőnézet aránya húzással állítható; a fő vezérlők 1000×680 méretnél is elérhetők.
+A jobb alsó panelen a konzol, a napló és a változók fülei találhatók.
+A panelek az ablakhoz igazodnak: laptopon kevesebb a térköz, nagy kijelzőn a
+panelek, betűk és vezérlők együtt nőnek. A fő vezérlők 960×540-es logikai
+ablakmérettől elérhetők; a futtatási gombok szükség esetén két sorba rendeződnek.
+A Windows kijelzőméretezését a Qt automatikusan követi. Induláskor az ablak a
+kijelző használható területéhez igazodik; maximalizálva több hely jut a munkára.
 
 A felület a mellékelt **design.md** alapján készült: fekete hátterek, szögletes
 vezérlők, Montserrat feliratok és fehér alapértelmezett kiemelés. Mind a négy főpanel
@@ -74,7 +78,7 @@ futtatni és blokkokkal szerkeszteni csak érvényes programot lehet. A nyelvtan
 a programban nincs üres sor, a tokenek között pontosan egy szóköz áll.
 
 A **Blokkok** fül megőrzi a PDF 7. és 18. oldalán előírt vizuális szerkesztést,
-alatta azonnal frissülő szöveges előnézettel. A szöveges szerkesztő kiegészíti ezt;
+a program szövege a mellette lévő **Kód** fülön érhető el. A szöveges szerkesztő kiegészíti ezt;
 a versenybemutatóban továbbra is blokkokkal kell felépíteni a programot.
 
 1. A **Blokkok** fülön kezdd a program építését.
@@ -83,8 +87,9 @@ a versenybemutatóban továbbra is blokkokkal kell felépíteni a programot.
    vagy else ág vége. A jobb egérgomb menüje ugyanezeket közvetlenül is felajánlja.
 4. A párbeszédablakban add meg a paramétereket. A `set` értékblokkjának típusa
    külön menüből választható: egyszerű érték, `isThere`, `not`, illetve valamennyi bináris művelet.
-5. Dupla kattintás vagy **Módosítás**: a kijelölt blokk paramétereinek szerkesztése.
-6. A **Törlés** a teljes részfát törli. **Ctrl+Z / Ctrl+Y**: visszavonás / újraalkalmazás.
+5. Dupla kattintás vagy **Enter**: a kijelölt blokk paramétereinek szerkesztése.
+6. **Delete**, vagy a helyi menü **Blokk és tartalmának törlése** művelete: teljes részfa törlése.
+   **Ctrl+Z / Ctrl+Y**, illetve a szerkesztő **…** menüje: visszavonás / újraalkalmazás.
 
 Üres vezérlőtörzs is megengedett. A `while megy` blokk létrehozható a `megy`
 inicializálása előtt. A szerkesztő csak a nyelvtani szerkezetet ellenőrzi;

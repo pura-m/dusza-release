@@ -7,26 +7,28 @@ PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 
 | Ellenőrzés | Eredmény |
 | --- | --- |
-| `python -m pytest -q` a kiadási mappában | **273 passed in 32.39s**, nincs kihagyott vagy sikertelen teszt |
+| `python -m pytest -q` a kiadási mappában | **291 passed in 39.83s**, nincs kihagyott vagy sikertelen teszt |
 | `build.bat` teljes telepítés/teszt/build folyamata | Sikeres; a teljes tesztkészlet után elkészült a végleges EXE |
 | `tools/check_exe.py` a végleges binárison | **15 sikeres integrációs eset**, teljes naplóegyezés, 0 kilépési kód, üres stdout/stderr |
 | Önálló EXE a forrásfától elkülönítve | Az EXE-t ideiglenes mappába másolva, onnan futott mind a 15 eset |
 | `tools/check_exe_gui.py` a végleges binárison | Valódi Windows Qt-főablak létrejött, WM_CLOSE után szabályos kilépés **0** kóddal |
 | Tömeges futtatás regressziós tesztjei | A teljes pytest-futásban: fájlnevek, számozás, ZIP-gyökér, korábbi ZIP megőrzése hiba esetén |
-| `tools/capture_design.py` | **32** tényleges Qt-képernyőkép: 4 méret × 2 nézet × 2 editor, nyomkövetés, kész futás, két súgóméret, blokkablak, megjelenés két színnel, színezett munkafelület, hibás és üres kód, egyéni elrendezés, panelmenü, elrejtett felület, lila üvegpanelek és 70°/110° látómező |
+| `tools/capture_design.py` | **33** tényleges Qt-képernyőkép: 4 méret × 2 nézet × 2 editor, szöveges és blokkos nyomkövetés, kész futás, két súgóméret, blokkablak, megjelenés két színnel, színezett munkafelület, hibás és üres kód, egyéni elrendezés, panelmenü, elrejtett felület, lila üvegpanelek és 70°/110° látómező |
+| `tools/capture_responsive.py` | **58** további Qt-képernyőkép: 9 méret × 2 nézet × 2 editor, két párbeszédablak; 150% és 200% DPI mellett további 2 méret × 2 nézet × 2 editor és két-két párbeszédablak |
 | Szintaxissegéd példái | Mind a 15 másolható program sikeresen fut; a kiírt értékek egyeznek a magyarázattal |
 | Belső nézet szélső térképméretekkel | 1×1 és 15×15 térkép sikeresen kirajzolva; a felfedezettség változatlan |
 | PDF bemutatóprogram | 64 feldolgozott sor, 4 arany, konzol `4`, végpozíció (3,9), szenzor fal |
 | PDF kézi vezérlés | A controlleren át az összes **8** arany begyűjtve, falnál megáll, kézi műveletek nem bővítik a naplót |
-| `dist/project.zip` beadandócsomag | 97 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
+| `dist/project.zip` beadandócsomag | 101 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
 | Egyedi robotikon | A csapat PNG-je változatlan bájtokkal szerepel a forrásban és az EXE-ben; normál térképen és minitérképen ellenőrzött megjelenítés |
 | Grafika, betűkészlet és stílus az EXE-ben | Mind a 9 mellékelt fájl (csákány, robotkép, Montserrat, licencek és QSS) bájtról bájtra egyezik a forrással; nincs WebEngine/Chromium a binárisban |
 | Színek és beállítások | 13 szín kontrasztja, saját hexérték mentése, hibás bevitel visszautasítása, újranyitás, csökkentett kameramozgás |
-| Ablakgeometria | 4 ablakméret × 2 nézet: panelütközés, fejléc, futásvezérlők, sebesség és kézi gombok ellenőrzése |
+| Ablakgeometria | 9 ablakméret × 2 nézet: panelütközés, fejléc, futásvezérlők, sebesség és kézi gombok ellenőrzése |
 | Mozgatható panelek | 13 új eset: alapértelmezett játéknézet, valódi egérhúzás és sarokméretezés, mind a 4 panel elrejtése/visszahozása, külön mentett nézetek, újranyitás, visszaállítás, kis ablak, hibás mentett adatok |
 | Üvegpanelek | 5 új eset: tényleges elmosás, sötét képszél elkerülése, közös gyorsítótár, pozícióhelyes mintavétel, rejtett panelhez nincs számítás, változatlan interpreter és napló |
 | Kamerafordulás és látómező | 8 új eset: finom indulás/megállás, folytonos új cél, ±180° szöghatár, 70°/95°/110° vetítés, üveggyorsítótár frissülése, beállításmentés és hibás mentett értékek kezelése |
 | Gyémántcsákány | A felhasználó archívumának négy eredeti fájlja bájtról bájtra egyezik a csomagban szereplőkkel; Blender 5.1.2-vel készült 512×512-es átlátszó render, kézbeli elhelyezés több ablakméreten ellenőrizve |
+| Egyszerűsített blokkszerkesztő és méretezés | 8 új eset: 4 méretben paneleken belüli vezérlők, teljes átméretezési ciklus futó interpreterrel, valódi Enteres blokkablak, Delete/részfatörlés/visszavonás, else-sor kiemelése és ismételt fa-újraépítés |
 
 A GUI-indítási ellenőrzés külön, nem látható Windows-asztalt hozott létre;
 nem nyúlt a felhasználó meglévő ablakaihoz. A Qt-widget tesztek és a képernyőképek
@@ -90,6 +92,13 @@ elrendezését nem módosították.
 - A látómező valóban szélesíti a kirajzolt sugarak szögtartományát, és frissíti az
   üveghátteret. A csúszka billentyűvel is működik; újranyitáskor megmarad az érték,
   miközben a futó interpreter, a robot és a napló változatlan.
+- Átméretezés 1440×900-ról 960×540-re, majd 2560×1440, 3440×1440 és 3840×2160
+  méretre: az editor és a betűk nőnek, a vezérlők a panelen belül maradnak,
+  a kód, kurzor, modell, napló és mentett panelarányok megmaradnak; visszanagyítás/visszakicsinyítés után helyreáll az elrendezés.
+- Enter valódi blokkszerkesztő ablakot nyit; a paraméter módosítása frissíti a
+  szöveget. Delete teljes részfát töröl, visszavonás helyreállítja azt.
+- A blokknyomkövetés az else sort is külön jelöli, nem változtatja meg a szerkesztési
+  kijelölést; az ismételt fa-újraépítés nem őriz hivatkozást törölt Qt-elemekre.
 
 ## Végleges bináris
 
@@ -105,13 +114,14 @@ A `dusza-release` önálló Git-repó. A források, tesztek és dokumentáció m
 a `dist/robot.exe` és a `dist/project.zip` is verziókövetett. A virtuális környezet,
 gyorsítótárak, ideiglenes munkafájlok és futási naplók nem részei a kiadásnak.
 Az `ai.md` nyilatkozat a natív áttervezést, a személyre szabható paneleket,
-az üveghatást, a csákány integrálását és a kamera módosításait is tartalmazza.
+az üveghatást, a csákány integrálását, a kamera módosításait, a méretezést és a blokkszerkesztő egyszerűsítését is tartalmazza.
 A `core/` és `services/` Python-fájljai az áttervezés előtti 5e7de98 commithoz
-és az előző kiadáshoz (8bc7ba1) képest változatlanok.
+és az előző kiadáshoz (c8f1f82) képest változatlanok.
 
 ## Képernyőképek és használhatóság
 
-Rögzített méretek: 1000×680, 1440×900, 1920×1080 és 3440×1440, szöveges és
+Rögzített méretek: 960×540, 1000×680, 1280×720, 1366×768, 1440×900, 1920×1080,
+2560×1440, 3440×1440 és 3840×2160, szöveges és
 blokkos szerkesztővel, normál és játéknézetben. Megtekintettük a kis és normál
 ablakokat, az ultraszéles képet, a hibaállapotot, a súgót és a beállításokat.
 Külön rögzített a 1440×900 nyomkövetés és befejezett futás, illetve a
@@ -120,12 +130,13 @@ a modellből frissül. A kézi vezérlés minden vizsgált méretnél a képerny
 Hosszú programnál a kód és a blokkfa, kis ablakban a változólista görgethető.
 A szintaxissegéd 940×650 és 700×460 méretben ellenőrzött; témalistája és tartalma
 görgethető. Képernyőkép: [szintaxissegéd](images/szintaxis.png).
-A belső nézet geometriája mind a négy méretben ellenőrzött.
+A belső nézet geometriája mind a kilenc méretben ellenőrzött.
 A kód bal alul, a térkép jobb felül, a kézi vezérlés és a futási fülek jobb alul
 látszanak. A változók mindkét nézet Változók fülén elérhetők.
 Hibás kód mellett is elérhető a nézetváltás, a futtatás viszont letiltott.
-Blokkos módban a játék szerkesztőpanelje magasabb; a legkisebb ablakban is legalább
-három blokk sora és az élő forrásnézet egyszerre elérhető.
+Az ismételt forrásnézet eltávolítása után a blokkfa a teljes szerkesztőterületet
+használja; 960×540-es ablakban is legalább négy blokksor látszik. A Kód fülön
+ugyanaz a program szerkeszthető, közös visszavonással.
 Tervezési és javítási részletek: [design.md](design.md).
 
 Az alapértelmezett játéknézet 1000×680 és 1440×900 képeit, valamint a tényleges
@@ -148,6 +159,13 @@ A 70°, 95° és 110° látómező képei ugyanazon a helyen készültek: a csá
 állandó, a környezetből fokozatosan több látszik. Kép: [csákány](images/csakany.png).
 A Megjelenés ablak csúszkája és a fokérték kontrasztosan olvasható.
 
+A külön DPI-folyamatok 1280×720 és 1920×1080 logikai ablakot rajzoltak 150% és
+200% méretezéssel. A mentett PNG-k fizikai mérete minden esetben a logikai méret
+és a tényleges Qt-eszközarány szorzata; a belső felületi skála nem kap dupla szorzót.
+A kis, Full HD, QHD, ultraszéles és 4K képeket, valamint a nagyított párbeszédablakot
+is megtekintettük. A nézési távolságot ezek a próbák nem modellezik.
+Példák: [laptop](images/laptop.png), [4K](images/tv_4k.png).
+
 ## Ismert korlátok és még szükséges beadási lépések
 
 1. A csapatnak kiadandó hivatalos versenybemenetek nem álltak rendelkezésre.
@@ -161,7 +179,8 @@ A Megjelenés ablak csúszkája és a fokérték kontrasztosan olvasható.
 5. A PDF által előírt blokkos mód az alapértelmezett, a szöveges editor a Kód fülön
    választható. A bemutató blokképítését a Blokkok fülön kell elvégezni.
    Drag-and-drop nincs; a menük és beszúrási pozíciók biztosítják a kért műveleteket.
-6. A felület Windows asztali méretekre készült. Más OS-en, nagyobb DPI-skálázásokon,
+6. A felület Windows asztali méretekre készült, legalább 960×540 logikai pixelre.
+   150/200% DPI-szimuláció történt; más OS-en, fizikai TV-n, eltérő nézési távolságból,
    illetve más Python/Qt-verziókkal nem történt teljes ellenőrzés.
 7. A játéknézet szoftveresen rajzolt, retro belső nézet. A képsebesség gépfüggő;
    az animáció nem hajt végre utasításokat, és nem módosítja a robotot vagy a napló tartalmát.

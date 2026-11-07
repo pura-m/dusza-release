@@ -15,6 +15,7 @@ class ResizeHandle(QWidget):
 
     def paintEvent(self, event):
         painter = QPainter(self)
+        painter.scale(self.width() / 16, self.height() / 16)
         color = self.palette().color(QPalette.ColorRole.WindowText)
         color.setAlpha(130)
         painter.setPen(QPen(color, 1))
@@ -63,6 +64,19 @@ class WorkspacePanel(QFrame):
         widget.setToolTip('Húzd a panel áthelyezéséhez')
         widget.installEventFilter(self)
 
+    def set_ui_scale(self, scale):
+        self.resize_handle.setFixedSize(round(16 * scale), round(16 * scale))
+        if self.content_layout is not None:
+            self.content_layout.setContentsMargins(*(round(v * scale) for v in (12, 8, 12, 12)))
+            self.content_layout.setSpacing(round(6 * scale))
+            self.close_button.setFixedSize(round(22 * scale), round(22 * scale))
+        self.place_resize_handle()
+
+    def place_resize_handle(self):
+        self.resize_handle.move(self.width() - self.resize_handle.width() - 2,
+                                self.height() - self.resize_handle.height() - 2)
+        self.resize_handle.raise_()
+
     def bounded_geometry(self, rect):
         bounds = self.parentWidget().rect().adjusted(8, 8, -8, -8)
         minimum = self.minimumSize().expandedTo(self.minimumSizeHint())
@@ -101,8 +115,7 @@ class WorkspacePanel(QFrame):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        self.resize_handle.move(self.width() - 18, self.height() - 18)
-        self.resize_handle.raise_()
+        self.place_resize_handle()
 
     def moveEvent(self, event):
         super().moveEvent(event)

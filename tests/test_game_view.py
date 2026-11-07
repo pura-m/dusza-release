@@ -234,7 +234,7 @@ def test_game_panels_fit_and_required_widgets_are_visible(game_window, app, size
     assert (window.source if text_mode else window.editor).isVisible()
     if not text_mode:
         assert window.editor.tree.viewport().height() >= 3 * window.editor.tree.sizeHintForRow(0)
-        assert window.source_preview.isVisible() and window.source_preview.height() >= 90
+        assert window.editor.tree.viewport().height() >= 5 * window.editor.tree.sizeHintForRow(0)
     assert window.maze_view.isVisible()
     assert all(button.isVisible() for button in window.manual_buttons.values())
     assert window.maze_view.compact

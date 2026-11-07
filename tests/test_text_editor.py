@@ -91,7 +91,7 @@ def test_text_block_roundtrip_and_shared_undo_preserve_original_line_numbers(win
     window.editor.apply(lambda: window.document.insert(parse('print 2').statements[0]))
     canonical = window.source.toPlainText()
     assert canonical == 'set x to 1\nif true\n  print x\nprint 2\n'
-    assert window.source_preview.toPlainText() == canonical
+    assert window.document.source == canonical
     window.undo_action.trigger()
     assert window.source.toPlainText() == raw
     assert window.document.program.statements[1].body[0].line == 3
@@ -189,7 +189,7 @@ def test_block_video_program_still_runs_through_gui(window):
     def add(code, selected=None, position='end'):
         window.editor.apply(lambda: window.document.insert(parse(code).statements[0], selected, position))
         assert window.source.toPlainText() == window.document.source
-        assert window.source_preview.toPlainText() == window.document.source
+        assert window.editor.document.source == window.document.source
 
     add('while megy')
     add('print count', 1, 'after')

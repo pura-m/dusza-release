@@ -94,12 +94,13 @@ def test_reduced_motion_moves_camera_immediately_without_changing_rules(window):
     assert window.controller.robot.col == 1 and not window.output_path.exists()
 
 
-@pytest.mark.parametrize('size', [(1000,680), (1440,900), (1920,1080), (3440,1440)])
+@pytest.mark.parametrize('size', [(960,540), (1000,680), (1280,720), (1366,768),
+                                  (1440,900), (1920,1080), (2560,1440), (3440,1440), (3840,2160)])
 @pytest.mark.parametrize('immersive', [False, True])
 def test_all_panels_header_and_run_controls_fit(window, app, size, immersive):
     window.resize(*size)
     window.toggle_game(immersive)
-    app.processEvents()
+    QTest.qWait(50)
     workspace = window.game
     panels = [workspace.editor_panel, workspace.map_panel, workspace.inspector_panel]
     for panel in panels:

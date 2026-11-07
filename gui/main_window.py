@@ -1,12 +1,12 @@
 from pathlib import Path
 import sys
 
-from PySide6.QtCore import Qt, QSettings
+from PySide6.QtCore import Qt, QSettings, QTimer
 from PySide6.QtGui import QAction, QFont, QIcon
 from PySide6.QtWidgets import (
     QAbstractItemView, QApplication, QComboBox, QDialog, QFileDialog,
     QHBoxLayout, QHeaderView, QLabel, QMainWindow, QMenu, QMessageBox, QPlainTextEdit,
-    QProgressBar, QPushButton, QSizePolicy, QSplitter, QTableWidget, QTableWidgetItem,
+    QProgressBar, QPushButton, QSizePolicy, QTableWidget, QTableWidgetItem,
     QTabWidget, QTextBrowser, QToolButton, QVBoxLayout, QWidget,
 )
 
@@ -46,6 +46,7 @@ class MainWindow(QMainWindow):
         load_fonts()
         self.settings = settings_store or QSettings('MineScript', 'Native')
         self.theme = Theme(self.settings.value('appearance/accent', '#ffffff'))
+        self.ui_scale = 1.
         self.reduced_motion = self.settings.value('appearance/reducedMotion', False, type=bool)
         self.appearance = None
         self.input_path = input_path or ROOT / 'examples/input_demo.txt'
@@ -58,7 +59,7 @@ class MainWindow(QMainWindow):
         self.syntax_help: SyntaxHelpDialog | None = None
         self.controller = ExecutionController(self.input_document.maze, self.output_path, self)
         self.resize(1440, 900)
-        self.setMinimumSize(1000, 680)
+        self.setMinimumSize(960, 540)
         self.setWindowIcon(QIcon(str(ROOT / 'gui/assets/robot.png')))
         self._create_actions()
         self._create_layout()
@@ -73,6 +74,10 @@ class MainWindow(QMainWindow):
         self.source.setPlainText(self.input_document.source)
         self.source_changed()
         self.toggle_game(True)
+        self.scale_timer = QTimer(self)
+        self.scale_timer.setSingleShot(True)
+        self.scale_timer.timeout.connect(self.update_ui_scale)
+        self.update_ui_scale(force=True)
 
     def action(self, label: str, callback, shortcut: str = '') -> QAction:
         action = QAction(label, self)
@@ -117,12 +122,11 @@ class MainWindow(QMainWindow):
         header = QHBoxLayout(self.game.header)
         header.setContentsMargins(12, 4, 12, 4)
         header.setSpacing(8)
-        brand = QWidget()
-        brand.setMaximumWidth(360)
+        brand = self.brand = QWidget()
         identity = QVBoxLayout(brand)
         identity.setContentsMargins(0, 0, 0, 0)
         identity.setSpacing(6)
-        title = QLabel('MINE <span style="font-size:24px; font-weight:300;">//</span> <span style="font-weight:800;">SCRIPT</span>')
+        title = self.brand_title = QLabel('MINE <span style="font-weight:300;">//</span> <span style="font-weight:800;">SCRIPT</span>')
         title.setObjectName('brand')
         identity.addWidget(title)
         self.filename = QLabel()
@@ -150,29 +154,22 @@ class MainWindow(QMainWindow):
         more.setMenu(menu)
         header.addWidget(more, 0, Qt.AlignmentFlag.AlignTop)
 
-        editor_heading = QHBoxLayout()
-        for action in (self.undo_action, self.redo_action):
-            editor_heading.addWidget(action_button(action))
-        editor_heading.setSpacing(2)
-        history = QWidget()
-        history.setObjectName('history')
-        history.setLayout(editor_heading)
-        editor_heading.setContentsMargins(0, 0, 0, 0)
+        history = QToolButton()
+        history.setText('…')
+        history.setToolTip('Visszavonás és újraalkalmazás')
+        history.setAccessibleName('Szerkesztési műveletek')
+        history.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        history_menu = QMenu(history)
+        history_menu.addActions([self.undo_action, self.redo_action])
+        history.setMenu(history_menu)
         self.editor_tabs = QTabWidget()
         self.editor_tabs.setCornerWidget(history)
         self.source = SourceView(editable=True)
         self.block_page = QWidget()
         block_layout = QVBoxLayout(self.block_page)
-        block_layout.setContentsMargins(0, 10, 0, 0)
-        self.block_split = QSplitter(Qt.Orientation.Vertical)
-        self.block_split.setChildrenCollapsible(False)
+        block_layout.setContentsMargins(0, 4, 0, 0)
         self.editor = BlockEditor(self.document)
-        self.block_split.addWidget(self.editor)
-        self.source_preview = SourceView()
-        self.source_preview.setMinimumHeight(90)
-        self.block_split.addWidget(self.source_preview)
-        self.block_split.setSizes([350, 110])
-        block_layout.addWidget(self.block_split)
+        block_layout.addWidget(self.editor)
         self.editor_tabs.addTab(self.block_page, 'Blokkok')
         self.editor_tabs.addTab(self.source, 'Kód')
         self.game.editor_layout.addWidget(self.editor_tabs, 1)
@@ -189,7 +186,7 @@ class MainWindow(QMainWindow):
         self.dimensions = QLabel()
         self.dimensions.setObjectName('mutedText')
         self.maze_view = MazeWidget(self.controller.robot)
-        self.maze_view.setMinimumSize(150, 80)
+        self.maze_view.setMinimumSize(150, 60)
         self.game.map_layout.addWidget(self.maze_view, 1)
         stats = QHBoxLayout()
         self.gold_label, self.sensor_label = QLabel(), QLabel()
@@ -269,16 +266,54 @@ class MainWindow(QMainWindow):
         self.game.camera.set_fov(self.settings.value('camera/fov', self.game.camera.fov_degrees))
 
     def apply_theme(self) -> None:
-        self.setStyleSheet(self.theme.stylesheet())
+        self.setStyleSheet(self.theme.stylesheet(self.ui_scale))
         self.maze_view.theme = self.theme
         self.maze_view.update()
         self.game.camera.theme = self.theme
         self.game.camera.update()
-        for source in (self.source, self.source_preview):
-            source.set_theme(self.theme)
+        self.source.set_theme(self.theme)
         self.editor.set_theme(self.theme)
         if self.syntax_help is not None:
             self.syntax_help.apply_theme(self.theme)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if hasattr(self, 'scale_timer'):
+            self.scale_timer.start(0)
+
+    def update_ui_scale(self, *, force=False):
+        # Qt eleve logikai pixeleket ad: a Windows DPI-szorzóját nem alkalmazzuk újra.
+        scale = round(max(1., min(2.5, self.game.width() / 1440, self.game.height() / 900)) * 20) / 20
+        if scale == self.ui_scale and not force:
+            return
+        self.ui_scale = scale
+        self.apply_theme()
+        self.brand.setMaximumWidth(round(400 * scale))
+        self.brand_title.setText('MINE <span style="font-size:%dpx; font-weight:300;">//</span> '
+                                 '<span style="font-weight:800;">SCRIPT</span>' % round(24 * scale))
+        self.game.header.layout().setContentsMargins(*(round(v * scale) for v in (12, 4, 12, 4)))
+        self.game.header.layout().setSpacing(round(8 * scale))
+        self.brand.layout().setSpacing(round(6 * scale))
+        self.maze_view.setMinimumSize(round(150 * scale), round(60 * scale))
+        self.maze_view.ui_scale = scale
+        self.variables.verticalHeader().setDefaultSectionSize(round(26 * scale))
+        self.variables.horizontalHeader().setFixedHeight(round(28 * scale))
+        self.progress.setFixedHeight(max(2, round(2 * scale)))
+        self.editor.set_ui_scale(scale)
+        self.source.ui_scale = scale
+        self.source.update_margins()
+        self.source.setTabStopDistance(self.source.fontMetrics().horizontalAdvance(' ') * 2)
+        self.execution_bar.set_ui_scale(scale)
+        self.game.set_ui_scale(scale)
+        if self.appearance is not None:
+            self.appearance.set_ui_scale(scale)
+
+    def fit_to_screen(self):
+        area = self.screen().availableGeometry()
+        self.resize(max(self.minimumWidth(), round(area.width() * .92)),
+                    max(self.minimumHeight(), round(area.height() * .90)))
+        self.move(area.center() - self.rect().center())
+        self.update_ui_scale(force=True)
 
     def set_accent(self, raw: str) -> None:
         self.theme = Theme(raw)
@@ -302,6 +337,7 @@ class MainWindow(QMainWindow):
             self.appearance.fov_changed.connect(self.set_fov)
         self.appearance.sync(self.theme.raw)
         self.appearance.sync_fov(self.game.camera.fov_degrees)
+        self.appearance.set_ui_scale(self.ui_scale)
         self.appearance.show()
         self.appearance.raise_()
         self.appearance.activateWindow()
@@ -347,7 +383,6 @@ class MainWindow(QMainWindow):
 
     def source_changed(self) -> None:
         text = self.source.toPlainText()
-        self.source_preview.setPlainText(text)
         self.banner.hide()
         try:
             document = BlockDocument(text)
@@ -424,8 +459,8 @@ class MainWindow(QMainWindow):
         elif engine and self.execution_source == self.source.toPlainText() and controller.state != 'manual':
             line = engine.next_line or engine.current_line
             error = bool(engine.error)
-        for source in (self.source, self.source_preview):
-            source.highlight_line(line, error, follow=follow)
+        self.source.highlight_line(line, error, follow=follow)
+        self.editor.highlight_line(line, follow=follow)
 
     @staticmethod
     def _set_output(widget: QPlainTextEdit, content: str) -> None:
@@ -584,8 +619,9 @@ class MainWindow(QMainWindow):
         de futtatni és blokkokkal szerkeszteni csak érvényes programot lehet.</p>
         <h3>Blokkok</h3><p>Az <b>Új blokk</b> menüvel adj hozzá utasítást.
         A beszúrás helye lehet a program vége, a kijelölt blokk elé/mögé, a törzs vagy az else ág vége.
-        Dupla kattintás: paraméterek módosítása. A <b>Törlés</b> a teljes részfát törli.
-        A szöveges előnézet azonnal követi a változásokat.</p>
+        Dupla kattintás vagy Enter: paraméterek módosítása. A <b>Delete</b> a teljes részfát törli.
+        A jobb kattintás menüjében minden blokkművelet elérhető.
+        A Kód fül azonnal követi a változásokat. Visszavonás: Ctrl+Z vagy a szerkesztő … menüje.</p>
         <p>Azonosító: angol betűvel kezdődik, betűket és számjegyeket tartalmazhat; nem lehet kulcsszó.
         Számliterál: 0–100. Legfeljebb három vezérlőblokk ágyazható egymásba.
         A még nem inicializált változók használata szerkesztéskor megengedett.</p>
@@ -624,5 +660,6 @@ def launch(input_path: str | None, output_path: str | None) -> int:
     load_fonts()
     app.setFont(QFont('Montserrat', 10))
     window = MainWindow(Path(input_path) if input_path else None, Path(output_path) if output_path else None)
+    window.fit_to_screen()
     window.show()
     return app.exec()

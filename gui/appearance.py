@@ -27,6 +27,7 @@ def dialog_heading(layout, light, strong, close):
     button.clicked.connect(close)
     row.addWidget(button)
     layout.addLayout(row)
+    return button
 
 
 class AppearanceDialog(QDialog):
@@ -41,7 +42,7 @@ class AppearanceDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 24, 24, 24)
         layout.setSpacing(20)
-        dialog_heading(layout, 'UI', 'MEGJELENÉS', self.close)
+        self.close_button = dialog_heading(layout, 'UI', 'MEGJELENÉS', self.close)
         layout.addWidget(QLabel('AKCENTUSSZÍN'))
         presets = QGridLayout()
         presets.setSpacing(6)
@@ -94,6 +95,15 @@ class AppearanceDialog(QDialog):
         self.motion.toggled.connect(self.motion_changed)
         layout.addWidget(self.motion)
         self.sync(theme.raw)
+
+    def set_ui_scale(self, scale):
+        self.setMinimumWidth(round(520 * scale))
+        self.layout().setContentsMargins(*(round(24 * scale) for _ in range(4)))
+        self.layout().setSpacing(round(20 * scale))
+        self.close_button.setFixedSize(round(32 * scale), round(32 * scale))
+        self.fov.setFixedWidth(round(160 * scale))
+        self.fov_value.setFixedWidth(round(44 * scale))
+        self.adjustSize()
 
     def sync(self, raw):
         self.value.setText(raw.upper())

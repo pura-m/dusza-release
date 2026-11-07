@@ -59,7 +59,7 @@ def test_real_dialog_add_edit_delete_sync_undo(app, tmp_path):
     QTimer.singleShot(0, fill_while)
     window.editor.add_dialog('while')
     assert window.document.source == 'while megy\n'
-    assert window.source_preview.toPlainText() == 'while megy\n'
+    assert window.source.toPlainText() == 'while megy\n'
     window.editor.tree.setCurrentItem(window.editor.tree.topLevelItem(0))
     window.editor.position.setCurrentIndex(window.editor.position.findData('before'))
 

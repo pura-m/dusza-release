@@ -47,6 +47,9 @@ def main():
     for _ in range(18):
         window.step()
     capture('debug.png')
+    window.editor_tabs.setCurrentWidget(window.block_page)
+    capture('debug_blocks.png')
+    window.focus_code()
     while window.controller.active:
         window.step()
     window.output_tabs.setCurrentWidget(window.console)
