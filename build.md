@@ -58,6 +58,7 @@ teszteli, minden bemenethez külön folyamatban.
 .\.venv\Scripts\python.exe tools\capture_gui.py
 .\.venv\Scripts\python.exe tools\capture_game.py
 .\.venv\Scripts\python.exe tools\capture_design.py
+.\.venv\Scripts\python.exe tools\capture_help.py
 ```
 
 A grafikus felület tesztjei valódi Qt-felületelemeket és eseményhurkot használnak, ablak nélküli
@@ -80,6 +81,12 @@ A panelpozíciók, méretek, sorrend és láthatóság nézetenként a
 be ebbe a beállításba. Hibás mentett adatoknál a használható alapelrendezés töltődik be.
 A Qt-tesztek külön ideiglenes beállításfájlt használnak, ezért nem módosítják
 a felhasználó mentett elrendezését.
+
+A `capture_help.py` nyolc Qt-képet készít a `.work/helper/screens` mappába:
+útmutató, szintaxis, példaszűrő, kis súgóablak, üres keresés, szenzorblokk,
+a tényleges lenyíló lista és fordulásblokk. Saját QSettings-fájlt használ.
+Az új választómezők és a súgó kizárólag a meglévő PySide6-ra támaszkodnak;
+a súgó hivatkozásai belső témákra vezetnek, böngésző nem indul.
 
 A panelek, betűk és vezérlők az ablak logikai méretéhez igazodnak. A Windows
 kijelzőméretezését a Qt kezeli, külön DPI-szorzó nincs a panelképletekben.

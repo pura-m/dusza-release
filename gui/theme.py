@@ -98,6 +98,7 @@ class Theme:
             h2 {{ font-size: 24px; font-weight: 800; color: {self.text}; }}
             h3 {{ font-size: 16px; font-weight: 700; }}
             p {{ line-height: 145%; }}
+            a {{ color: {self.text}; text-decoration: underline; }}
             code, pre {{ font-family: Consolas; color: #ffffff; }}
             pre {{ background-color: #202020; white-space: pre-wrap; }}
             td {{ padding: 7px; }}

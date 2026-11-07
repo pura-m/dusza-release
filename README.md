@@ -91,8 +91,10 @@ a versenybemutatóban továbbra is blokkokkal kell felépíteni a programot.
 2. Az **Új blokk** menüben válassz parancsot vagy vezérlőblokkot.
 3. Állítsd be a beszúrás helyét: program vége, kijelölt elé/mögé, törzs/if ág vége,
    vagy else ág vége. A jobb egérgomb menüje ugyanezeket közvetlenül is felajánlja.
-4. A párbeszédablakban add meg a paramétereket. A `set` értékblokkjának típusa
-   külön menüből választható: egyszerű érték, `isThere`, `not`, illetve valamennyi bináris művelet.
+4. A párbeszédablak listáiból válaszd ki a paramétereket: 0–100 közötti számok,
+   true/false és a programban szereplő változók. Új név vagy saját érték a mezőbe is írható.
+   A `set` értékblokkjának típusa külön menüből választható: egyszerű érték, `isThere`,
+   `not`, illetve valamennyi bináris művelet. A szenzor és fordulás értékei magyarázatot is kapnak.
 5. Dupla kattintás vagy **Enter**: a kijelölt blokk paramétereinek szerkesztése.
 6. **Delete**, vagy a helyi menü **Blokk és tartalmának törlése** művelete: teljes részfa törlése.
    **Ctrl+Z / Ctrl+Y**, illetve a szerkesztő **…** menüje: visszavonás / újraalkalmazás.
@@ -107,12 +109,18 @@ Mindkét szerkesztési mód közös visszavonási előzményt használ. A **Ment
 térképet és a szerkesztett programot egy közös bemeneti fájlba írja; a robot aktuális
 helyzete és a már kibányászott arany nem írja felül a kiinduló térképet.
 
-A fejléc **Súgó** gombja vagy **F2** megnyitja a kereshető
-szintaxissegédet. A 17 témában minden utasítás, operátor, változószabály, behúzás,
-hibakód és futási korlát megtalálható, 15 másolható programmal. A keresés ékezet és
-kis-/nagybetű nélkül is működik. A segéd írás közben nyitva maradhat; a **Példa másolása**
+A fejléc **Súgó** gombja vagy **F2** megnyitja a közös használati útmutatót és
+szintaxissegédet; **F1** ugyanennek az első lépések oldalára visz. A **26 téma**
+leírja a kezelést, blokképítést, fájlokat, hibakeresést, billentyűket és a teljes
+MineScript-szintaxist, **15 másolható programmal**. A Használat, Szintaxis és Példák
+szűrők szűkítik a témákat. A keresés ékezet és kis-/nagybetű nélkül is működik,
+a címben egyező találatok előre kerülnek. A blokkablak **Szintaxis és példák** gombja
+az adott utasítás vagy művelet magyarázatát nyitja meg.
+A segéd írás közben nyitva maradhat; a **Példa másolása**
 gomb után a Kód fülön Ctrl+V-vel illesztheted be a mintát. A másolás önmagában nem
 módosítja vagy futtatja a programot.
+
+![Választható blokkparaméterek és közvetlen szintaxissúgó](docs/images/blokk_valasztok.png)
 
 ## Futtatás és nyomkövetés
 

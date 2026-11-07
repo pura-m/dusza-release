@@ -91,6 +91,14 @@ használja. A régi és új megjelenítés egyezését 15 teljes kameraképen el
 
 ## Ellenőrzés
 
+Az MI a PDF 8–10. és 18. oldala alapján listából választható blokkparamétereket
+készített. A listák számokat, logikai értékeket és a teljes programból összegyűjtött
+neveket kínálnak, miközben a szabad bevitel és a futásidejű típusellenőrzés megmarad.
+Az MI egyesítette és 26 témára bővítette az útmutatót és a szintaxissegédet,
+témaszűrést és a blokkablakból nyitható magyarázatot adott hozzá. A bemutatóprogramot
+Qt-párbeszédablakokkal, csak négy új név begépelésével építette fel, majd ellenőrizte
+a kódot és a futás eredményét. A meglévő natív stílus és a csákánypóz megmaradt.
+
 A csapat újabb Minecraft-képernyőképe alapján az MI módosította a Blender-render
 kameráját, megvilágítását, matt anyagbeállítását és textúramintavételét, valamint
 a csákány képernyőbeli elhelyezését. A referencia szerint a fej balra nyúlik,

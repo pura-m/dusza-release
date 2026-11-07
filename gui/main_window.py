@@ -4,17 +4,17 @@ import sys
 from PySide6.QtCore import Qt, QSettings, QTimer
 from PySide6.QtGui import QAction, QFont, QIcon
 from PySide6.QtWidgets import (
-    QAbstractItemView, QApplication, QComboBox, QDialog, QFileDialog,
+    QAbstractItemView, QApplication, QComboBox, QFileDialog,
     QHBoxLayout, QHeaderView, QLabel, QMainWindow, QMenu, QMessageBox, QPlainTextEdit,
     QProgressBar, QPushButton, QSizePolicy, QTableWidget, QTableWidgetItem,
-    QTabWidget, QTextBrowser, QToolButton, QVBoxLayout, QWidget,
+    QTabWidget, QToolButton, QVBoxLayout, QWidget,
 )
 
 from core.editor import BlockDocument
 from core.errors import SyntaxIssue
 from core.maze import InputDocument, read_input
 from core.runtime import value_text
-from gui.appearance import AppearanceDialog, dialog_heading
+from gui.appearance import AppearanceDialog
 from gui.block_editor import BlockEditor
 from gui.controls import action_button, ExecutionBar
 from gui.game_workspace import GameWorkspace
@@ -597,67 +597,8 @@ class MainWindow(QMainWindow):
         self.syntax_help.activateWindow()
 
     def show_help(self) -> None:
-        dialog = QDialog(self)
-        dialog.setWindowTitle('MineScript — használati útmutató')
-        dialog.resize(680, 580)
-        layout = QVBoxLayout(dialog)
-        layout.setContentsMargins(24, 24, 24, 24)
-        dialog_heading(layout, 'MINE', 'ÚTMUTATÓ', dialog.accept)
-        browser = QTextBrowser()
-        browser.document().setDefaultStyleSheet(self.theme.help_css())
-        browser.setHtml('''<h2>MineScript</h2>
-        <h3>Panelek</h3><p>Induláskor a játéknézet nyílik meg. A panel címét húzva
-        mozgathatod, a jobb alsó fogantyúval méretezheted, az × gombbal elrejtheted.
-        A fejléc a MINE // SCRIPT feliratánál húzható. A jobb felső <b>Panelek</b>
-        menü (<b>F4</b>) visszahozza az elrejtett elemeket, vagy visszaállítja az elrendezést.
-        <b>F11</b>: a felület elrejtése/visszahozása. A két nézet külön elrendezést őriz meg.
-        <b>Esc</b> a kameráról visszahozza a kódot, <b>Ctrl+L</b> a naplót.</p>
-        <h3>Játéknézet</h3><p><b>F9</b> vagy a nézetváltó gomb: robotkamera be/ki.
-        A látómező alapból 95°, a Megjelenés ablakban 70–110° között állítható.
-        A kód bal alul, a térkép jobb felül, a kézi gombok és a futási panelek jobb alul maradnak.
-        Kattints a kameraképre: <b>W / fel</b> előre, <b>A / bal</b> balfordulat,
-        <b>D / jobb</b> jobbfordulat, <b>E / szóköz</b> bányászás. <b>Esc</b> vissza a kódhoz.
-        A szerkesztőben gépelés nem mozgatja a robotot. A kézi billentyűk ugyanúgy megszakítják
-        a programot, mint a kézi gombok. A nézetváltás nem változtat a program állapotán.</p>
-        <p><b>Megnyitás</b>: térképet és programot tartalmazó bemenet betöltése.
-        A <b>Mentés</b> az eredeti térképet és az aktuális programot együtt tárolja.</p>
-        <h3>Szerkesztési módok</h3><p>Induláskor a <b>Blokkok</b> fül nyílik meg.
-        A <b>Kód</b> fülön ugyanazt a programot szövegesen is szerkesztheted.
-        A két nézet azonnal követi egymást, és közös visszavonási előzményt használ.
-        A nyomkövetés megtartja a választott fület.</p>
-        <h3>Kód</h3><p><b>F2 / Súgó → MineScript szintaxis</b>: kereshető nyelvi referencia,
-        másolható példákkal; írás közben is nyitva maradhat.
-        Írd vagy illeszd be a programot a Kód fülön. A Tab két szóközt szúr be,
-        a Shift+Tab csökkenti a behúzást. Az Enter megtartja a behúzást, if/while/else után növeli.
-        <b>Ctrl+Z / Ctrl+Y</b>: visszavonás / újraalkalmazás mindkét szerkesztési módban.
-        A szintaktikai hibát a program soronként jelzi. Félkész kód is menthető,
-        de futtatni és blokkokkal szerkeszteni csak érvényes programot lehet.</p>
-        <h3>Blokkok</h3><p>Az <b>Új blokk</b> menüvel adj hozzá utasítást.
-        A beszúrás helye lehet a program vége, a kijelölt blokk elé/mögé, a törzs vagy az else ág vége.
-        Dupla kattintás vagy Enter: paraméterek módosítása. A <b>Delete</b> a teljes részfát törli.
-        A jobb kattintás menüjében minden blokkművelet elérhető.
-        A Kód fül azonnal követi a változásokat. Visszavonás: Ctrl+Z vagy a szerkesztő … menüje.</p>
-        <p>Azonosító: angol betűvel kezdődik, betűket és számjegyeket tartalmazhat; nem lehet kulcsszó.
-        Számliterál: 0–100. Legfeljebb három vezérlőblokk ágyazható egymásba.
-        A még nem inicializált változók használata szerkesztéskor megengedett.</p>
-        <h3>Futtatás</h3><p><b>F5</b>: új futás az eredeti térképről. <b>F10</b>: egy sor végrehajtása;
-        szükség esetén új nyomkövetést indít. <b>F6</b>: új nyomkövetés az első sor végrehajtása előtt.
-        <b>F8</b>: szünet / folytatás. <b>Shift+F5</b>: leállítás. <b>Ctrl+R</b>: alaphelyzet.
-        A lépésköz állítható. Futás közben a kód nem módosítható.</p>
-        <p>A kiemelés a következő sort mutatja, hiba esetén a hibás sort.
-        A while minden feltételvizsgálata és a végrehajtott else külön lépés.
-        A változók a Változók fülön követhetők. <b>Ctrl+L</b>: a napló megnyitása az alkalmazáson belül.
-        Minden új futás törli a változókat és felülírja a naplót.
-        Az 1000 soros korlát elérése után további utasítás nem hajtható végre.</p>
-        <h3>Kézi vezérlés</h3><p>Balra, Előre, Jobbra és Bányászás a térkép alatt.
-        A kézi vezérlés megszakítja a programot; a kézi lépések nem kerülnek a naplóba.
-        Falnál a robot megáll. A halvány mezők ismeretlenek: lépéssel vagy isThere hívással
-        fedezhetők fel. A szenzor kijelzése önmagában nem fedez fel mezőt.</p>
-        <h3>Csendes mód</h3><pre>robot.exe -q input_001.txt output_001.txt</pre>
-        <h3>Grafika</h3><p>Csákánymodell: Minecraft Diamond-Pickaxe — Blender3D,
-        Sketchfab, CC BY 4.0. A mellékelt modellből készített kézbeli render.</p>''')
-        layout.addWidget(browser)
-        dialog.exec()
+        self.show_syntax_help()
+        self.syntax_help.open_topic('Első lépések')
 
     def closeEvent(self, event) -> None:
         if self.can_discard():

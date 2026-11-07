@@ -211,6 +211,21 @@ képpontról képpontra azonos. Kép: [csákány](images/csakany.png).
 
 ## Képernyőképes ellenőrzés és javítások
 
+A kibővített súgó ugyanazon ablakban tartalmazza a használatot és a szintaxist,
+26 témával és 15 másolható programmal. Az F1 az első lépésekre visz, az F2 és a
+fejléc Súgó gombja megőrzi az aktuális keresést és témát. A témakörválasztó és a
+keresés együtt működik; a címegyezések megelőzik a törzsszöveg találatait.
+A lista és a leírás kis ablakban külön görgethető. A belső hivatkozások nem nyitnak böngészőt.
+
+A blokkablak fő kérdése: milyen utasítást állítok össze, és milyen érték kerül bele?
+A lenyílókban szám, logikai érték és programbeli név választható; a szenzor és
+fordulás gyakori értékei magyarázatot kapnak. A kódba csak a MineScript-token kerül.
+A saját nevek bevitele megmarad. Látható nyíl és nagyobb listasor segíti az egérhasználatot;
+a súgógomb a kiválasztott utasításra vagy műveletre vezet. A meglévő Montserrat,
+fekete felületek és választott akcentus változatlanok. A natív ablakok ellenőrzése
+valódi Qt-képekkel és eseményekkel történt, böngészős inspector helyett.
+Képek: [közös súgó](images/sugo.png), [blokkparaméterek](images/blokk_valasztok.png).
+
 A tervezési készség iránya True-black flat, kezdőértéke 421685703. A csapat
 terve elsőbbséget kapott a készség általános szabályaival szemben, így a választott
 szín a gombokon is megjelenik, és a lebegő panelek árnyékot kaphatnak.

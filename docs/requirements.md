@@ -15,6 +15,8 @@ A dokumentum teljes szövege és a 7–10. oldal blokkábrái feldolgozva.
 | Mind a hét futásidejű hiba, első hiba (6) | core/errors.py, interpreter.py | test_errors.py |
 | Betöltés, két kódnézet, lassított és léptetett futás (7) | gui/main_window.py, services/execution_controller.py | test_gui.py |
 | AST-t módosító blokkok, mezők, menük (7–9) | core/editor.py, gui/block_editor.py, block_widgets.py | test_editor.py, test_gui.py |
+| Listából választható értékek megengedettek; új nevek és nem lineáris építés megmarad (8–10, 18) | gui/value_choice.py, block_widgets.py | test_block_choices.py: a teljes bemutatóprogram valódi Qt-blokkablakokkal |
+| Közös használati útmutató és szintaxis, helyzetfüggő segítség | gui/syntax_help.py, block_widgets.py | test_syntax_help.py, test_block_choices.py |
 | Kiegészítő szöveges editor, kétirányú szinkron, félkész szöveg és közös visszavonás | gui/source_view.py, main_window.py | test_text_editor.py |
 | Beszúrás elé/mögé/törzsbe/else ágba, nem lineáris építés (8, 18) | core/editor.py, gui/block_editor.py | test_video.py |
 | Max. három vezérlőszint, teljes részfa törlése (10) | core/parser.py, editor.py | test_editor.py |
@@ -44,6 +46,15 @@ helyett. A naplófájl formátuma és lépésenkénti írása változatlan.
 
 ## Döntések és bizonytalanságok
 
+- A PDF 9. oldalának utolsó bekezdése és a 10. oldal folytatása kifejezetten
+  megengedi a változók és true/false értékek listából választását. A listák minden
+  0–100-as literált, logikai értéket és a programban előforduló nevet kínálják;
+  a még nem létrehozott név szabadon beírható a 8. és 18. oldal előírása szerint.
+  A szenzor 0/1/2 és a fordulás irányainak magyarázata csak választási segítség.
+  Az `isThere 3`, `if 1`, `not 100` és más nyelvtanilag érvényes esetek továbbra is
+  szerkeszthetők, mert a PDF 5–6. oldala futásidejű típus- és paraméterellenőrzést ír elő.
+  A vizsgálat a teljes, helyben elérhető 19 oldalas PDF szövegét és a blokkábrákat használta.
+
 - Az `else` az `if`-fel azonos behúzáson van. A 4. oldal „az if törzsével” mondata
   ellentmond a 3., 11., 17. oldal példáinak és a 10. oldal kifejezett szabályának;
   az utóbbi, egymással összhangban lévő forrásokat követjük.
@@ -70,8 +81,8 @@ helyett. A naplófájl formátuma és lépésenkénti írása változatlan.
   a PDF 7. oldalán kért két nézet továbbra is a Blokkok és Kód fülön érhető el.
   A nyomkövetés mindkét nézetben kiemeli a feldolgozandó sort. A módosítás, törlés
   és az összes beszúrási pozíció továbbra is rendelkezésre áll.
-  A nyomkövetés nem vált át másik szerkesztési módra. Az F2 szintaxissegéd a teljes
-  nyelvet leírja, másolható példákkal; a súgó nem módosítja a futás állapotát.
+  A nyomkövetés nem vált át másik szerkesztési módra. Az F1/F2 közös súgó a teljes
+  nyelvet és a használatot leírja, másolható példákkal; a súgó nem módosítja a futás állapotát.
 - A játéknézet kiegészítő megjelenítés. Ugyanazok a szerkesztőwidgetek kerülnek
   a kamera fölötti panelekbe; nincs második program, robot vagy futtatómotor.
   A felülnézeti térkép mindvégig mutatja a robotot, az irányt és a felfedezettséget.

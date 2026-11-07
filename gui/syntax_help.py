@@ -1,4 +1,4 @@
-"""Kereshető, a szerkesztő mellett nyitva tartható MineScript-referencia."""
+"""Közös, kereshető használati útmutató és MineScript-szintaxissegéd."""
 from dataclasses import dataclass
 from html import escape, unescape
 import re
@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 
 from gui.appearance import dialog_heading
 from gui.theme import Theme
+from gui.value_choice import ChoiceCombo
 
 
 @dataclass(frozen=True)
@@ -20,6 +21,7 @@ class Topic:
     title: str
     body: str
     example: str = ''
+    category: str = 'Szintaxis'
 
 
 def table(*rows: tuple[str, str]) -> str:
@@ -29,7 +31,141 @@ def table(*rows: tuple[str, str]) -> str:
     ) + '</table>'
 
 
-TOPICS = (
+GUIDE_TOPICS = (
+    Topic('Első lépések', '''
+        <p>A MineScriptben a robot programját blokkokkal vagy szövegesen építheted fel.
+        A <b>Blokkok</b> és a <b>Kód</b> fül ugyanahhoz a programhoz tartozik.</p>
+        <ol><li><b>Megnyitás:</b> válassz térképet és programot tartalmazó bemeneti fájlt.
+        Paraméter nélküli indításkor egy kész minta töltődik be.</li>
+        <li><b>Új blokk:</b> válassz utasítást, majd a mezők listáiból paramétereket.
+        Saját név és érték is beírható.</li>
+        <li><b>Futtatás:</b> a robot az eredeti térképről indul. Első próbánál használd a
+        Nyomkövetés és Lépés műveleteket, hogy lásd az egyes sorok hatását.</li>
+        <li>A <b>Konzol</b> mutatja a kiírásokat, a <b>Napló</b> a végrehajtott sorokat,
+        a <b>Változók</b> az aktuális értékeket.</li>
+        <li><b>Mentés:</b> az eredeti térkép és a szerkesztett program egy fájlba kerül.</li></ol>
+        <p>A súgó írás közben nyitva maradhat. A keresés ékezet és kis-/nagybetű nélkül
+        is működik. A <b>Példák</b> szűrő másolható programokat mutat.</p>
+        <p><a href="topic:Gyors áttekintés">Utasítások és szintaxis</a> ·
+        <a href="topic:Blokkok —">Blokkok használata</a> ·
+        <a href="topic:Hibakódok">Hibakódok</a></p>''', category='Használat'),
+    Topic('Blokkok — építés és választómezők', '''
+        <p>Az <b>Új blokk</b> menü parancs- és vezérlőblokkokat kínál. A <b>set</b>
+        értékblokkjának műveletét külön listából választhatod ki: egyszerű érték,
+        szenzor, tagadás, számolás, összehasonlítás vagy logika.</p>
+        <p>A mezőkben választható a <b>true/false</b>, minden <b>0–100 közötti szám</b>
+        és a programban már szereplő név. A listák a későbbi sorokban és a feltételekben
+        használt neveket is tartalmazzák; a lista nem jelent futás közbeni inicializálást.</p>
+        <p>Az isThere elején a <b>0 — Üres kamra, 1 — Fal, 2 — Aranyrög</b>, fordulásnál
+        a balra/hátra/jobbra lehetőségek szerepelnek. A programba a számérték kerül.
+        A többi nyelvtanilag megengedett érték is elérhető: a típus- és paraméterhibákat
+        a végrehajtás jelzi.</p>
+        <p><b>Új név:</b> kattints a mező szövegére, és írd be, például <code>megy</code>.
+        A <code>while megy</code> a hozzá tartozó set előtt is létrehozható.
+        A kulcsszavak, ékezetes vagy számmal kezdődő nevek nem fogadhatók el.</p>
+        <p><b>Beszúrás helye:</b> program vége, kijelölt elé/mögé, törzs/if ág vége,
+        else ág vége. Dupla kattintás vagy Enter módosítja a paramétereket.
+        Delete a blokkot teljes tartalmával törli; Ctrl+Z visszavonja.</p>
+        <p>A vezérlőblokkok legfeljebb három szintig ágyazhatók egymásba.
+        Üres törzs is megengedett. A blokkablak <b>Szintaxis és példák</b> gombja
+        közvetlenül a kiválasztott utasításhoz nyitja ezt a súgót.</p>''', category='Használat'),
+    Topic('Kód — szerkesztés és minták', '''
+        <p>A Kód fülön a teljes program szerkeszthető. A blokkok módosítása azonnal
+        frissíti a szöveget; az érvényes szöveg frissíti a blokkfát.</p>
+        <p>Tab két szóközzel behúz, Shift+Tab csökkenti a behúzást; kijelölt sorokkal
+        is működik. Az Enter megtartja a behúzást, if/while/else után növeli azt.
+        Ctrl+Z és Ctrl+Y a két fül közös visszavonását és újraalkalmazását végzi.</p>
+        <p>Félkész kód is menthető. Szintaktikai hibánál a hibás sor kiemelést kap,
+        a futtatás és a blokkos szerkesztés a javításig nem érhető el.</p>
+        <p><b>Minta átvétele:</b> válassz a Példák szűrővel, kattints a Példa másolása
+        gombra, majd a Kód fülön illeszd be. A másolás nem írja át és nem futtatja a programot.
+        A példák önálló programok; teljes csere előtt jelöld ki a régi kódot.</p>
+        <p><a href="topic:Sorok és behúzás">Behúzás és sorok</a> ·
+        <a href="topic:Értékek és változónevek">Értékek és névszabályok</a></p>''', category='Használat'),
+    Topic('Futtatás és hibakeresés', '''
+        <p><b>Futtatás (F5)</b> új futást indít az eredeti térképről, üres változólistával.
+        A lépésköz állítja az animált végrehajtás sebességét.</p>
+        <p><b>Nyomkövetés (F6)</b> az első sor végrehajtása előtt áll meg.
+        <b>Lépés (F10)</b> egy forrássort dolgoz fel; ha szükséges, új nyomkövetést indít.
+        A kiemelés a következő sort mutatja, hiba esetén a hibás sort.</p>
+        <p><b>Szünet / folytatás (F8)</b> megtartja a futás állapotát.
+        <b>Leállítás (Shift+F5)</b> megszakítja azt. <b>Alaphelyzet (Ctrl+R)</b>
+        visszaállítja a robotot, térképet és változókat. Futás alatt a kód nem szerkeszthető.</p>
+        <ol><li>A Változók fülön nézd meg, kapott-e már értéket a feltétel.</li>
+        <li>Ciklusnál ellenőrizd, hogy a feltételt újraszámolja-e a törzs.</li>
+        <li>A Napló fülön keresd az utolsó sor hibakódját.</li></ol>
+        <p>A while minden feltételvizsgálata és a végrehajtott else külön feldolgozott sor.
+        A korlát 1000 sor. A nézetváltás és a súgó megnyitása nem lépteti a programot.</p>
+        <p><a href="topic:Hibakódok">Hibakódok és javításuk</a> ·
+        <a href="topic:Futás, korlát">Napló és utasításkorlát</a></p>''', category='Használat'),
+    Topic('Fájlok és csendes mód', '''
+        <p>A bemenet első sora a térkép sor- és oszlopszáma (mindkettő 1–15), utána
+        a térképsorok, végül a MineScript-program következik. Egyetlen robotjel kell.</p>
+        <p><code>.</code> üres kamra, <code>#</code> fal, <code>@</code> arany;
+        <code>^ &gt; v &lt;</code> a robot és iránya. Ez például egy teljes bemenet:</p>
+        <pre>1 3\n&gt;@#\nstep forward 1\nmine here</pre>
+        <p>A Megnyitás új bemenetet tölt be. A Mentés és Mentés másként az eredeti
+        térképet és az aktuális kódot írja ki; a már begyűjtött arany nem változtatja meg
+        a mentett kezdőállapotot. Módosított program eldobása előtt megerősítést kérünk.</p>
+        <p>Parancssori indítás a kiadási mappában:</p>
+        <pre>robot.exe input.txt output.txt\nrobot.exe -q input.txt output.txt</pre>
+        <p>A -q mód ablak nélkül fut, az eredményt a kimeneti naplóba írja.
+        A bemenet és a kimenet eltérő fájl legyen. A kimeneti fájl minden új futáskor
+        felülíródik. A forrásrepóban az EXE a dist mappában található.</p>''', category='Használat'),
+    Topic('Panelek és megjelenés', '''
+        <p>A program játéknézetben indul. A panel címénél húzva mozgatható, a jobb alsó
+        saroknál méretezhető, az × gombbal elrejthető. A fejléc a MINE // SCRIPT feliratnál fogható meg.</p>
+        <p>Eltűnt egy panel? A mindig látható <b>Panelek</b> menü (F4) visszahozza.
+        Az Elrendezés visszaállítása a gyári helyeket adja vissza. F11 átmenetileg
+        elrejti vagy visszahozza a teljes felületet.</p>
+        <p>F9 vált a játéknézet és a teljes szerkesztőnézet között; a kód és futás megmarad.
+        Mindkét nézet külön menti a panelek helyét, méretét és láthatóságát.</p>
+        <p>A Megjelenésben választható az akcentusszín, saját hexaszín, csökkentett
+        kameramozgás és 70–110° látómező. A betűk és panelek az ablak méretét követik.
+        A csákány a csapat által véglegesített pózt használja.</p>
+        <p>Csákánymodell: Minecraft Diamond-Pickaxe — Blender3D, Sketchfab,
+        CC BY 4.0. A forrásjegyzék és a licencek a projekt dokumentációjában találhatók.</p>''', category='Használat'),
+    Topic('Kézi vezérlés és térkép', '''
+        <p>A Balra, Előre, Jobbra és Bányászás gombok közvetlenül vezérlik a robotot.
+        A kameraképre kattintva W/fel lép, A/bal és D/jobb fordít, E/szóköz bányászik.
+        Escape visszavisz a kódhoz. A szerkesztőben gépelés nem mozgatja a robotot.</p>
+        <p>A kézi művelet megszakítja a futó programot; a kézi lépések nem kerülnek a naplóba.
+        Falnál a robot megáll. Új programfutáskor az eredeti térkép áll helyre.</p>
+        <p>A halvány mezők ismeretlenek. A robot az érintett mezőket, illetve az
+        isThere által megvizsgált szomszédot fedezi fel. A szenzor kijelzése önmagában
+        nem tár fel mezőt. Az aranyszámláló a ténylegesen kibányászott rögöket számolja.</p>
+        <p>Az aranyra lépés nem bányászik. Az isThere előre néz, a mine here a robot
+        alatti mezőt használja.</p>''', category='Használat'),
+    Topic('Billentyűk és gyors műveletek', table(
+        ('F1 / F2', 'Használati útmutató / közös kereshető súgó és szintaxis.'),
+        ('F5 / F6 / F10', 'Új futás / új nyomkövetés / egy forrássor végrehajtása.'),
+        ('F8 / Shift+F5 / Ctrl+R', 'Szünet vagy folytatás / leállítás / alaphelyzet.'),
+        ('F9 / F4 / F11', 'Nézetváltás / panelmenü / felület elrejtése-visszahozása.'),
+        ('Ctrl+O / Ctrl+S / Ctrl+Shift+S', 'Megnyitás / mentés / mentés másként.'),
+        ('Ctrl+Z / Ctrl+Y / Ctrl+L', 'Visszavonás / újraalkalmazás / Napló fül.'),
+        ('Enter / Delete a blokkfában', 'Kijelölt blokk módosítása / teljes részfa törlése.'),
+        ('Tab / Shift+Tab a kódban', 'Behúzás növelése / csökkentése.'),
+        ('Escape a kamerán', 'Vissza a kódszerkesztőhöz.'),
+        ) + '<p>A jobb kattintás a blokkfában a módosítás, törlés és beszúrás menüjét nyitja meg.</p>',
+        category='Használat'),
+    Topic('Gyakori elakadások', '''
+        <p><b>Nem futtatható a program:</b> javítsd a kiemelt szintaktikai hibát.
+        Egy szóköz legyen a tokenek között, üres sor és komment nem használható.</p>
+        <p><b>Összehasonlítás az if-ben:</b> az <code>if x &lt; 3</code> helyett
+        <code>set megy to x &lt; 3</code>, majd <code>if megy</code> kell.
+        Az értékblokkok kizárólag a set jobb oldalán szerepelhetnek.</p>
+        <p><b>A blokklistában nincs a kívánt név:</b> írd be a mezőbe. Az első értékadása
+        előtt is hivatkozhatsz rá szerkesztéskor, de olvasás előtt a set sorának le kell futnia.</p>
+        <p><b>A ciklus nem áll le:</b> frissítsd a feltétel változóját a törzsben.
+        A korábbi isThere eredmény nem kérdez újra automatikusan.</p>
+        <p><b>Nincs arany a robot alatt:</b> érzékeld előre, lépj rá, és csak utána bányássz.
+        A fordulás alapiránya balra; jobbra forduláshoz turn by 3 használható.</p>
+        <p><b>Hiányzik az editor:</b> F4 → Szerkesztő, vagy állítsd vissza az elrendezést.
+        Ha a teljes felületet rejtetted el, F11 visszahozza.</p>''', category='Használat'),
+)
+
+
+TOPICS = GUIDE_TOPICS + (
     Topic('Gyors áttekintés', '''
         <p>A MineScript soronként végrehajtott robotprogram. A <b>Blokkok</b> és a
         <b>Kód</b> fül ugyanazt a programot szerkeszti. F5: futtatás; F6: nyomkövetés;
@@ -225,19 +361,25 @@ def searchable(text: str) -> str:
 class SyntaxHelpDialog(QDialog):
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
-        self.setWindowTitle('MineScript — szintaxissegéd')
+        self.setWindowTitle('MineScript — súgó és szintaxis')
         self.resize(940, 650)
         self.setMinimumSize(700, 460)
         self.topic: Topic | None = None
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 24, 24, 24)
         layout.setSpacing(16)
-        dialog_heading(layout, 'MINE', 'SZINTAXIS', self.close)
+        dialog_heading(layout, 'MINE', 'SÚGÓ', self.close)
+        filters = QHBoxLayout()
+        self.category = ChoiceCombo()
+        self.category.addItems(['Minden', 'Használat', 'Szintaxis', 'Példák'])
+        self.category.setAccessibleName('Súgó témaköre')
+        filters.addWidget(self.category)
         self.search = QLineEdit()
-        self.search.setPlaceholderText('Keresés: utasítás, művelet vagy hibakód…')
-        self.search.setAccessibleName('Keresés a MineScript szintaxisban')
+        self.search.setPlaceholderText('Keresés: blokk, utasítás, kezelés vagy hibakód…')
+        self.search.setAccessibleName('Keresés a súgóban és a szintaxisban')
         self.search.setClearButtonEnabled(True)
-        layout.addWidget(self.search)
+        filters.addWidget(self.search, 1)
+        layout.addLayout(filters)
         split = QSplitter(Qt.Orientation.Horizontal)
         split.setChildrenCollapsible(False)
         self.topics = QListWidget()
@@ -245,6 +387,9 @@ class SyntaxHelpDialog(QDialog):
         self.topics.setMinimumWidth(210)
         split.addWidget(self.topics)
         self.browser = QTextBrowser()
+        self.browser.setOpenLinks(False)
+        self.browser.setOpenExternalLinks(False)
+        self.browser.anchorClicked.connect(lambda url: self.open_topic(url.path()) if url.scheme() == 'topic' else None)
         self.browser.setAccessibleName('Szintaxis leírása és másolható példa')
         self.browser.document().setDefaultStyleSheet(getattr(parent, 'theme', Theme()).help_css())
         split.addWidget(self.browser)
@@ -259,8 +404,19 @@ class SyntaxHelpDialog(QDialog):
         footer.addWidget(self.copy_button)
         layout.addLayout(footer)
         self.search.textChanged.connect(self.filter_topics)
+        self.category.currentIndexChanged.connect(lambda: self.filter_topics(self.search.text()))
         self.topics.currentItemChanged.connect(self.show_topic)
         self.filter_topics('')
+
+    def open_topic(self, title):
+        self.category.setCurrentIndex(0)
+        self.search.clear()
+        for row in range(self.topics.count()):
+            item = self.topics.item(row)
+            if TOPICS[item.data(Qt.ItemDataRole.UserRole)].title.startswith(title):
+                self.topics.setCurrentItem(item)
+                self.browser.verticalScrollBar().setValue(0)
+                break
 
     def filter_topics(self, query: str) -> None:
         selected = self.topic
@@ -268,14 +424,23 @@ class SyntaxHelpDialog(QDialog):
         self.topics.blockSignals(True)
         self.topics.clear()
         selected_item = None
+        matches = []
         for index, topic in enumerate(TOPICS):
+            category = self.category.currentText()
+            if category == 'Példák' and not topic.example:
+                continue
+            if category not in ('Minden', 'Példák', topic.category):
+                continue
             content = searchable(topic.title + ' ' + unescape(re.sub('<[^>]+>', ' ', topic.body)) + ' ' + topic.example)
             if all(word in content for word in words):
-                item = QListWidgetItem(topic.title, self.topics)
-                item.setToolTip(topic.title)
-                item.setData(Qt.ItemDataRole.UserRole, index)
-                if topic is selected:
-                    selected_item = item
+                title_match = all(word in searchable(topic.title) for word in words)
+                matches.append((not title_match, index, topic))
+        for body_only, index, topic in sorted(matches, key=lambda match: match[:2]):
+            item = QListWidgetItem(topic.title, self.topics)
+            item.setToolTip(topic.title)
+            item.setData(Qt.ItemDataRole.UserRole, index)
+            if topic is selected and not body_only:
+                selected_item = item
         self.topics.blockSignals(False)
         self.count.setText(f'{self.topics.count()} / {len(TOPICS)} téma')
         self.topics.setCurrentItem(selected_item or self.topics.item(0))

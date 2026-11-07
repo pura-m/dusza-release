@@ -7,7 +7,7 @@ PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 
 | Ellenőrzés | Eredmény |
 | --- | --- |
-| `python -m pytest -q` a kiadási mappában | **301 passed in 37.76s**, nincs kihagyott vagy sikertelen teszt |
+| `python -m pytest -q` a kiadási mappában | **310 passed in 38.34s**, nincs kihagyott vagy sikertelen teszt |
 | `build.bat` teljes telepítés/teszt/build folyamata | Sikeres; a teljes tesztkészlet után elkészült a végleges EXE |
 | `tools/check_exe.py` a végleges binárison | **15 sikeres integrációs eset**, teljes naplóegyezés, 0 kilépési kód, üres stdout/stderr |
 | Önálló EXE a forrásfától elkülönítve | Az EXE-t ideiglenes mappába másolva, onnan futott mind a 15 eset |
@@ -16,10 +16,12 @@ PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 | `tools/capture_design.py` | **33** tényleges Qt-képernyőkép: 4 méret × 2 nézet × 2 editor, szöveges és blokkos nyomkövetés, kész futás, két súgóméret, blokkablak, megjelenés két színnel, színezett munkafelület, hibás és üres kód, egyéni elrendezés, panelmenü, elrejtett felület, lila üvegpanelek és 70°/110° látómező |
 | `tools/capture_responsive.py` | **58** további Qt-képernyőkép: 9 méret × 2 nézet × 2 editor, két párbeszédablak; 150% és 200% DPI mellett további 2 méret × 2 nézet × 2 editor és két-két párbeszédablak |
 | Szintaxissegéd példái | Mind a 15 másolható program sikeresen fut; a kiírt értékek egyeznek a magyarázattal |
+| Közös súgó és listás blokkmezők | 9 új teszteset: egérrel és ismételten választott szenzorérték, teljes literálkészlet és futási hibák megőrzése, jövőbeli és kis-/nagybetűs nevek, a PDF teljes nem lineáris építése valódi ablakokkal, közös F1/F2, témaszűrés, belső hivatkozás és modális blokkablakból használható súgó |
+| `tools/capture_help.py` | 8 tényleges Qt-kép; megtekintett 940×650 és 700×460 súgó, szenzor- és fordulásblokk, valamint a tényleges lenyíló lista |
 | Belső nézet szélső térképméretekkel | 1×1 és 15×15 térkép sikeresen kirajzolva; a felfedezettség változatlan |
 | PDF bemutatóprogram | 64 feldolgozott sor, 4 arany, konzol `4`, végpozíció (3,9), szenzor fal |
 | PDF kézi vezérlés | A controlleren át az összes **8** arany begyűjtve, falnál megáll, kézi műveletek nem bővítik a naplót |
-| `dist/project.zip` beadandócsomag | 106 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
+| `dist/project.zip` beadandócsomag | 111 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
 | Egyedi robotikon | A csapat PNG-je változatlan bájtokkal szerepel a forrásban és az EXE-ben; normál térképen és minitérképen ellenőrzött megjelenítés |
 | Grafika, betűkészlet és stílus az EXE-ben | Mind a 9 mellékelt fájl (csákány, robotkép, Montserrat, licencek és QSS) bájtról bájtra egyezik a forrással; nincs WebEngine/Chromium a binárisban |
 | Színek és beállítások | 13 szín kontrasztja, saját hexérték mentése, hibás bevitel visszautasítása, újranyitás, csökkentett kameramozgás |
@@ -108,8 +110,8 @@ elrendezését nem módosították.
 ## Végleges bináris
 
 - Fájl: `dist/robot.exe`
-- Méret: **47 160 853 bájt**
-- SHA-256: `C05AF7E6DCC0652A8630E835305385413D0F7B71CE6935A96D78348661980E7A`
+- Méret: **47 170 037 bájt**
+- SHA-256: `C56063852B9F385F261CCFF7D44C455E0A5203EDF7DDB0F73F549BFF2C0E82EA`
 
 A kiadási mappa forrásaiból újraépített EXE-n mind a 15 integrációs esetet és a Windows GUI
 indítási/bezárási ellenőrzését ismét lefuttattuk; minden ellenőrzés sikeres.
@@ -121,7 +123,7 @@ gyorsítótárak, ideiglenes munkafájlok és futási naplók nem részei a kiad
 Az `ai.md` nyilatkozat a natív áttervezést, a személyre szabható paneleket,
 az üveghatást, a csákány integrálását, a kamera módosításait, a méretezést és a blokkszerkesztő egyszerűsítését is tartalmazza.
 A `core/` és `services/` Python-fájljai az áttervezés előtti 5e7de98 commithoz
-és az előző kiadáshoz (9f7e7ff) képest változatlanok.
+és az előző kiadáshoz (24638c7) képest változatlanok.
 
 ## Képernyőképek és használhatóság
 

@@ -1,7 +1,7 @@
 from PySide6.QtCore import QRect, Qt, Signal
 from PySide6.QtGui import QAction, QColor, QFont
 from PySide6.QtWidgets import (
-    QComboBox, QDialog, QHBoxLayout, QLabel, QMenu, QPushButton,
+    QDialog, QHBoxLayout, QLabel, QMenu, QPushButton,
     QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
@@ -11,6 +11,7 @@ from core.errors import SyntaxIssue
 from core.serializer import statement_text
 from gui.block_widgets import BlockDialog, KINDS
 from gui.theme import Theme
+from gui.value_choice import ChoiceCombo, variable_names
 
 
 class BlockTree(QTreeWidget):
@@ -54,7 +55,7 @@ class BlockEditor(QWidget):
                     group.addAction(label, lambda checked=False, kind=key: self.add_dialog(kind))
         self.add_button.setMenu(menu)
         controls.addWidget(self.add_button)
-        self.position = QComboBox()
+        self.position = ChoiceCombo()
         self.position.setAccessibleName('Beszúrás helye')
         for label, value in [('Program végére', 'end'), ('Kijelölt elé', 'before'), ('Kijelölt mögé', 'after'), ('Törzs / if ág végére', 'body'), ('Else ág végére', 'else')]:
             self.position.addItem(label, value)
@@ -204,9 +205,10 @@ class BlockEditor(QWidget):
 
     def add_dialog(self, kind: str) -> None:
         line, position = self.selected_line(), self.position.currentData()
-        dialog = BlockDialog(kind, parent=self)
+        dialog = BlockDialog(kind, parent=self, variables=variable_names(self.document.program))
         if dialog.exec() == QDialog.DialogCode.Accepted and dialog.result_node:
             self.apply(lambda: self.document.insert(dialog.result_node, line, position))
+        dialog.deleteLater()
 
     def edit_dialog(self) -> None:
         line = self.selected_line()
@@ -215,9 +217,10 @@ class BlockEditor(QWidget):
         nodes, index = locate(self.document.program, line)
         node = nodes[index]
         kind = 'ifelse' if node.otherwise is not None else node.kind
-        dialog = BlockDialog(kind, node, self)
+        dialog = BlockDialog(kind, node, self, variables=variable_names(self.document.program))
         if dialog.exec() == QDialog.DialogCode.Accepted and dialog.result_node:
             self.apply(lambda: self.document.update(line, dialog.result_node))
+        dialog.deleteLater()
 
     def delete_selected(self) -> None:
         line = self.selected_line()
