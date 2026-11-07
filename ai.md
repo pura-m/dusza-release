@@ -91,6 +91,13 @@ használja. A régi és új megjelenítés egyezését 15 teljes kameraképen el
 
 ## Ellenőrzés
 
+A csapat által továbbított szervezői pontosítás alapján az MI javította a megszakított
+futás naplózását: félbehagyott nyomkövetés után nem kerül EOR a fájlba.
+A soronkénti azonnali fájlírás és az új futáskor történő felülírás már működött.
+Az MI a tényleges output fájl olvasásával ellenőrző teszteket bővítette az első lépés
+előtti és közbeni megszakítással, bezárással, bemenetváltással, alaphelyzettel,
+újraindítással és időzített szünet/folytatással. A súgó és a követelményjegyzék is frissült.
+
 Az MI a PDF 8–10. és 18. oldala alapján listából választható blokkparamétereket
 készített. A listák számokat, logikai értékeket és a teljes programból összegyűjtött
 neveket kínálnak, miközben a szabad bevitel és a futásidejű típusellenőrzés megmarad.

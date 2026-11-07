@@ -156,7 +156,7 @@ def test_execution_locks_both_editors_and_manual_control_unlocks(window):
     window.manual('mine')
     assert window.controller.robot.gold == 1
     assert not window.source.isReadOnly() and window.editor.isEnabled()
-    assert window.output_path.read_bytes() == b'1 step forward 1\nEOR\n'
+    assert window.output_path.read_bytes() == b'1 step forward 1\n'
 
 
 def test_open_invalid_source_resets_undo_and_uses_new_map(window, tmp_path, monkeypatch):

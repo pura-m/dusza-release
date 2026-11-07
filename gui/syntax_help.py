@@ -96,6 +96,9 @@ GUIDE_TOPICS = (
         <li>A Napló fülön keresd az utolsó sor hibakódját.</li></ol>
         <p>A while minden feltételvizsgálata és a végrehajtott else külön feldolgozott sor.
         A korlát 1000 sor. A nézetváltás és a súgó megnyitása nem lépteti a programot.</p>
+        <p>Minden végrehajtott sor naplóbejegyzése azonnal az output fájlba kerül.
+        Félbehagyott nyomkövetésnél csak ezek a sorok maradnak meg, EOR nélkül.
+        A Folytatás hozzáír, az új Futtatás vagy Nyomkövetés felülírja a naplót.</p>
         <p><a href="topic:Hibakódok">Hibakódok és javításuk</a> ·
         <a href="topic:Futás, korlát">Napló és utasításkorlát</a></p>''', category='Használat'),
     Topic('Fájlok és csendes mód', '''
@@ -338,6 +341,11 @@ TOPICS = GUIDE_TOPICS + (
         <p>A naplóban az eredeti forrássorszám szerepel; API-hívásnál a hívás neve,
         kiértékelt paramétere, esetleges visszatérési értéke és hibakódja is.
         A print eredménye a Konzol fülön jelenik meg. Ctrl+L: napló megnyitása.</p>
+        <p>A naplósor minden lépés után azonnal olvasható az output fájlban.
+        Félbehagyott nyomkövetésnél <b>nincs EOR</b>: Leállítás, kézi vezérlés,
+        Alaphelyzet, másik bemenet megnyitása vagy bezárás után a ténylegesen
+        végrehajtott sorok maradnak. Az első lépés előtti megszakítás üres naplót hagy.
+        A Szünet/Folytatás megtartja és folytatja a naplót; az új futás felülírja.</p>
         <p>F8: szünet/folytatás; Shift+F5: leállítás; Ctrl+R: alaphelyzet.
         A kézi vezérlés megszakítja a programot; a kézi műveletek nem naplózódnak.
         A nézetváltás és a súgó megnyitása nem változtatja meg a futást.</p>'''),

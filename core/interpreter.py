@@ -41,7 +41,8 @@ class Interpreter:
         self.reason = reason
         self.done = True
         try:
-            self.logger.write(LIMIT if reason == 'limit' else 'EOR')
+            if reason != 'stopped':
+                self.logger.write(LIMIT if reason == 'limit' else 'EOR')
         finally:
             self.logger.close()
 

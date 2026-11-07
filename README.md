@@ -146,7 +146,11 @@ szerkeszthető. Egy új **Futtatás** vagy **Nyomkövetés** mindig elölről in
 a **Folytatás** megőrzi az aktuális állapotot.
 
 Minden új futás felülírja a megadott naplófájlt. A napló lépésenként kiüríti a
-fájlpuffert, és az alkalmazás Napló fülén követhető, illetve másolható. Normál befejezésnél és futási
+fájlpuffert, így minden végrehajtott sor azonnal olvasható az output fájlban,
+és az alkalmazás Napló fülén követhető, illetve másolható. Félbehagyott nyomkövetésnél
+csak a végrehajtott sorok maradnak meg, `EOR` nélkül. A Leállítás, kézi vezérlés,
+Alaphelyzet, másik bemenet megnyitása és az ablak bezárása sem ír hozzá zárójelölőt.
+A Szünet/Folytatás ugyanazt a naplót folytatja. Normál befejezésnél és futási
 hibánál `EOR` zárja. Ha az 1000. feldolgozott sor után újabb sor következne,
 `INSTRUCTION_COUNT_LIMIT_EXCEEDED` zárja, `EOR` nélkül.
 

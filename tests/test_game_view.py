@@ -134,7 +134,7 @@ def test_game_keys_use_manual_api_and_editor_typing_does_not_move_robot(game_win
     QTest.keyClick(camera, Qt.Key.Key_E)
     assert window.controller.robot.gold == 1 and window.controller.robot.cells[0][1] == '.'
     log = window.output_path.read_bytes()
-    assert log == b'1 print 1\nEOR\n'
+    assert log == b'1 print 1\n'
     QTest.keyClick(camera, Qt.Key.Key_D)
     QTest.keyClick(camera, Qt.Key.Key_W)
     assert window.controller.robot.col == 1 and window.controller.robot.row == 0

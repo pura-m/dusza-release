@@ -7,12 +7,13 @@ PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 
 | Ellenőrzés | Eredmény |
 | --- | --- |
-| `python -m pytest -q` a kiadási mappában | **310 passed in 38.34s**, nincs kihagyott vagy sikertelen teszt |
+| `python -m pytest -q` a kiadási mappában | **323 passed in 74.08s**, nincs kihagyott vagy sikertelen teszt |
 | `build.bat` teljes telepítés/teszt/build folyamata | Sikeres; a teljes tesztkészlet után elkészült a végleges EXE |
 | `tools/check_exe.py` a végleges binárison | **15 sikeres integrációs eset**, teljes naplóegyezés, 0 kilépési kód, üres stdout/stderr |
 | Önálló EXE a forrásfától elkülönítve | Az EXE-t ideiglenes mappába másolva, onnan futott mind a 15 eset |
 | `tools/check_exe_gui.py` a végleges binárison | Valódi Windows Qt-főablak létrejött, WM_CLOSE után szabályos kilépés **0** kóddal |
 | Tömeges futtatás regressziós tesztjei | A teljes pytest-futásban: fájlnevek, számozás, ZIP-gyökér, korábbi ZIP megőrzése hiba esetén |
+| Szervezői pontosítás a folyamatos naplózásról | 13 új eset és a kézi vezérlés meglévő próbái: soronként olvasható output, EOR nélküli megszakítás az első lépés előtt és közben, leállítás/alaphelyzet/bemenetváltás/bezárás, új futás felülírása, időzített szünet/folytatás |
 | `tools/capture_design.py` | **33** tényleges Qt-képernyőkép: 4 méret × 2 nézet × 2 editor, szöveges és blokkos nyomkövetés, kész futás, két súgóméret, blokkablak, megjelenés két színnel, színezett munkafelület, hibás és üres kód, egyéni elrendezés, panelmenü, elrejtett felület, lila üvegpanelek és 70°/110° látómező |
 | `tools/capture_responsive.py` | **58** további Qt-képernyőkép: 9 méret × 2 nézet × 2 editor, két párbeszédablak; 150% és 200% DPI mellett további 2 méret × 2 nézet × 2 editor és két-két párbeszédablak |
 | Szintaxissegéd példái | Mind a 15 másolható program sikeresen fut; a kiírt értékek egyeznek a magyarázattal |
@@ -53,6 +54,10 @@ elrendezését nem módosították.
   négy balfordulat, aranybányászás, felfedezés és a szenzor kijelzésének mellékhatásmentessége.
 - PDF hivatalos naplópéldája, while-visszaugrás és else-sor, üres program,
   futásonkénti felülírás, lépésenként olvasható fájl, EOR és limit elválasztása.
+- Szervezői pontosítás: félbehagyott nyomkövetés EOR nélkül; első lépés előtti és
+  közbeni leállítás, alaphelyzet, bemenetváltás és bezárás; új futás felülírása,
+  valódi időzítővel szünet/folytatás. Az ellenőrzés minden lépés után külön olvassa
+  az output fájlt, még a futás és a fájl lezárása előtt.
 - Pontosan 1000 sor, 1001. sor megakadályozása, hiba az 1000. soron,
   az 1000. sorra eső végső hamis while-feltétel, else beszámítása a limitbe.
 - 8193 számjegyű egész kiírása, a CPython alapértelmezett konverziós határán túl.
@@ -110,8 +115,8 @@ elrendezését nem módosították.
 ## Végleges bináris
 
 - Fájl: `dist/robot.exe`
-- Méret: **47 170 037 bájt**
-- SHA-256: `C56063852B9F385F261CCFF7D44C455E0A5203EDF7DDB0F73F549BFF2C0E82EA`
+- Méret: **47 171 223 bájt**
+- SHA-256: `AEACD943AA95F58E6B0BA7851426EF19D9A4436245CF545C50174F8BF17FF6A2`
 
 A kiadási mappa forrásaiból újraépített EXE-n mind a 15 integrációs esetet és a Windows GUI
 indítási/bezárási ellenőrzését ismét lefuttattuk; minden ellenőrzés sikeres.
@@ -122,8 +127,9 @@ a `dist/robot.exe` és a `dist/project.zip` is verziókövetett. A virtuális k�
 gyorsítótárak, ideiglenes munkafájlok és futási naplók nem részei a kiadásnak.
 Az `ai.md` nyilatkozat a natív áttervezést, a személyre szabható paneleket,
 az üveghatást, a csákány integrálását, a kamera módosításait, a méretezést és a blokkszerkesztő egyszerűsítését is tartalmazza.
-A `core/` és `services/` Python-fájljai az áttervezés előtti 5e7de98 commithoz
-és az előző kiadáshoz (24638c7) képest változatlanok.
+A `services/` Python-fájljai az előző kiadáshoz (e9ae2a4) képest változatlanok.
+A `core/` egyetlen módosítása a szervezői pontosítás szerinti megszakítás:
+az interpreter leállítása EOR hozzáírása nélkül zárja le a naplófájlt.
 
 ## Képernyőképek és használhatóság
 

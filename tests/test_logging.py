@@ -1,4 +1,5 @@
 from pathlib import Path
+import pytest
 from core.interpreter import Interpreter
 from core.logger import RunLogger
 from core.maze import read_input, parse_input
@@ -27,10 +28,18 @@ def test_each_step_is_visible_and_rerun_truncates(tmp_path):
     assert again.done and output.read_bytes() == b'EOR\n'
 
 
-def test_stop_idempotent_no_extra_steps(tmp_path):
-    engine = Interpreter(parse('while true\n'), parse_input('1 1\n>\n').maze, RunLogger(tmp_path / 'o'))
-    engine.step()
+@pytest.mark.parametrize('steps', [0, 1, 3])
+def test_stop_idempotent_no_extra_steps(tmp_path, steps):
+    output = tmp_path / 'o'
+    engine = Interpreter(parse('while true\n'), parse_input('1 1\n>\n').maze, RunLogger(output))
+    for _ in range(steps):
+        engine.step()
+    expected = '1\n' * steps
+    assert output.read_bytes() == expected.encode()
     engine.stop()
     engine.stop()
     assert engine.step() is None
-    assert engine.logger.text == '1\nEOR\n'
+    assert engine.logger.text == expected
+    assert output.read_bytes() == expected.encode()
+    assert engine.done and engine.reason == 'stopped' and engine.count == steps
+    assert engine.logger.closed and engine.logger.stream.closed

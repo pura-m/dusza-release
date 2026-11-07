@@ -1,9 +1,10 @@
 from pathlib import Path
 import time
+import pytest
 
 from PySide6.QtCore import QTimer, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QDialog
+from PySide6.QtWidgets import QDialog, QFileDialog
 
 from core.editor import locate
 from core.parser import parse
@@ -100,9 +101,9 @@ def test_debug_live_log_sensor_manual_and_reset(app, tmp_path):
     assert robot.discovered == known
     QTest.mouseClick(window.manual_buttons['forward'], Qt.MouseButton.LeftButton)
     assert window.controller.state == 'manual' and robot.col == 1
-    assert output.read_bytes() == b'1\nEOR\n'
+    assert output.read_bytes() == b'1\n'
     QTest.mouseClick(window.manual_buttons['forward'], Qt.MouseButton.LeftButton)
-    assert robot.col == 2 and output.read_bytes() == b'1\nEOR\n'
+    assert robot.col == 2 and output.read_bytes() == b'1\n'
     window.reset_action.trigger()
     assert window.controller.robot.col == 0 and window.variables.rowCount() == 0
     window.close()
@@ -165,3 +166,101 @@ def test_empty_program_and_unwritable_output(app, tmp_path):
     assert window.controller.state == 'completed'
     assert (tmp_path / 'out').read_bytes() == b'EOR\n'
     window.close()
+
+
+@pytest.mark.parametrize('action', ['stop', 'reset', 'close', 'open'])
+@pytest.mark.parametrize('steps', [0, 2])
+def test_abandoned_debug_keeps_only_executed_lines(app, tmp_path, monkeypatch, action, steps):
+    input_path, output = tmp_path / 'input.txt', tmp_path / 'output.txt'
+    input_path.write_text('1 1\n>\nprint 0\nprint false\nprint 2\n', encoding='utf-8')
+    output.write_bytes(b'previous run\nEOR\n')
+    window = MainWindow(input_path, output)
+    try:
+        window.debug_action.trigger()
+        engine = window.controller.engine
+        assert output.read_bytes() == b''
+        expected = b''
+        for entry in [b'1 print 0\n', b'2 print false\n'][:steps]:
+            window.step_action.trigger()
+            expected += entry
+            assert output.read_bytes() == expected
+            assert window.log_view.toPlainText() == expected.decode().rstrip('\n')
+        assert not engine.done and not engine.logger.closed
+        if action == 'open':
+            other = tmp_path / 'other.txt'
+            other.write_text('1 1\n>\nprint 9\n', encoding='utf-8')
+            monkeypatch.setattr(QFileDialog, 'getOpenFileName', lambda *_: (str(other), ''))
+            window.open_file()
+            assert window.input_path == other
+        elif action == 'close':
+            window.close()
+        else:
+            getattr(window, action + '_action').trigger()
+        app.processEvents()
+        assert engine.done and engine.reason == 'stopped'
+        assert engine.logger.closed and engine.logger.stream.closed
+        assert engine.count == steps and not window.controller.timer.isActive()
+        assert output.read_bytes() == expected
+    finally:
+        window.close()
+
+
+@pytest.mark.parametrize('stop_first', [False, True])
+def test_new_debug_run_overwrites_partial_log(app, tmp_path, stop_first):
+    input_path, output = tmp_path / 'input.txt', tmp_path / 'output.txt'
+    input_path.write_text('1 1\n>\nprint 0\nprint false\n', encoding='utf-8')
+    window = MainWindow(input_path, output)
+    try:
+        window.debug_action.trigger()
+        window.step_action.trigger()
+        previous = window.controller.engine
+        if stop_first:
+            window.stop_action.trigger()
+        assert output.read_bytes() == b'1 print 0\n'
+        window.debug_action.trigger()
+        assert output.read_bytes() == b'' and window.log_view.toPlainText() == ''
+        assert previous.logger.text == '1 print 0\n' and previous.logger.stream.closed
+        window.step_action.trigger()
+        assert output.read_bytes() == b'1 print 0\n'
+        window.step_action.trigger()
+        assert output.read_bytes() == b'1 print 0\n2 print false\nEOR\n'
+        assert window.controller.state == 'completed'
+    finally:
+        window.close()
+
+
+def test_timer_log_is_readable_while_paused_and_resume_appends(app, tmp_path):
+    input_path, output = tmp_path / 'input.txt', tmp_path / 'output.txt'
+    input_path.write_text('1 1\n>\nprint 0\nprint false\nprint 2\n', encoding='utf-8')
+    window = MainWindow(input_path, output)
+    snapshots = []
+
+    def inspect_step():
+        engine = window.controller.engine
+        if engine is not None and engine.count > len(snapshots):
+            snapshots.append(output.read_bytes())
+            if engine.count == 1:
+                window.pause_action.trigger()
+
+    def wait_until(predicate):
+        deadline = time.monotonic() + 5
+        while not predicate() and time.monotonic() < deadline:
+            QTest.qWait(10)
+        assert predicate()
+
+    window.controller.changed.connect(inspect_step)
+    try:
+        window.controller.timer.setInterval(10)
+        window.run_action.trigger()
+        assert output.read_bytes() == b''
+        wait_until(lambda: window.controller.state == 'paused')
+        assert snapshots == [b'1 print 0\n']
+        assert not window.controller.engine.logger.closed
+        QTest.qWait(30)
+        assert output.read_bytes() == b'1 print 0\n'
+        window.pause_action.trigger()
+        wait_until(lambda: window.controller.state == 'completed')
+        assert snapshots == [b'1 print 0\n', b'1 print 0\n2 print false\n',
+                             b'1 print 0\n2 print false\n3 print 2\nEOR\n']
+    finally:
+        window.close()

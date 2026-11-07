@@ -45,6 +45,9 @@ nem helyettesíti a 3. pontban kért blokképítést.
 A felületen a koordináták 1-től számozottak. A kézi gyűjtést a 3. sor 3. oszlopán
 lévő első aranyrögön kezdd, még a program `mine here` sora előtt. Az aktuális
 program megszakad; a kézi aranyszámláló nő, a program `count` változója nem fut tovább.
+A félbehagyott nyomkövetés output fájljában csak a végrehajtott sorok maradnak,
+EOR nélkül. Mutassátok meg, hogy léptetéskor azonnal frissül a fájl, egy új
+nyomkövetés indításakor pedig felülíródik.
 
 ## A 10. pont szakmai magyarázatának vázlata
 

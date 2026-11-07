@@ -21,6 +21,7 @@ A dokumentum teljes szövege és a 7–10. oldal blokkábrái feldolgozva.
 | Beszúrás elé/mögé/törzsbe/else ágba, nem lineáris építés (8, 18) | core/editor.py, gui/block_editor.py | test_video.py |
 | Max. három vezérlőszint, teljes részfa törlése (10) | core/parser.py, editor.py | test_editor.py |
 | Futásonként felülírás, élő napló, while/else sorok (11–12) | core/logger.py, interpreter.py | test_logging.py |
+| Félbehagyott nyomkövetés: végrehajtott sorok, EOR nélkül (szervezői pontosítás) | core/interpreter.py, services/execution_controller.py | test_logging.py, test_gui.py, test_game_view.py |
 | Hivatalos naplópélda, API-értékek és hibák formátuma (11–12) | core/logger.py, interpreter.py | test_logging.py, test_errors.py |
 | Üres program, EOR, 1000/1001 határ (12) | core/interpreter.py | test_instruction_limit.py |
 | Felfedezés, szenzor mellékhatás nélkül, aranyszámláló (12–13) | core/robot.py, gui/maze_widget.py | test_robot.py, test_gui.py |
@@ -66,9 +67,14 @@ helyett. A naplófájl formátuma és lépésenkénti írása változatlan.
   hidalja át, a globális Python-biztonsági beállítás megváltoztatása nélkül.
 - Ütközéskor a robot az utolsó sikeresen elért mezőn marad, a köztes mezők felfedezettek.
   Ez a 6. oldali „soron következő lépésnél” megfogalmazást követi.
-- Megszakításkor (Leállítás/kézi irányítás) a megkezdett program naplója lezárul EOR-ral.
-  A kézi műveletek maguk soha nem kapnak naplóbejegyzést. A PDF nem ad külön
-  megszakításjelölőt; az EOR-t a 11. oldal általános befejezési szabálya indokolja.
+- A csapat által 2026. november 7-én továbbított szervezői pontosítás szerint a napló
+  a végrehajtással együtt, soronként azonnal az output fájlba íródik. Félbehagyott
+  nyomkövetésnél a végrehajtott sorok maradnak meg, **EOR nélkül**. Ez felülírja
+  a korábbi, megszakításkor is EOR-t író értelmezést. A Leállítás, kézi irányítás,
+  Alaphelyzet, bemenetváltás és bezárás ezért csak lezárja a fájlt, nem ír zárójelölőt.
+  A Szünet/Folytatás ugyanazt a naplót folytatja; új futáskor a fájl felülíródik.
+  Normál befejezés és futásidejű hiba továbbra is EOR-ral zárul, a limit külön jelölőt kap.
+  A kézi műveletek maguk soha nem kapnak naplóbejegyzést.
 - A fájlban LF sorvéget, UTF-8 kódolást és az utolsó sor után is sortörést használunk.
 - Az alapértelmezett nézet a Blokkok fül, a PDF 7. és 18. oldalán előírt vizuális
   blokkos szerkesztéssel. A Kód fül ugyanannak a programnak a szöveges szerkesztője.
