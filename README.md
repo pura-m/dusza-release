@@ -260,7 +260,8 @@ a korábbi ZIP nem íródik felül.
 - `tools/`: build-ellenőrzés, képernyőképek, tömeges futtatás és beadandó-csomagolás.
 
 A követelmények tételes megfeleltetése és a PDF kétértelműségeinek kezelése:
-[docs/requirements.md](docs/requirements.md). A videóhoz:
+[docs/requirements.md](docs/requirements.md). Az aktuális vizsgálat és beadási teendők:
+[docs/pdf-audit.md](docs/pdf-audit.md). A videóhoz:
 [docs/video_checklist.md](docs/video_checklist.md). A tényleges ellenőrzési eredmények:
 [docs/verification.md](docs/verification.md). A build részletei: [build.md](build.md).
 

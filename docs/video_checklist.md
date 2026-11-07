@@ -6,8 +6,9 @@ különbözteti meg a még elkészítendő videófelvételtől. A videó legfelj
 
 Javasolt felbontás: 1920×1080. Induláskor a játéknézet látható; F9-cel válthatsz
 a teljes magasságú szerkesztőre. A panelek címével és sarokfogantyújával adj több helyet annak,
-amit éppen bemutatsz. Blokképítés előtt válts a **Blokkok** fülre; az alatta lévő
-élő forráskód maradjon látható. A Kód fül szöveges szerkesztése külön extra funkció,
+amit éppen bemutatsz. Blokképítés előtt válts a **Blokkok** fülre; közben többször
+válts át a **Kód** fülre is, hogy látszódjon a változásokat követő szöveges forrás.
+A Kód fül szöveges szerkesztése külön extra funkció,
 nem helyettesíti a 3. pontban kért blokképítést.
 
 | PDF-pont | Művelet és várt eredmény | Funkcionális ellenőrzés | Felvétel |
@@ -27,10 +28,10 @@ nem helyettesíti a 3. pontban kért blokképítést.
 | 5 | Ctrl+S: térkép+program mentése, kilépés, az így mentett bemenet újraindítása, F5, napló | betöltött program futása és eredeti térkép mentése tesztelve | [ ] |
 | 6 | F6, F10 léptetés végig, változók, több Ctrl+L | léptetés és automatikus futás teljes naplója egyezik; élő fájl ellenőrizve | [ ] |
 | 7 | F6, az első aranymező eléréséig léptetés, kézi Bányászás, minden további arany és falnak menés | valódi controllerrel mind a 8 arany, változatlan kézi napló és falnál megállás tesztelve | [ ] |
-| 8.1 | Set változónév `while`, majd `9lives`: elutasítás | Qt-mezőellenőrzés és parser-teszt | [ ] |
-| 8.2 | If arany végére `if true`, bele `print 1`; új vezérlőblokk ott már tilos. Futtatás után részfa törlése | mélységkorlát, tranzakció és részfatörlés tesztelve | [ ] |
-| 8.3 | Program végére `mine here`, futtatás: E_NO_GOLD; blokk törlése | motor- és Qt-hibakijelzési teszt | [ ] |
-| 8.4 | Program végére `while true`, bele `print 1`; Azonnal sebesség, F5: limit; részfa törlése | Qt-időzített futás, pontos 1001 naplósor tesztelve | [ ] |
+| 8.1 | Set változónév `while`, majd `9lives`: elutasítás | tényleges Qt-blokkablak, tiltott Beszúrás | [ ] |
+| 8.2 | If arany végére `if true`, bele `print 1`; új vezérlőblokk ott már tilos. Futtatás után részfa törlése | Qt-blokkablakos beszúrás, negyedik szint elutasítása; futás után 4 darab `1` és a végső `4`; törlés után pontos forrásegyezés | [ ] |
+| 8.3 | Program végére `mine here`, futtatás: E_NO_GOLD; blokk törlése | Qt-blokkablak, időzített futás, látható hibakód, `14 mine here E_NO_GOLD` és EOR a fájlban | [ ] |
+| 8.4 | Program végére `while true`, bele `print 1`; Azonnal sebesség, F5: limit; részfa törlése | Qt-blokkablak, időzített futás, pontos 1001 naplósor, látható limit; törlés után újra helyes normál futás | [ ] |
 | 9 | Alapértelmezett játéknézet, bal alsó editor, minimap; panelek mozgatása/méretezése, elrejtés és visszahozás; F9 nézetváltás; W/A/D/E kézi vezérlés; szöveges szerkesztés és közös visszavonás | játéknézet, panelek, fókusz, állapotmegőrzés, naplóegyezés és szöveges editor tesztelve | [ ] |
 | 10 | A közös léptethető motor vagy hibaprioritás magyarázata, saját hangalámondással | megvalósítás és szakmai vázlat lent; felvétel nem készült | [ ] |
 
@@ -68,7 +69,7 @@ Ez vázlat a csapat saját bemutatójához, nem állítás arról, hogy a csapat
 - [ ] Minden pont jól olvasható és követhető, a napló megnyitása is ténylegesen látható.
 - [ ] A teljes videó és mindkét rész időtartama a PDF korlátain belül marad.
 - [ ] A bemutatott EXE az utolsó forrásból készült.
-- [ ] Az `ai.md` hiányzó pontos modell- és kliensazonosítóit a csapat ellenőrizte.
+- [x] Az `ai.md` a csapat által megadott modellnevet és a helyben ellenőrzött eszközverziókat tartalmazza.
 - [ ] `project.zip`, `bemutato.mp4` és a tényleges versenybemenetekből készült
   `results.zip` a csapat előírt beadási helyére került.
 

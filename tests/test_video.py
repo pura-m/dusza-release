@@ -102,3 +102,102 @@ def test_video_8_runtime_demonstrations():
     limited = Interpreter(parse(document.source + 'while true\n  print 1\n'), document.maze)
     limited.run()
     assert limited.reason == 'limit' and len(limited.logger.lines) == 1001
+
+
+def test_video_8_temporary_changes_through_real_block_dialogs(app, tmp_path):
+    import time
+    from PySide6.QtCore import QTimer, Qt
+    from PySide6.QtTest import QTest
+    from gui.block_widgets import BlockDialog
+    from gui.main_window import MainWindow
+
+    window = MainWindow(ROOT / 'examples/input_video_complete.txt', tmp_path / 'output.txt')
+    window.show()
+    baseline = window.source.toPlainText()
+
+    def select(text):
+        line = find_line(window.document, text)
+        item = window.editor.tree.findItems(str(line), Qt.MatchFlag.MatchExactly | Qt.MatchFlag.MatchRecursive, 0)[0]
+        window.editor.tree.setCurrentItem(item)
+
+    def add(kind, value=None, *, anchor=None, position='end', invalid_names=False):
+        if anchor:
+            select(anchor)
+        window.editor.position.setCurrentIndex(window.editor.position.findData(position))
+        errors = []
+
+        def fill():
+            dialog = app.activeModalWidget()
+            try:
+                assert isinstance(dialog, BlockDialog)
+                if invalid_names:
+                    for name in ['while', '9lives']:
+                        dialog.target.setText(name)
+                        assert not dialog.save_button.isEnabled()
+                    dialog.reject()
+                    return
+                if value is not None:
+                    dialog.first.setCurrentIndex(dialog.first.findData(value))
+                assert dialog.save_button.isEnabled()
+                QTest.mouseClick(dialog.save_button, Qt.MouseButton.LeftButton)
+            except BaseException as exc:
+                errors.append(exc)
+                dialog.reject()
+
+        QTimer.singleShot(0, fill)
+        window.editor.add_dialog(kind)
+        if errors:
+            raise errors[0]
+
+    def run():
+        window.run_action.trigger()
+        deadline = time.monotonic() + 15
+        while window.controller.active and time.monotonic() < deadline:
+            QTest.qWait(10)
+        assert not window.controller.active
+
+    def remove(text):
+        select(text)
+        window.editor.delete_action.trigger()
+        assert window.document.source == window.source.toPlainText() == baseline
+
+    try:
+        window.speed.setCurrentIndex(0)
+        add('set', invalid_names=True)
+        assert window.document.source == baseline
+
+        add('if', 'true', anchor='if arany', position='body')
+        add('print', '1', anchor='if true', position='body')
+        valid = window.document.source
+        add('while', 'false', anchor='if true', position='body')
+        assert window.document.source == valid
+        assert 'Legfeljebb három' in window.game.notifications.visible[-1].text
+        run()
+        assert window.controller.state == 'completed' and window.controller.robot.gold == 4
+        assert window.console.toPlainText().splitlines() == ['1', '1', '1', '1', '4']
+        remove('if true')
+
+        add('mine')
+        run()
+        assert window.controller.state == 'error'
+        assert 'E_NO_GOLD' in window.game.notifications.visible[-1].text
+        assert window.output_path.read_bytes().endswith(b'14 mine here E_NO_GOLD\nEOR\n')
+        window.editor.tree.setCurrentItem(window.editor.tree.topLevelItem(window.editor.tree.topLevelItemCount() - 1))
+        window.editor.delete_action.trigger()
+        assert window.document.source == baseline
+
+        add('while', 'true')
+        add('print', '1', anchor='while true', position='body')
+        run()
+        log = window.output_path.read_bytes().splitlines()
+        assert window.controller.state == 'limit' and window.controller.engine.count == 1000
+        assert len(log) == 1001 and log[-1] == b'INSTRUCTION_COUNT_LIMIT_EXCEEDED'
+        assert b'EOR' not in log
+        assert 'INSTRUCTION_COUNT_LIMIT_EXCEEDED' in window.game.notifications.visible[-1].text
+        remove('while true')
+        run()
+        assert window.controller.state == 'completed' and window.console.toPlainText() == '4'
+        assert window.controller.engine.count == 64
+    finally:
+        window.saved_source = window.source.toPlainText()
+        window.close()

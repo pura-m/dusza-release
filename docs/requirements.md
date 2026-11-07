@@ -2,6 +2,7 @@
 
 Elsődleges forrás: `Robotszimulátor.pdf`, Dusza 2026/2027 I. forduló, 19 oldal.
 A dokumentum teljes szövege és a 7–10. oldal blokkábrái feldolgozva.
+Az aktuális, pontonkénti vizsgálat és a még hiányzó beadandók: [PDF-audit](pdf-audit.md).
 
 | Előírás (PDF-oldal) | Megvalósítás | Ellenőrzés |
 | --- | --- | --- |

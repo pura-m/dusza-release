@@ -3,11 +3,12 @@
 ## Eszközök és azonosítók
 
 - **OpenAI Codex**: a projektet a helyi fájlrendszerben szerkesztő fejlesztői ügynök.
-- **Modellcsalád: GPT-6**, a munkamenetben rendelkezésre álló rendszerinformáció szerint.
-  A pontos modellváltozat és a Codex kliens kiadási azonosítója nem volt elérhető
-  ellenőrizhető adatként; ezekhez nem rendelünk kitalált verziószámot.
-- **Kitöltendő a csapat által a beadás előtt:** a felületen vagy munkamenetnaplóban
-  látható pontos modellazonosító: `________________`; Codex kliensverzió: `________________`.
+- **Modell: GPT 6 Astra**, **Extra High** beállítással. Ezt a felületen látható
+  megnevezést a csapat 2026. november 7-én megerősítette. Külön, dátummal jelölt
+  modell-snapshot nem áll rendelkezésre; ilyen azonosítót nem találunk ki.
+- **Helyben ellenőrzött eszközverziók:** a PATH-on elérhető Codex CLI
+  `0.164.0-alpha.11.1` (`codex --version`), az azt tartalmazó VS Code Codex-bővítmény
+  `26.1021.22027` (a telepített csomag `package.json` állománya szerint).
 - Alkalmazott helyi készség: `design-taste-frontend` (tasteskill v2), az
   alkalmazásképernyőkre vonatkozó rész. A kiválasztott stílus neve: `True-black flat`;
   a legutóbbi áttervezés véletlenszám-generátorának kezdőértéke: 421685703.
@@ -90,6 +91,13 @@ A natív renderelő fejlesztési segéddé vált; a futó alkalmazás csak a ké
 használja. A régi és új megjelenítés egyezését 15 teljes kameraképen ellenőrizte.
 
 ## Ellenőrzés
+
+A teljes PDF-felülvizsgálat a 19 oldal szövegét és a blokkábrákat, valamint a csapat
+által továbbított szervezői pontosításokat használta. Az MI külön, valódi Qt-blokkablakokon
+keresztül ellenőrizte a bemutató 8.1–8.4. lépéseit. A 240 fájlos helyi csomagpróba
+pontos kimeneteket adott; a 35 saját, EXE-be csomagolt Python-modul fordított kódja
+egyezett a jelenlegi forrással. A vizsgálat nem helyettesíti a később kiosztott
+hivatalos bemeneteket vagy a csapat bemutatóvideóját. Részletek: `docs/pdf-audit.md`.
 
 Az MI stabilitási vizsgálata szimulált írási és lezárási hibával két hibás naplókezelési
 ágat reprodukált. A javítás után ezek leállítják a futást, nem jelentenek sikeres

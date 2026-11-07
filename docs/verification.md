@@ -7,14 +7,17 @@ PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 
 | Ellenőrzés | Eredmény |
 | --- | --- |
-| `python -m pytest -q` a kiadási mappában | **350 passed in 58.77s**, nincs kihagyott vagy sikertelen teszt |
-| `build.bat` teljes telepítés/teszt/build folyamata | Sikeres; a teljes tesztkészlet után elkészült a végleges EXE |
+| `python -m pytest -q` a kiadási mappában | **351 passed in 47.96s**, nincs kihagyott vagy sikertelen teszt |
+| `build.bat` teljes telepítés/teszt/build folyamata | Az utolsó build 350 sikeres teszt után készült; a PDF-audit egy új tesztet és dokumentációt adott hozzá, a futási forrás és a bináris változatlan |
 | `tools/check_exe.py` a végleges binárison | **15 sikeres integrációs eset**, teljes naplóegyezés, 0 kilépési kód, üres stdout/stderr |
 | Önálló EXE a forrásfától elkülönítve | Az EXE-t ideiglenes mappába másolva, onnan futott mind a 15 eset |
 | `tools/check_exe_gui.py` a végleges binárison | Valódi Windows Qt-főablak létrejött, WM_CLOSE után szabályos kilépés **0** kóddal |
 | Tömeges futtatás regressziós tesztjei | A teljes pytest-futásban: fájlnevek, számozás, ZIP-gyökér, korábbi ZIP megőrzése hiba esetén |
 | Szervezői pontosítás a folyamatos naplózásról | 13 új eset és a kézi vezérlés meglévő próbái: soronként olvasható output, EOR nélküli megszakítás az első lépés előtt és közben, leállítás/alaphelyzet/bemenetváltás/bezárás, új futás felülírása, időzített szünet/folytatás |
 | Stabilitás és részleges felületfrissítés | 27 új eset: napló write/flush/close hibák, eredeti hiba megőrzése, helyreállás új futással, EOR-írás hibája, sikertelen programmentés és fájlcsere, kijelölés/görgetés, változócellák, Normál/Kímélő grafika és tárolása |
+| Teljes PDF-felülvizsgálat | 19 oldal ellenőrizve; az új Qt-próba a videó 8.1–8.4. ideiglenes módosításait végigfuttatja, majd törlés után visszaállítja az eredeti programot |
+| Tömeges helyi csomagpróba | 240 generált bemenet, Python batch mód, 1,678 s; minden output és ZIP-gyökér pontos. 16 ismert válaszú eset ismétlése, nem hivatalos bemenetek |
+| Forrás és EXE kódegyezése | Mind a 35 saját beágyazott Python-modul kódja pontosan egyezik a jelenlegi forrásból fordított kóddal |
 | `tools/capture_design.py` | **33** tényleges Qt-képernyőkép: 4 méret × 2 nézet × 2 editor, szöveges és blokkos nyomkövetés, kész futás, két súgóméret, blokkablak, megjelenés két színnel, színezett munkafelület, hibás és üres kód, egyéni elrendezés, panelmenü, elrejtett felület, lila üvegpanelek és 70°/110° látómező |
 | `tools/capture_responsive.py` | **58** további Qt-képernyőkép: 9 méret × 2 nézet × 2 editor, két párbeszédablak; 150% és 200% DPI mellett további 2 méret × 2 nézet × 2 editor és két-két párbeszédablak |
 | Szintaxissegéd példái | Mind a 15 másolható program sikeresen fut; a kiírt értékek egyeznek a magyarázattal |
@@ -23,7 +26,7 @@ PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 | Belső nézet szélső térképméretekkel | 1×1 és 15×15 térkép sikeresen kirajzolva; a felfedezettség változatlan |
 | PDF bemutatóprogram | 64 feldolgozott sor, 4 arany, konzol `4`, végpozíció (3,9), szenzor fal |
 | PDF kézi vezérlés | A controlleren át az összes **8** arany begyűjtve, falnál megáll, kézi műveletek nem bővítik a naplót |
-| `dist/project.zip` beadandócsomag | 116 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
+| `dist/project.zip` beadandócsomag | 117 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
 | Egyedi robotikon | A csapat PNG-je változatlan bájtokkal szerepel a forrásban és az EXE-ben; normál térképen és minitérképen ellenőrzött megjelenítés |
 | Grafika, betűkészlet és stílus az EXE-ben | Mind a 9 mellékelt fájl (csákány, robotkép, Montserrat, licencek és QSS) bájtról bájtra egyezik a forrással; nincs WebEngine/Chromium a binárisban |
 | Színek és beállítások | 13 szín kontrasztja, saját hexérték mentése, hibás bevitel visszautasítása, újranyitás, csökkentett kameramozgás |
@@ -205,19 +208,19 @@ Példák: [laptop](images/laptop.png), [4K](images/tv_4k.png).
    Az azokon elért eredmény és a 300 pont nem igazolható előre.
 2. A `bemutato.mp4` felvétel még nem készült el. A teljes, pontonkénti felvételi
    ellenőrzőlista elkészült, de nem helyettesíti a tényleges videót és hangalámondást.
-3. Az `ai.md` pontos modellkiadását és Codex kliensverzióját a csapatnak kell
-   ellenőriznie és kitöltenie. Ismeretlen adatokhoz nincs kitalált verziószám.
-4. Nem történt versenybeadás vagy SFTP-feltöltés. A helyi mintakimenetekből készült ZIP
+3. Nem történt versenybeadás vagy SFTP-feltöltés. A helyi mintakimenetekből készült ZIP
    kizárólag ellenőrzés, nem hivatalos versenyeredmény.
-5. A PDF által előírt blokkos mód az alapértelmezett, a szöveges editor a Kód fülön
+4. A PDF által előírt blokkos mód az alapértelmezett, a szöveges editor a Kód fülön
    választható. A bemutató blokképítését a Blokkok fülön kell elvégezni.
    Drag-and-drop nincs; a menük és beszúrási pozíciók biztosítják a kért műveleteket.
-6. A felület Windows asztali méretekre készült, legalább 960×540 logikai pixelre.
+5. A felület Windows asztali méretekre készült, legalább 960×540 logikai pixelre.
    150/200% DPI-szimuláció történt; más OS-en, fizikai TV-n, eltérő nézési távolságból,
    illetve más Python/Qt-verziókkal nem történt teljes ellenőrzés.
-7. A játéknézet szoftveresen rajzolt, retro belső nézet. A képsebesség gépfüggő;
+6. A játéknézet szoftveresen rajzolt, retro belső nézet. A képsebesség gépfüggő;
    az animáció nem hajt végre utasításokat, és nem módosítja a robotot vagy a napló tartalmát.
 
 A végleges tesztkészletben nincs ismert bukó teszt vagy igazolt nyelvi eltérés.
+A teljes PDF-audit és a beadandók állapota: [pdf-audit.md](pdf-audit.md).
+A modellmegnevezés és a helyben azonosított eszközverziók az `ai.md` fájlban rögzítve.
 A PDF-ben talált értelmezési bizonytalanságokat a [requirements.md](requirements.md)
 rögzíti; ez nem állítja, hogy a szervezők minden ilyen esetben ugyanezt az értelmezést választják.
