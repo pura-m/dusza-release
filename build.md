@@ -86,6 +86,21 @@ további függőség nélkül. A kőfal- és aranygrafikát a program állítja 
 nincs letöltendő textúracsomag. A kép retro hatású, legfeljebb 560 pixel széles
 belső képből méreteződik át, a kezelőfelület teljes ablakfelbontáson marad.
 
+A gyémántcsákány eredeti glTF-modellje, textúrája, licence és a kész 512×512-es,
+átlátszó kézbeli PNG a `gui/assets/pickaxe/` mappában van. A build ezeket is az
+EXE-be csomagolja. A játék futtatásához és a szokásos buildhez nem kell Blender.
+A képet Blender **5.1.2** segítségével rendereltük. Opcionális újrarenderelés:
+
+```powershell
+& 'C:\Program Files\Blender Foundation\Blender 5.1\blender.exe' --background --factory-startup --python tools/render_pickaxe.py
+```
+
+A parancs a `first_person.png` fájlt készíti újra az eredeti modellből, beállított
+kamerával és fényekkel; az eredeti geometriát és textúrát nem módosítja.
+A forrás és a CC BY 4.0 licenc részletei: [grafikai forrásjegyzék](docs/assets.md).
+A 95°-os alapértelmezett látómező a Megjelenés ablakban 70–110° között állítható,
+a választás QSettings alatt a `camera/fov` kulcsba kerül.
+
 Az üvegpanelek háttérelmosását a meglévő Qt `QGraphicsBlurEffect` végzi egy
 külön kameraképen. Mind a négy panel ugyanazt a gyorsítótárazott elmosott képet
 használja, saját pozíciójának megfelelő kivágással. Nem szükséges új függőség,

@@ -98,6 +98,10 @@ def main():
     window.game.panel_menu.close()
     window.game.toggle_hud()
     capture('hidden_ui.png')
+    for fov in (70, 110):
+        window.set_fov(fov)
+        capture(f'fov_{fov}.png')
+    window.set_fov(95)
     window.game.reset_layout()
     window.set_accent('#a855f7')
     capture('glass_purple.png')

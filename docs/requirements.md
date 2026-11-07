@@ -70,7 +70,7 @@ helyett. A naplófájl formátuma és lépésenkénti írása változatlan.
   a kamera fölötti panelekbe; nincs második program, robot vagy futtatómotor.
   A felülnézeti térkép mindvégig mutatja a robotot, az irányt és a felfedezettséget.
   A kamera rajzolása nem hívja az isThere függvényt, így nem tár fel új mezőket.
-  A kb. 150 ms-os kameramozgás kizárólag vizuális: a modell és a napló azonnal frissül.
+  A 320 ms-os fordulás és 200 ms-os haladás kizárólag vizuális: a modell és a napló azonnal frissül.
   A billentyűs mozgás ugyanarra a kézi API-ra jut, mint a gombok.
 - A játéknézet az alapértelmezett. A panelmozgatás, -méretezés és -elrejtés
   csak a megjelenítést módosítja; a blokkos szerkesztő és minden kötelező funkció

@@ -3,7 +3,7 @@ from PySide6.QtCore import Signal, Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QCheckBox, QColorDialog, QDialog, QGridLayout, QHBoxLayout,
-    QLabel, QLineEdit, QPushButton, QVBoxLayout,
+    QLabel, QLineEdit, QPushButton, QSlider, QVBoxLayout,
 )
 
 from gui.theme import Theme
@@ -32,8 +32,9 @@ def dialog_heading(layout, light, strong, close):
 class AppearanceDialog(QDialog):
     accent_changed = Signal(str)
     motion_changed = Signal(bool)
+    fov_changed = Signal(int)
 
-    def __init__(self, theme: Theme, reduced: bool, parent=None):
+    def __init__(self, theme: Theme, reduced: bool, parent=None, *, fov=95):
         super().__init__(parent)
         self.setWindowTitle('MineScript — megjelenés')
         self.setMinimumWidth(520)
@@ -72,6 +73,22 @@ class AppearanceDialog(QDialog):
         self.preview.setObjectName('accentPreview')
         self.preview.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         layout.addWidget(self.preview)
+        camera_row = QHBoxLayout()
+        camera_row.addWidget(QLabel('Látómező (FOV)'), 1)
+        self.fov = QSlider(Qt.Orientation.Horizontal)
+        self.fov.setObjectName('fovSlider')
+        self.fov.setRange(70, 110)
+        self.fov.setFixedWidth(160)
+        self.fov.setAccessibleName('Látómező fokban')
+        self.fov.setValue(fov)
+        self.fov_value = QLabel(f'{fov}°')
+        self.fov_value.setFixedWidth(44)
+        self.fov_value.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        self.fov.valueChanged.connect(lambda degrees: self.fov_value.setText(f'{degrees}°'))
+        self.fov.valueChanged.connect(self.fov_changed)
+        camera_row.addWidget(self.fov)
+        camera_row.addWidget(self.fov_value)
+        layout.addLayout(camera_row)
         self.motion = QCheckBox('Kameramozgás csökkentése')
         self.motion.setChecked(reduced)
         self.motion.toggled.connect(self.motion_changed)
@@ -82,6 +99,12 @@ class AppearanceDialog(QDialog):
         self.value.setText(raw.upper())
         for button in self.presets:
             button.setChecked(button.property('accentValue') == raw.lower())
+
+    def sync_fov(self, degrees):
+        blocked = self.fov.blockSignals(True)
+        self.fov.setValue(degrees)
+        self.fov.blockSignals(blocked)
+        self.fov_value.setText(f'{self.fov.value()}°')
 
     def choose(self, raw):
         self.error.hide()

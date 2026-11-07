@@ -1,5 +1,6 @@
 """Retro belso nezet a meglevo robotmodellhez, kulon jatekszabalyok nelkul."""
-from math import atan2, cos, hypot, pi, sin, tan
+from math import atan2, cos, hypot, radians, sin, tan
+from pathlib import Path
 from random import Random
 
 from PySide6.QtCore import QElapsedTimer, QPointF, QRectF, Qt, QTimer, Signal
@@ -62,6 +63,8 @@ def gold_sprite() -> QImage:
 
 
 class GameView(QWidget):
+    TURN_DURATION_MS = 320
+    MOVE_DURATION_MS = 200
     manual_requested = Signal(str)
     editor_requested = Signal()
     backdrop_changed = Signal()
@@ -70,16 +73,22 @@ class GameView(QWidget):
         super().__init__(parent)
         self.theme = Theme()
         self.reduced_motion = False
+        self.fov_degrees = 95
+        self.motion_duration_ms = self.MOVE_DURATION_MS
         self.robot = robot
         self.camera = self.pose(robot)
         self.target = self.camera
         self.origin = self.camera
         self.clock = QElapsedTimer()
         self.animation = QTimer(self)
-        self.animation.setInterval(25)
+        self.animation.setInterval(16)
+        self.animation.setTimerType(Qt.TimerType.PreciseTimer)
         self.animation.timeout.connect(self.animate)
         self.texture = wall_texture()
         self.gold = gold_sprite()
+        self.pickaxe = QImage(str(Path(__file__).parent / 'assets/pickaxe/first_person.png'))
+        if self.pickaxe.isNull():
+            raise RuntimeError('A mellékelt gyémántcsákány képe nem tölthető be.')
         self.cached_frame: QImage | None = None
         self.cached_key = None
         self.cached_glass = None
@@ -98,9 +107,13 @@ class GameView(QWidget):
         replaced = robot is not self.robot
         self.robot = robot
         if target != self.target or replaced:
-            self.target = target
             if self.isVisible() and not replaced and not self.reduced_motion:
+                if self.animation.isActive():
+                    self.camera = self.sample_camera(self.clock.elapsed())
                 self.origin = self.camera
+                self.target = target
+                turn = atan2(sin(target[2] - self.origin[2]), cos(target[2] - self.origin[2]))
+                self.motion_duration_ms = self.TURN_DURATION_MS if abs(turn) > .001 else self.MOVE_DURATION_MS
                 self.clock.start()
                 self.animation.start()
             else:
@@ -113,15 +126,28 @@ class GameView(QWidget):
         self.update()
 
     def animate(self) -> None:
-        fraction = min(1., self.clock.elapsed() / 150)
-        weight = 1 - (1 - fraction) ** 3
+        elapsed = self.clock.elapsed()
+        self.camera = self.sample_camera(elapsed)
+        if elapsed >= self.motion_duration_ms:
+            self.animation.stop()
+        self.update()
+
+    def sample_camera(self, elapsed_ms: float) -> tuple[float, float, float]:
+        fraction = min(1., max(0., elapsed_ms / self.motion_duration_ms))
+        if fraction == 1:
+            return self.target
+        # Quintic átmenet: a fordulás elején és végén is nulla sebesség és gyorsulás.
+        weight = fraction ** 3 * (fraction * (fraction * 6 - 15) + 10)
         x, y, angle = self.origin
         tx, ty, ta = self.target
         turn = atan2(sin(ta - angle), cos(ta - angle))
-        self.camera = (x + (tx - x) * weight, y + (ty - y) * weight, angle + turn * weight)
-        if fraction >= 1:
-            self.animation.stop()
-            self.camera = self.target
+        return (x + (tx - x) * weight, y + (ty - y) * weight, angle + turn * weight)
+
+    def set_fov(self, degrees) -> None:
+        try:
+            self.fov_degrees = max(70, min(110, int(degrees)))
+        except (ValueError, TypeError, OverflowError):
+            self.fov_degrees = 95
         self.update()
 
     def showEvent(self, event) -> None:
@@ -171,7 +197,8 @@ class GameView(QWidget):
         painter = QPainter(image)
         painter.setPen(Qt.PenStyle.NoPen)
         horizon = height * .46
-        projection = width / (2 * tan(pi * 35 / 180))
+        plane_scale = tan(radians(self.fov_degrees) / 2)
+        projection = width / (2 * plane_scale)
         floor = QLinearGradient(0, horizon, 0, height)
         floor.setColorAt(0, QColor('#181d1d'))
         floor.setColorAt(1, QColor('#49443b'))
@@ -179,7 +206,7 @@ class GameView(QWidget):
         x, y, angle = self.camera
         forward_x, forward_y = cos(angle), sin(angle)
         right_x, right_y = -forward_y, forward_x
-        plane_x, plane_y = right_x * tan(pi * 35 / 180), right_y * tan(pi * 35 / 180)
+        plane_x, plane_y = right_x * plane_scale, right_y * plane_scale
         cells = self.robot.cells
         for row in range(len(cells)):
             for col in range(len(cells[0])):
@@ -227,23 +254,34 @@ class GameView(QWidget):
                 if depth < depths[column]:
                     u = max(0., min(47., (column - left) / size * 48))
                     painter.drawImage(QRectF(column, top, 1, size), self.gold, QRectF(u, 0, 1, 48))
-        # A banyaszrobot munkakarja; dekoracio, nincs uj fegyver vagy jatekszabaly.
-        tool_x = width * .61
-        for points, color in [
-            ([(tool_x, height), (tool_x + 11, height * .70), (tool_x + 23, height * .68), (tool_x + 25, height)], '#282d2d'),
-            ([(tool_x + 11, height * .70), (tool_x + 23, height * .68), (tool_x + 20, height)], '#70766a'),
-            ([(tool_x - 29, height * .70), (tool_x + 12, height * .64), (tool_x + 47, height * .69), (tool_x + 18, height * .69), (tool_x - 27, height * .74)], '#9a9b80'),
-            ([(tool_x + 9, height * .66), (tool_x + 24, height * .66), (tool_x + 25, height * .72), (tool_x + 9, height * .73)], '#b58b37'),
-        ]:
-            painter.setBrush(QColor(color))
-            painter.drawPolygon(QPolygonF([QPointF(*point) for point in points]))
+        self.paint_pickaxe(painter, width, height)
         painter.end()
         return image
+
+    def paint_pickaxe(self, painter, width, height):
+        # Rögzített kézbeli méret: a FOV csak a bányát változtatja, a szerszámot nem.
+        size = min(height * .62, width * .44)
+        grip = QPointF(width * .85, height * .94)
+        rect = QRectF(grip.x() - size * .81, grip.y() - size * .82, size, size)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor('#30393d'))
+        painter.drawPolygon(QPolygonF([
+            grip + QPointF(-size * .04, size * .02), grip + QPointF(size * .06, -size * .02),
+            QPointF(grip.x() + size * .22, height), QPointF(grip.x() + size * .03, height)]))
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        painter.drawImage(rect, self.pickaxe)
+        # A robot kesztyűje a nyél elé kerül, az alkar mögötte fut.
+        painter.setBrush(QColor('#66747b'))
+        painter.drawPolygon(QPolygonF([
+            grip + QPointF(-size * .055, -size * .03), grip + QPointF(size * .015, -size * .065),
+            grip + QPointF(size * .07, size * .015), grip + QPointF(-size * .015, size * .06)]))
+        painter.setPen(QPen(QColor('#283339'), max(1, size * .008)))
+        painter.drawLine(grip + QPointF(-size * .025, -size * .03), grip + QPointF(size * .035, size * .035))
 
     def world_frame(self) -> QImage:
         width = min(560, max(320, self.width() // 2))
         height = max(1, round(width * self.height() / max(1, self.width())))
-        key = (width, height, self.camera, tuple(''.join(row) for row in self.robot.cells))
+        key = (width, height, self.camera, self.fov_degrees, tuple(''.join(row) for row in self.robot.cells))
         if key != self.cached_key:
             self.cached_frame = self.render_world(width, height)
             self.cached_key = key

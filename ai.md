@@ -54,6 +54,15 @@ gyorsítótárral; új képi asset nem készült. Külön tesztek ellenőrzik az
 a kép szélének megőrzését, a panelpozíciónak megfelelő mintavételt, a gyorsítótárat
 és a futó program változatlan állapotát.
 
+A gyémántcsákányt a csapat `minecraft_diamond-pickaxe.zip` archívumként adta meg.
+Ez Blender3D külső, CC BY 4.0 licencű modellje, nem MI-vel generált grafika.
+Az MI készítette a Blender-renderelés segédprogramját, beállította a kamerát és
+a világítást, majd a modellből kapott átlátszó PNG-t robotkézzel illesztette a
+natív nézetbe. Az eredeti modell, textúra és licenc változatlanul szerepel a csomagban;
+a [forrásjegyzék](docs/assets.md) rögzíti a készítőt és a felhasználást.
+Az MI készítette a finomabb kamerafordulást, a nagyobb és állítható látómezőt,
+valamint a folytonosságot, szöghatárt, vetítést és állapotmegőrzést ellenőrző teszteket.
+
 ## Ellenőrzés
 
 A nyelvi viselkedést a PDF alapján, előre rögzített elvárt naplókkal teszteltük.

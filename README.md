@@ -134,10 +134,21 @@ hibánál `EOR` zárja. Ha az 1000. feldolgozott sor után újabb sor következn
 ## Térkép és kézi irányítás
 
 A **Játéknézet** gomb vagy **F9** a robot szemszögéből mutatja a bányát, retro
-textúrázott falakkal, aranyrögökkel és rövid mozgási/fordulási animációval.
+textúrázott falakkal, aranyrögökkel és a robot kezében gyémántcsákánnyal.
+A fordulás 320 ms-os, finoman gyorsuló és lassuló átmenetet használ.
+A vízszintes látómező alapból **95°**; a **Megjelenés → Látómező (FOV)**
+csúszkával 70–110° között állítható, és a választás újraindítás után is megmarad.
 A kód bal alul, a felülnézeti térkép jobb felül, a kézi vezérlők és a
 Változók/Konzol/Napló fülek jobb alul maradnak. Újabb F9 visszavált a normál editorra.
 A kód, a visszavonási előzmények, a robot és a folyamatban lévő futás megmaradnak.
+
+A csákány a csapat által megadott [Minecraft Diamond-Pickaxe](https://sketchfab.com/3d-models/minecraft-diamond-pickaxe-b1bc7d6a3db246d5b47449ae2b2706fd)
+modellből készült: alkotója [Blender3D](https://sketchfab.com/Blender3D),
+licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+A saját nézőpontból és világítással renderelt képhez robotkezet rajzol a program.
+Az eredeti modell és a részletes [grafikai forrásjegyzék](docs/assets.md) a csomag része.
+
+![Gyémántcsákány a robot kezében, 95°-os látómezővel](docs/images/csakany.png)
 
 ### Panelek mozgatása, méretezése és elrejtése
 

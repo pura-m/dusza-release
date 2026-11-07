@@ -7,24 +7,26 @@ PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 
 | Ellenőrzés | Eredmény |
 | --- | --- |
-| `python -m pytest -q` a kiadási mappában | **265 passed in 31.05s**, nincs kihagyott vagy sikertelen teszt |
+| `python -m pytest -q` a kiadási mappában | **273 passed in 32.39s**, nincs kihagyott vagy sikertelen teszt |
 | `build.bat` teljes telepítés/teszt/build folyamata | Sikeres; a teljes tesztkészlet után elkészült a végleges EXE |
 | `tools/check_exe.py` a végleges binárison | **15 sikeres integrációs eset**, teljes naplóegyezés, 0 kilépési kód, üres stdout/stderr |
 | Önálló EXE a forrásfától elkülönítve | Az EXE-t ideiglenes mappába másolva, onnan futott mind a 15 eset |
 | `tools/check_exe_gui.py` a végleges binárison | Valódi Windows Qt-főablak létrejött, WM_CLOSE után szabályos kilépés **0** kóddal |
 | Tömeges futtatás regressziós tesztjei | A teljes pytest-futásban: fájlnevek, számozás, ZIP-gyökér, korábbi ZIP megőrzése hiba esetén |
-| `tools/capture_design.py` | **30** tényleges Qt-képernyőkép: 4 méret × 2 nézet × 2 editor, nyomkövetés, kész futás, két súgóméret, blokkablak, megjelenés két színnel, színezett munkafelület, hibás és üres kód, egyéni elrendezés, panelmenü, elrejtett felület és lila üvegpanelek |
+| `tools/capture_design.py` | **32** tényleges Qt-képernyőkép: 4 méret × 2 nézet × 2 editor, nyomkövetés, kész futás, két súgóméret, blokkablak, megjelenés két színnel, színezett munkafelület, hibás és üres kód, egyéni elrendezés, panelmenü, elrejtett felület, lila üvegpanelek és 70°/110° látómező |
 | Szintaxissegéd példái | Mind a 15 másolható program sikeresen fut; a kiírt értékek egyeznek a magyarázattal |
 | Belső nézet szélső térképméretekkel | 1×1 és 15×15 térkép sikeresen kirajzolva; a felfedezettség változatlan |
 | PDF bemutatóprogram | 64 feldolgozott sor, 4 arany, konzol `4`, végpozíció (3,9), szenzor fal |
 | PDF kézi vezérlés | A controlleren át az összes **8** arany begyűjtve, falnál megáll, kézi műveletek nem bővítik a naplót |
-| `dist/project.zip` beadandócsomag | 88 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
+| `dist/project.zip` beadandócsomag | 97 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
 | Egyedi robotikon | A csapat PNG-je változatlan bájtokkal szerepel a forrásban és az EXE-ben; normál térképen és minitérképen ellenőrzött megjelenítés |
-| Betűkészlet és stílus az EXE-ben | Montserrat TTF, OFL-licenc, robotkép és QSS bájtról bájtra egyezik a forrással; nincs WebEngine/Chromium a binárisban |
+| Grafika, betűkészlet és stílus az EXE-ben | Mind a 9 mellékelt fájl (csákány, robotkép, Montserrat, licencek és QSS) bájtról bájtra egyezik a forrással; nincs WebEngine/Chromium a binárisban |
 | Színek és beállítások | 13 szín kontrasztja, saját hexérték mentése, hibás bevitel visszautasítása, újranyitás, csökkentett kameramozgás |
 | Ablakgeometria | 4 ablakméret × 2 nézet: panelütközés, fejléc, futásvezérlők, sebesség és kézi gombok ellenőrzése |
 | Mozgatható panelek | 13 új eset: alapértelmezett játéknézet, valódi egérhúzás és sarokméretezés, mind a 4 panel elrejtése/visszahozása, külön mentett nézetek, újranyitás, visszaállítás, kis ablak, hibás mentett adatok |
 | Üvegpanelek | 5 új eset: tényleges elmosás, sötét képszél elkerülése, közös gyorsítótár, pozícióhelyes mintavétel, rejtett panelhez nincs számítás, változatlan interpreter és napló |
+| Kamerafordulás és látómező | 8 új eset: finom indulás/megállás, folytonos új cél, ±180° szöghatár, 70°/95°/110° vetítés, üveggyorsítótár frissülése, beállításmentés és hibás mentett értékek kezelése |
+| Gyémántcsákány | A felhasználó archívumának négy eredeti fájlja bájtról bájtra egyezik a csomagban szereplőkkel; Blender 5.1.2-vel készült 512×512-es átlátszó render, kézbeli elhelyezés több ablakméreten ellenőrizve |
 
 A GUI-indítási ellenőrzés külön, nem látható Windows-asztalt hozott létre;
 nem nyúlt a felhasználó meglévő ablakaihoz. A Qt-widget tesztek és a képernyőképek
@@ -83,12 +85,17 @@ elrendezését nem módosították.
   szín a képszéleken is megmarad. A kód és a vezérlők nem részei a szűrt képnek.
 - Egy új kameraképhez a négy panel együtt egyetlen elmosást készít. Mozgatás és
   paneltartalom-változás a közös képet használja; kameraforduláskor frissül.
+- A 320 ms-os fordulás fokozatosan indul és áll meg. Újabb cél a két kirajzolt
+  képkocka közötti aktuális állásból indul; a szöghatárt a rövid íven keresztezi.
+- A látómező valóban szélesíti a kirajzolt sugarak szögtartományát, és frissíti az
+  üveghátteret. A csúszka billentyűvel is működik; újranyitáskor megmarad az érték,
+  miközben a futó interpreter, a robot és a napló változatlan.
 
 ## Végleges bináris
 
 - Fájl: `dist/robot.exe`
-- Méret: **47 115 931 bájt**
-- SHA-256: `7DF57C747DD00D08D1A8B5560E9B54733571776072240485806E52B09C4EC77C`
+- Méret: **47 309 387 bájt**
+- SHA-256: `7935174F7C2FFBEF17B58F39F93445F29F75460B4906653EBFB395219E89244C`
 
 A kiadási mappa forrásaiból újraépített EXE-n mind a 15 integrációs esetet és a Windows GUI
 indítási/bezárási ellenőrzését ismét lefuttattuk; minden ellenőrzés sikeres.
@@ -97,9 +104,10 @@ indítási/bezárási ellenőrzését ismét lefuttattuk; minden ellenőrzés si
 A `dusza-release` önálló Git-repó. A források, tesztek és dokumentáció mellett
 a `dist/robot.exe` és a `dist/project.zip` is verziókövetett. A virtuális környezet,
 gyorsítótárak, ideiglenes munkafájlok és futási naplók nem részei a kiadásnak.
-Az `ai.md` nyilatkozat a natív áttervezést, a személyre szabható paneleket és
-az üveghatást is tartalmazza. A `core/` és `services/` Python-fájljai az áttervezés
-előtti 5e7de98 commithoz és az előző kiadáshoz (fa2dbd4) képest változatlanok.
+Az `ai.md` nyilatkozat a natív áttervezést, a személyre szabható paneleket,
+az üveghatást, a csákány integrálását és a kamera módosításait is tartalmazza.
+A `core/` és `services/` Python-fájljai az áttervezés előtti 5e7de98 commithoz
+és az előző kiadáshoz (8bc7ba1) képest változatlanok.
 
 ## Képernyőképek és használhatóság
 
@@ -129,9 +137,16 @@ Kép: [egyéni elrendezés](images/egyeni_elrendezes.png).
 Az üvegfelületeket fehér és lila témával is megtekintettük. A kód és a feliratok
 élesek, a mögöttes arany és falak láthatóan elmosódnak. A képszéli teszt először
 enyhe sötétedést talált; a szűrés előtti peremismétlés bővítése ezt kijavította.
-Az elmosott kép újraszámításának helyi mediánja 30 mérésből **5,499 ms** volt
+Az üveghatás bevezetésekor az elmosott kép újraszámításának helyi mediánja
+30 mérésből **5,499 ms** volt
 1440×900 ablaknál, 560×350 belső képen; a gyorsítótáras lekérés átlaga 200 mérésből
 **0,003 ms**. Ez csak az elmosás költsége, nem a teljes renderelési idő vagy FPS.
+
+A gyémántcsákány kézbeli képe 1000×680, 1440×900 és 3440×1440 méretben is
+megtekintett; a modell feje nem vágódik le, a robot kesztyűje a nyelet fogja.
+A 70°, 95° és 110° látómező képei ugyanazon a helyen készültek: a csákány mérete
+állandó, a környezetből fokozatosan több látszik. Kép: [csákány](images/csakany.png).
+A Megjelenés ablak csúszkája és a fokérték kontrasztosan olvasható.
 
 ## Ismert korlátok és még szükséges beadási lépések
 

@@ -33,7 +33,7 @@ def main() -> None:
     window.toggle_game(True)
 
     def capture(filename):
-        QTest.qWait(180)
+        QTest.qWait(360)
         window.grab().save(str(output / filename))
 
     for width, height in [(1440, 900), (1920, 1080), (1000, 680)]:

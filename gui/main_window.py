@@ -266,6 +266,7 @@ class MainWindow(QMainWindow):
         self.game.camera.manual_requested.connect(self.manual)
         self.game.camera.editor_requested.connect(self.focus_code)
         self.game.camera.reduced_motion = self.reduced_motion
+        self.game.camera.set_fov(self.settings.value('camera/fov', self.game.camera.fov_degrees))
 
     def apply_theme(self) -> None:
         self.setStyleSheet(self.theme.stylesheet())
@@ -295,13 +296,20 @@ class MainWindow(QMainWindow):
 
     def show_appearance(self) -> None:
         if self.appearance is None:
-            self.appearance = AppearanceDialog(self.theme, self.reduced_motion, self)
+            self.appearance = AppearanceDialog(self.theme, self.reduced_motion, self, fov=self.game.camera.fov_degrees)
             self.appearance.accent_changed.connect(self.set_accent)
             self.appearance.motion_changed.connect(self.set_reduced_motion)
+            self.appearance.fov_changed.connect(self.set_fov)
         self.appearance.sync(self.theme.raw)
+        self.appearance.sync_fov(self.game.camera.fov_degrees)
         self.appearance.show()
         self.appearance.raise_()
         self.appearance.activateWindow()
+
+    def set_fov(self, degrees: int) -> None:
+        self.game.camera.set_fov(degrees)
+        self.settings.setValue('camera/fov', self.game.camera.fov_degrees)
+        self.settings.sync()
 
     def focus_code(self) -> None:
         self.game.reveal_panel('editor')
@@ -555,6 +563,7 @@ class MainWindow(QMainWindow):
         <b>F11</b>: a felület elrejtése/visszahozása. A két nézet külön elrendezést őriz meg.
         <b>Esc</b> a kameráról visszahozza a kódot, <b>Ctrl+L</b> a naplót.</p>
         <h3>Játéknézet</h3><p><b>F9</b> vagy a nézetváltó gomb: robotkamera be/ki.
+        A látómező alapból 95°, a Megjelenés ablakban 70–110° között állítható.
         A kód bal alul, a térkép jobb felül, a kézi gombok és a futási panelek jobb alul maradnak.
         Kattints a kameraképre: <b>W / fel</b> előre, <b>A / bal</b> balfordulat,
         <b>D / jobb</b> jobbfordulat, <b>E / szóköz</b> bányászás. <b>Esc</b> vissza a kódhoz.
@@ -593,7 +602,9 @@ class MainWindow(QMainWindow):
         A kézi vezérlés megszakítja a programot; a kézi lépések nem kerülnek a naplóba.
         Falnál a robot megáll. A halvány mezők ismeretlenek: lépéssel vagy isThere hívással
         fedezhetők fel. A szenzor kijelzése önmagában nem fedez fel mezőt.</p>
-        <h3>Csendes mód</h3><pre>robot.exe -q input_001.txt output_001.txt</pre>''')
+        <h3>Csendes mód</h3><pre>robot.exe -q input_001.txt output_001.txt</pre>
+        <h3>Grafika</h3><p>Csákánymodell: Minecraft Diamond-Pickaxe — Blender3D,
+        Sketchfab, CC BY 4.0. A mellékelt modellből készített kézbeli render.</p>''')
         layout.addWidget(browser)
         dialog.exec()
 

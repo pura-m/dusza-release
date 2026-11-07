@@ -64,8 +64,17 @@ a gombok; kódgépelés közben nem mozgatnak. A kézi művelet megszakítja a p
 
 Árnyékot csak a játéknézet lebegő panelei kapnak. A későbbi felhasználói kérés
 alapján a korábbi sötét felületek áttetsző, finoman elmosott üvegpanelekké váltak.
-A kameramozgás ease-out cubic átmenetet használ. A Megjelenés ablakban a
-kameramozgás kikapcsolható; ez nem változtatja meg a futtatás sebességét.
+A kamerafordulás 320 ms-os, a haladás 200 ms-os quintic átmenetet használ,
+az elején és a végén nulla sebességgel és gyorsulással. A 16 ms-ra állított
+pontos Qt-időzítő valós eltelt időből számol; a tényleges képkockasebesség gépfüggő.
+Új cél esetén az aktuális interpolált pózból indul, így a köztes állás nem ugrik vissza.
+A Megjelenés ablakban a kameramozgás kikapcsolható; ez nem változtatja meg a futtatás sebességét.
+A vízszintes látómező 95°, ugyanitt 70–110° között állítható és automatikusan mentődik.
+A falak, arany és padló ugyanazt a vetítést használják. A kézben tartott csákány
+képernyőhöz viszonyított mérete nem változik a látómező állításakor.
+A csapat archívumából átvett 3D-modellből Blenderrel készült átlátszó PNG;
+a natív rajzoló ezt és a robot kesztyűjét helyezi a jobb alsó sarokba.
+A [modell forrása és licence](assets.md) a kiadás része.
 A terv FiveM-specifikus emblémái és szövegei helyett a MineScript címe,
 valós programadatai és a csapat robotikonja szerepelnek.
 
