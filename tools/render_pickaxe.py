@@ -1,74 +1,107 @@
-"""A mellékelt glTF-modell egyszeri, átlátszó renderje Blenderrel.
+"""A végleges csákánypóz egyszeri PNG-renderje a mellékelt glTF-modellből.
 
-blender --background --factory-startup --python tools/render_pickaxe.py
-A játék a kész PNG-t használja; Blender csak az asset újrarendereléséhez kell.
+Futtatás: .venv/Scripts/python.exe tools/render_pickaxe.py
+A játék csak a kész PNG-t használja, ez a segéd nem része a futó alkalmazásnak.
+A csapat elfogadott profilja: x=100%, y=38,5%, méret=100%,
+oldalfordítás=68,7°, billentés=37,5°, dőlés=-7,1°.
 """
+import json
 from pathlib import Path
-from math import pi
+import struct
 
-import bpy
-from mathutils import Quaternion, Vector
+from PySide6.QtCore import QPointF, Qt
+from PySide6.QtGui import QColor, QImage, QPainter, QPainterPath, QPolygonF, QQuaternion, QTransform, QVector3D
 
-ROOT = Path(__file__).resolve().parents[1]
-ASSET = ROOT / 'gui/assets/pickaxe'
+ASSET = Path(__file__).resolve().parents[1] / 'gui/assets/pickaxe'
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath=str(ASSET / 'scene.gltf'))
-bpy.context.view_layer.update()
-meshes = [obj for obj in bpy.context.scene.objects if obj.type == 'MESH']
-points = [obj.matrix_world @ Vector(corner) for obj in meshes for corner in obj.bound_box]
-center = sum(points, Vector()) / len(points)
-extent = max(max(point[axis] for point in points) - min(point[axis] for point in points) for axis in range(3))
 
-camera_data = bpy.data.cameras.new('PickaxeCamera')
-camera = bpy.data.objects.new('PickaxeCamera', camera_data)
-bpy.context.collection.objects.link(camera)
-# A térbeli oldalfordítás külön tengelyt kap a képsíkbeli dőléstől.
-front = (-Vector((.45, -.2, -2.5))).to_track_quat('-Z', 'Y') @ Quaternion((0, 0, 1), pi * 16 / 9)
-rotation = front @ Quaternion((0, 1, 0), pi * 55 / 180) @ Quaternion((0, 0, 1), pi * 15 / 180)
-camera.rotation_euler = rotation.to_euler()
-camera.location = center + rotation @ Vector((0, 0, extent * 2.1))
-camera_data.type = 'PERSP'
-camera_data.lens = 50
-camera_data.sensor_width = 36
-bpy.context.scene.camera = camera
+class PickaxeRenderer:
+    def __init__(self):
+        self.triangles = None
 
-# A textúra képpontjai és a matt felület a referencia játékbeli nézetét követik.
-for material in bpy.data.materials:
-    if material.use_nodes:
-        for node in material.node_tree.nodes:
-            if node.type == 'TEX_IMAGE':
-                node.interpolation = 'Closest'
-            elif node.type == 'BSDF_PRINCIPLED':
-                node.inputs['Roughness'].default_value = 1.
-                node.inputs['Specular IOR Level'].default_value = 0.
+    def load_mesh(self):
+        document = json.loads((ASSET / 'scene.gltf').read_text(encoding='utf-8'))
+        data = (ASSET / 'scene.bin').read_bytes()
 
-for name, offset, energy, size in [
-        ('Key', (-1.2, 1.6, 2), 220, 2.5),
-        ('Fill', (1.8, -.8, .7), 65, 2)]:
-    data = bpy.data.lights.new(name, 'AREA')
-    # A modell egységben 26 széles, ezért a fényenergiát a mérethez igazítjuk.
-    data.energy = energy * extent * extent / 4
-    data.shape = 'DISK'
-    data.size = extent * size
-    light = bpy.data.objects.new(name, data)
-    bpy.context.collection.objects.link(light)
-    light.location = center + camera.rotation_euler.to_matrix() @ (Vector(offset) * extent)
-    light.rotation_euler = (center - light.location).to_track_quat('-Z', 'Y').to_euler()
+        def accessor(number):
+            spec = document['accessors'][number]
+            view = document['bufferViews'][spec['bufferView']]
+            count = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3}[spec['type']]
+            code = {5126: 'f', 5125: 'I', 5123: 'H'}[spec['componentType']]
+            fmt = struct.Struct('<' + code * count)
+            stride = view.get('byteStride', fmt.size)
+            start = view.get('byteOffset', 0) + spec.get('byteOffset', 0)
+            return [fmt.unpack_from(data, start + i * stride) for i in range(spec['count'])]
 
-scene = bpy.context.scene
-scene.world = bpy.data.worlds.new('Studio')
-scene.world.node_tree.nodes['Background'].inputs['Strength'].default_value = .35
-scene.render.engine = 'CYCLES'
-scene.cycles.device = 'CPU'
-scene.cycles.samples = 32
-scene.cycles.use_denoising = True
-scene.render.resolution_x = scene.render.resolution_y = 512
-scene.render.resolution_percentage = 100
-scene.render.film_transparent = True
-scene.render.image_settings.file_format = 'PNG'
-scene.render.image_settings.color_mode = 'RGBA'
-scene.view_settings.view_transform = 'Standard'
-scene.render.filepath = str(ASSET / 'first_person.png')
-print('Model bounds:', [(min(p[i] for p in points), max(p[i] for p in points)) for i in range(3)], flush=True)
-bpy.ops.render.render(write_still=True)
+        primitive = document['meshes'][0]['primitives'][0]
+        attributes = primitive['attributes']
+        # Ennél a mellékelt modellnél a glTF gyökér és a Blender tengelyváltása kioltja egymást.
+        positions = [QVector3D(*value) / 26 for value in accessor(attributes['POSITION'])]
+        normals = [QVector3D(*value) for value in accessor(attributes['NORMAL'])]
+        self.texture = QImage(str(ASSET / 'textures/Material.009_baseColor.png'))
+        if self.texture.isNull():
+            raise ValueError('A csákány textúrája nem olvasható.')
+        uvs = [QPointF(u * self.texture.width(), v * self.texture.height())
+               for u, v in accessor(attributes['TEXCOORD_0'])]
+        indices = [item[0] for item in accessor(primitive['indices'])]
+        self.triangles = [(tuple(positions[j] for j in indices[i:i + 3]),
+                           tuple(uvs[j] for j in indices[i:i + 3]), normals[indices[i]])
+                          for i in range(0, len(indices), 3)]
+
+    def render(self, yaw, pitch, roll):
+        if self.triangles is None:
+            self.load_mesh()
+        # A Blender-segéd alapkamerája; csak a felhasználó által állított forgások változnak.
+        front = QQuaternion(.094594866, .598711491, .795058489, .021871582).normalized()
+        rotation = (front * QQuaternion.fromAxisAndAngle(0, 1, 0, yaw)
+                    * QQuaternion.fromAxisAndAngle(1, 0, 0, pitch)
+                    * QQuaternion.fromAxisAndAngle(0, 0, 1, roll))
+        view = rotation.conjugated()
+        size, focal, distance = 512, 512 * 50 / 36, 2.1
+
+        def project(point):
+            depth = distance - point.z()
+            return QPointF(size / 2 + point.x() * focal / depth, size / 2 - point.y() * focal / depth)
+
+        surfaces = []
+        for points, uvs, normal in self.triangles:
+            points = [view.rotatedVector(point) for point in points]
+            normal = view.rotatedVector(normal).normalized()
+            towards_camera = QVector3D(0, 0, distance) - points[0]
+            if QVector3D.dotProduct(normal, towards_camera) <= 0:
+                continue
+            surfaces.append((sum(point.z() for point in points), points, uvs, normal))
+        image = QImage(size, size, QImage.Format.Format_ARGB32_Premultiplied)
+        image.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(image)
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, False)
+        key, fill = QVector3D(-1.2, 1.6, 2).normalized(), QVector3D(1.8, -.8, .7).normalized()
+        for _, points, uvs, normal in sorted(surfaces, key=lambda item: item[0]):
+            triangle = QPolygonF([project(p) for p in points])
+            source = QPolygonF([uvs[0], uvs[1], uvs[1] + uvs[2] - uvs[0], uvs[2]])
+            target = QPolygonF([project(points[0]), project(points[1]),
+                                project(points[1] + points[2] - points[0]), project(points[2])])
+            transform = QTransform.quadToQuad(source, target)
+            if transform is None:
+                continue
+            clip = QPainterPath()
+            clip.addPolygon(triangle)
+            painter.save()
+            painter.setClipPath(clip)
+            painter.setTransform(transform)
+            painter.drawImage(QPointF(0, 0), self.texture)
+            painter.restore()
+            light = .4 + .45 * max(0., QVector3D.dotProduct(normal, key)) + .15 * max(0., QVector3D.dotProduct(normal, fill))
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor(0, 0, 0, round(255 * (1 - min(1., light)))))
+            painter.drawPolygon(triangle)
+        painter.end()
+        return image
+
+
+if __name__ == '__main__':
+    image = PickaxeRenderer().render(68.7, 37.5, -7.1)
+    target = ASSET / 'first_person.png'
+    if not image.save(str(target)):
+        raise OSError(f'A csákány képe nem menthető: {target}')
+    print(f'Elkészült: {target}')

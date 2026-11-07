@@ -28,11 +28,11 @@ QPushButton#closeButton:hover { background: @HOVER@; }
 QToolButton#panelClose { font-size: 20px; font-weight: 300; min-height: 0; padding: 0; color: @MUTED@; }
 QToolButton#panelClose:hover { color: @INK@; background: @HOVER@; }
 QToolButton#panelMenuButton { background: transparent; font-size: 11px; padding: 4px 12px; }
-QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox { background: rgba(12, 16, 20, 110); border: 0; border-bottom: 1px solid @LINE@; border-radius: 0; padding: 7px 8px; min-height: 18px; selection-background-color: @ACCENT@; selection-color: @INVERSE@; }
-QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus { border-bottom: 1px solid @INK@; }
-QSlider#fovSlider::groove:horizontal, QSlider#pickaxeSlider::groove:horizontal { height: 3px; background: @LINE@; }
-QSlider#fovSlider::sub-page:horizontal, QSlider#pickaxeSlider::sub-page:horizontal { background: @ACCENT@; }
-QSlider#fovSlider::handle:horizontal, QSlider#pickaxeSlider::handle:horizontal { width: 10px; margin: -5px 0; background: @INK@; }
+QLineEdit, QComboBox, QSpinBox { background: rgba(12, 16, 20, 110); border: 0; border-bottom: 1px solid @LINE@; border-radius: 0; padding: 7px 8px; min-height: 18px; selection-background-color: @ACCENT@; selection-color: @INVERSE@; }
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus { border-bottom: 1px solid @INK@; }
+QSlider#fovSlider::groove:horizontal { height: 3px; background: @LINE@; }
+QSlider#fovSlider::sub-page:horizontal { background: @ACCENT@; }
+QSlider#fovSlider::handle:horizontal { width: 10px; margin: -5px 0; background: @INK@; }
 QComboBox::drop-down { border: none; width: 18px; }
 QComboBox QAbstractItemView { background: #202020; selection-background-color: @ACCENT@; selection-color: @INVERSE@; border: 0; }
 QLineEdit:disabled, QComboBox:disabled { color: @DISABLED@; }

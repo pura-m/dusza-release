@@ -3,7 +3,6 @@
 Win32 API-t használ, nem avatkozik a felhasználó aktív asztalába.
 """
 import ctypes as c
-import argparse
 from ctypes import wintypes as w
 from pathlib import Path
 import subprocess
@@ -22,9 +21,6 @@ class ProcessInfo(c.Structure):
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--pickaxe-editor', action='store_true')
-    args = parser.parse_args()
     user = c.WinDLL('user32', use_last_error=True)
     kernel = c.WinDLL('kernel32', use_last_error=True)
     callback_type = c.WINFUNCTYPE(w.BOOL, w.HWND, w.LPARAM)
@@ -44,16 +40,12 @@ def main() -> None:
         raise c.WinError(c.get_last_error())
     process = ProcessInfo()
     found: list[int] = []
-    editors: set[int] = set()
     startup = StartupInfo()
     startup.cb = c.sizeof(startup)
     startup.lpDesktop = name
     startup.dwFlags = 1
     startup.wShowWindow = 0
-    arguments = [str(ROOT / 'dist/robot.exe'), str(ROOT / 'examples/input_video.txt'), str(ROOT / '.work/gui_smoke_output.txt')]
-    if args.pickaxe_editor:
-        arguments.append('--pickaxe-editor')
-    command = c.create_unicode_buffer(subprocess.list2cmdline(arguments))
+    command = c.create_unicode_buffer(subprocess.list2cmdline([str(ROOT / 'dist/robot.exe'), str(ROOT / 'examples/input_video.txt'), str(ROOT / '.work/gui_smoke_output.txt')]))
 
     @callback_type
     def inspect(hwnd, _param):
@@ -61,8 +53,6 @@ def main() -> None:
         user.GetWindowTextW(hwnd, title, len(title))
         if title.value.endswith(' — MineScript'):
             found.append(hwnd)
-        if title.value == 'MineScript — csákánybeállító':
-            editors.add(hwnd)
         return True
 
     try:
@@ -71,12 +61,11 @@ def main() -> None:
         deadline = time.monotonic() + 45
         while time.monotonic() < deadline:
             user.EnumDesktopWindows(desktop, inspect, 0)
-            if found and (not args.pickaxe_editor or editors):
+            if found:
                 break
             if kernel.WaitForSingleObject(process.hProcess, 100) == 0:
                 raise AssertionError('Az EXE ablaka nem jött létre; a folyamat már kilépett.')
         assert found, 'A MineScript főablak nem jelent meg 45 másodpercen belül.'
-        assert not args.pickaxe_editor or editors, 'A csákánybeállító nem nyílt meg.'
         # WM_CLOSE: a Qt saját closeEvent ága és eseményhurka fejezi be a futást.
         user.PostMessageW(found[0], 0x0010, 0, 0)
         assert kernel.WaitForSingleObject(process.hProcess, 10000) == 0, 'A GUI nem záródott be szabályosan.'
@@ -84,8 +73,6 @@ def main() -> None:
         kernel.GetExitCodeProcess(process.hProcess, c.byref(code))
         assert code.value == 0, f'Hibás kilépési kód: {code.value}'
         print('A Windows EXE valódi Qt-főablaka létrejött, és szabályosan, 0 kóddal bezárult.')
-        if args.pickaxe_editor:
-            print('A --pickaxe-editor kapcsoló a csákánybeállítót is megnyitotta.')
     finally:
         if process.hProcess:
             if kernel.WaitForSingleObject(process.hProcess, 0) != 0:

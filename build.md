@@ -102,21 +102,20 @@ nincs letöltendő textúracsomag. A kép retro hatású, legfeljebb 560 pixel s
 belső képből méreteződik át, a kezelőfelület teljes ablakfelbontáson marad.
 
 A gyémántcsákány eredeti glTF-modellje, textúrája, licence és a kész 512×512-es,
-átlátszó kézbeli PNG a `gui/assets/pickaxe/` mappában van. A build ezeket is az
-EXE-be csomagolja. A játék futtatásához és a szokásos buildhez nem kell Blender.
-A képet Blender **5.1.2** segítségével rendereltük. Opcionális újrarenderelés:
+átlátszó kézbeli PNG a `gui/assets/pickaxe/` mappában van. A build ezeket az
+EXE-be csomagolja. A játék csak a kész képet tölti be, nincs futás közbeni
+modellrenderelés vagy beállítóablak. Opcionális újrarenderelés:
 
 ```powershell
-& 'C:\Program Files\Blender Foundation\Blender 5.1\blender.exe' --background --factory-startup --python tools/render_pickaxe.py
+.\.venv\Scripts\python.exe tools\render_pickaxe.py
 ```
 
-A parancs a `first_person.png` fájlt készíti újra az eredeti modellből, beállított
-kamerával és fényekkel; az eredeti geometriát és textúrát nem módosítja.
-A kamera iránya és dőlése, valamint a matt renderanyag a csapat legutóbbi
-Minecraft-referenciáját követi. A nyél a jobb alsó képszélen kívülre fut;
-a játék nem rajzol külön kesztyűt a csákány elé.
-Az oldalnézethez a renderkamera perspektivikus (50 mm / 36 mm), a térbeli
-55°-os elfordítás és a további 15°-os dőlés külön quaternion-művelet.
+A fejlesztési segéd a meglévő PySide6/QPainter segítségével, ablak és Blender
+nélkül állítja elő a végleges PNG-t. A csapat által elfogadott szögek:
+oldalfordítás **68,7°**, előre/hátra billentés **37,5°**, dőlés **−7,1°**.
+A pozíció x=100%, y=38,5%, a méret 100%; a képernyőhöz igazítást a `GameView`
+végzi. A póz minden telepítésben azonos, a korábbi helyi profil nem írja felül.
+A beállító, menüpontja, indítója és parancssori kapcsolója eltávolítva.
 A forrás és a CC BY 4.0 licenc részletei: [grafikai forrásjegyzék](docs/assets.md).
 A 95°-os alapértelmezett látómező a Megjelenés ablakban 70–110° között állítható,
 a választás QSettings alatt a `camera/fov` kulcsba kerül.
@@ -140,29 +139,6 @@ munkamásolatán és külön QSettings-fájllal:
 
 Futásonként kilenc PNG kerül a `.work/notifications/dpi100`, `dpi150`, illetve
 `dpi200` mappába. A Windows kijelzőbeállításai és a saját programfájlok változatlanok.
-
-## Csákánybeállító
-
-A `pickaxe_tool.bat` a kész EXE-vel nyitja meg a beállítót; EXE nélkül a helyi
-Python-forrást indítja. A kibontott beadandócsomagban is használható.
-
-```powershell
-.\pickaxe_tool.bat
-.\dist\robot.exe --pickaxe-editor
-.\.venv\Scripts\python.exe tools\check_exe_gui.py --pickaxe-editor
-.\.venv\Scripts\python.exe tools\capture_pickaxe_editor.py
-```
-
-A forgatás a mellékelt glTF geometriáját és textúráját használja, Python és
-QPainter segítségével. A beállító nem indít külső alkalmazást, nem igényel
-Blender-telepítést, webnézetet vagy új csomagot. A gyári szögnél a korábbi PNG,
-egyéni forgatásnál gyorsítótárazott natív render jelenik meg. A pozíció és méret
-arányszámként tárolódik, így más ablakméreten is követi a nézetet.
-
-A mentett profil QSettings alatt a `pickaxe/profileV1` kulcsba kerül;
-az exportált JSON külön megosztható fájl. A Mégse nem menti a próbálgatást.
-A képernyőképsegéd külön beállításfájlt használ, és négy PNG-t készít a
-`.work/pickaxe/editor` mappába. A `--pickaxe-editor` és `-q` nem használható együtt.
 
 A PDF-feldolgozás fejlesztési segédje opcionális, az alkalmazásnak nem függősége:
 

@@ -34,7 +34,6 @@ class AppearanceDialog(QDialog):
     accent_changed = Signal(str)
     motion_changed = Signal(bool)
     fov_changed = Signal(int)
-    pickaxe_requested = Signal()
 
     def __init__(self, theme: Theme, reduced: bool, parent=None, *, fov=95):
         super().__init__(parent)
@@ -95,9 +94,6 @@ class AppearanceDialog(QDialog):
         self.motion.setChecked(reduced)
         self.motion.toggled.connect(self.motion_changed)
         layout.addWidget(self.motion)
-        self.pickaxe_button = QPushButton('Csákány beállítása…')
-        self.pickaxe_button.clicked.connect(self.pickaxe_requested)
-        layout.addWidget(self.pickaxe_button)
         self.sync(theme.raw)
 
     def set_ui_scale(self, scale):

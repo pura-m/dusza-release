@@ -83,10 +83,9 @@ helyett. A naplófájl formátuma és lépésenkénti írása változatlan.
   megmarad. A mindig látható Panelek menü és az F4/F11 gyorsbillentyűk biztosítják
   a visszahozást; elrejtett panel mellett a futás nem áll le.
 
-- A csákánybeállító opcionális megjelenítési eszköz a Python/Qt-alkalmazáson
-  belül. A helyzet, méret és három térbeli szög kizárólag a kameraképet módosítja;
-  a program, az interpreter, a robot és a napló állapota megmarad. A forgatás
-  nem indít külön alkalmazást. A csendes `-q` útvonal továbbra sem importál Qt-t.
+- A csákány kézi beállítása után a csapat elfogadott póza rögzített PNG-ként
+  került a kiadásba. A beállítóeszköz eltávolítva; a pozíció az ablakhoz igazodik.
+  Ez kizárólag a megjelenítést érinti, az interpreter és a napló változatlan.
 
 ## Motor
 

@@ -114,24 +114,6 @@ kis-/nagybetű nélkül is működik. A segéd írás közben nyitva maradhat; a
 gomb után a Kód fülön Ctrl+V-vel illesztheted be a mintát. A másolás önmagában nem
 módosítja vagy futtatja a programot.
 
-## Csákány kézi beállítása
-
-Kattints duplán a **`pickaxe_tool.bat`** fájlra. A játékban a **Megjelenés →
-Csákány beállítása…**, illetve a felső **…** menü ugyanazt az eszközt nyitja meg.
-
-- **Bal egérgomb + húzás:** helyzet a képernyőn.
-- **Jobb egérgomb + húzás:** oldalfordítás és előre/hátra billentés a térben.
-- **Görgő:** méret. A csúszkákkal és számmezőkkel a dőlés és minden más érték pontosan állítható.
-- **Alkalmazás és mentés:** a beállítás azonnal érvényesül és újraindítás után is megmarad.
-- **Mégse / Escape:** visszaáll a megnyitás előtti állapot. Az **Alaphelyzet** a gyári nézetet hozza vissza; mentéssel véglegesíthető.
-
-Az előnézet és a játék ugyanazt a csákányképet használja. A képarányválasztóval
-16:9, 16:10 és 21:9 nézet is kipróbálható. A profilt JSON-fájlként exportálhatod
-és másik gépen betöltheted. A beállító nem módosítja a robotprogramot vagy a naplót.
-Nem szükséges hozzá Blender vagy új függőség.
-
-![Csákánybeállító térbeli forgatással és élő előnézettel](docs/images/csakany_beallito.png)
-
 ## Futtatás és nyomkövetés
 
 | Művelet | Billentyű | Viselkedés |
@@ -176,6 +158,8 @@ modellből készült: alkotója [Blender3D](https://sketchfab.com/Blender3D),
 licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 A saját nézőpontból és matt világítással renderelt csákány a jobb alsó sarokban
 látszik; a referencia szerinti fogás az alsó képszélen kívülre esik.
+A csapat által véglegesített helyzet és forgatás a kiadás alapértelmezése,
+új gépen is ugyanígy jelenik meg. A kézi beállítóeszköz már nincs a játékban.
 Az eredeti modell és a részletes [grafikai forrásjegyzék](docs/assets.md) a csomag része.
 
 ![Gyémántcsákány a robot kezében, 95°-os látómezővel](docs/images/csakany.png)

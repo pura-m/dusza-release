@@ -199,24 +199,15 @@ Technikai források: [Qt QMouseEvent](https://doc.qt.io/qtforpython-6/PySide6/Qt
 [Qt QSettings](https://doc.qt.io/qtforpython-6/PySide6/QtCore/QSettings.html).
 Példa: [egyéni elrendezés](images/egyeni_elrendezes.png).
 
-## Kézi csákánybeállító
+## Végleges csákánypóz
 
-A Megjelenésből, a fejléc további műveletei közül és a `pickaxe_tool.bat` fájllal
-elérhető natív ablak a meglévő Montserrat/fekete stílust követi. Balra a játék
-hátterén látható előnézet, jobbra a helyzet, méret és három forgásszög található.
-A bal egérgomb mozgat, a jobb forgat, a görgő méretez; a súgósor végig látható.
-A számmezők és csúszkák szinkronban maradnak. Kis ablakban a vezérlők görgethetők,
-az alsó mentés és visszavonás külön sorban marad.
-
-A beállítás azonnal látható a játékban is. Az Alkalmazás és mentés tárolja,
-a Mégse/Escape/ablakbezárás visszaállítja a megnyitás előtti képet és profilt.
-A JSON-export megosztható, importnál a séma és az értéktartomány ellenőrzött.
-A képaránypróba nem méretezi át a játék ablakát. A geometria a mellékelt glTF-ből
-származik, a forgatás három dimenziós; a helyzet és méret nem igényel újrarenderelést.
-A renderelő legfeljebb négy szöghöz tárol képet. A háttér és az előnézet
-megjelenítése nem hív robotparancsot.
-
-Képernyőkép: [csákánybeállító](images/csakany_beallito.png).
+A csapat beállítása a kiadás része: x=100%, y=38,5%, méret=100%, oldalfordítás
+68,7°, billentés 37,5°, dőlés −7,1°. A képet ugyanazzal a natív renderelővel
+rögzítettük, amely a beállítóban megjelent. A játék a kész PNG-t használja,
+az ablak arányaihoz igazított elhelyezéssel. A kézi beállító felülete, menüpontjai
+és indítója eltűnt; a fejlesztési rendersegéd csak a végleges asset újrakészítésére szolgál.
+A rögzítés előtt és után öt képméreten, három FOV mellett a játékbeli kép
+képpontról képpontra azonos. Kép: [csákány](images/csakany.png).
 
 ## Képernyőképes ellenőrzés és javítások
 

@@ -84,6 +84,11 @@ Az egyéni szögekhez natív Python/QPainter renderelő készült a meglévő k�
 modellből; új MI-generált képi asset nincs. Qt-tesztek ellenőrzik a valódi
 egéreseményeket, az újraindítás utáni beállításokat és a robotprogram változatlanságát.
 
+A csapat végleges kézi beállítása után az MI eltávolította a beállítót és
+indítóját, a kiválasztott pózt pedig rögzített PNG-ként építette a játékba.
+A natív renderelő fejlesztési segéddé vált; a futó alkalmazás csak a kész képet
+használja. A régi és új megjelenítés egyezését 15 teljes kameraképen ellenőrizte.
+
 ## Ellenőrzés
 
 A csapat újabb Minecraft-képernyőképe alapján az MI módosította a Blender-render

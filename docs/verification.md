@@ -7,11 +7,11 @@ PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 
 | Ellenőrzés | Eredmény |
 | --- | --- |
-| `python -m pytest -q` a kiadási mappában | **314 passed in 39.45s**, nincs kihagyott vagy sikertelen teszt |
+| `python -m pytest -q` a kiadási mappában | **301 passed in 37.76s**, nincs kihagyott vagy sikertelen teszt |
 | `build.bat` teljes telepítés/teszt/build folyamata | Sikeres; a teljes tesztkészlet után elkészült a végleges EXE |
 | `tools/check_exe.py` a végleges binárison | **15 sikeres integrációs eset**, teljes naplóegyezés, 0 kilépési kód, üres stdout/stderr |
 | Önálló EXE a forrásfától elkülönítve | Az EXE-t ideiglenes mappába másolva, onnan futott mind a 15 eset |
-| `tools/check_exe_gui.py --pickaxe-editor` a végleges binárison | Valódi Windows Qt-főablak és csákánybeállító létrejött, WM_CLOSE után szabályos kilépés **0** kóddal |
+| `tools/check_exe_gui.py` a végleges binárison | Valódi Windows Qt-főablak létrejött, WM_CLOSE után szabályos kilépés **0** kóddal |
 | Tömeges futtatás regressziós tesztjei | A teljes pytest-futásban: fájlnevek, számozás, ZIP-gyökér, korábbi ZIP megőrzése hiba esetén |
 | `tools/capture_design.py` | **33** tényleges Qt-képernyőkép: 4 méret × 2 nézet × 2 editor, szöveges és blokkos nyomkövetés, kész futás, két súgóméret, blokkablak, megjelenés két színnel, színezett munkafelület, hibás és üres kód, egyéni elrendezés, panelmenü, elrejtett felület, lila üvegpanelek és 70°/110° látómező |
 | `tools/capture_responsive.py` | **58** további Qt-képernyőkép: 9 méret × 2 nézet × 2 editor, két párbeszédablak; 150% és 200% DPI mellett további 2 méret × 2 nézet × 2 editor és két-két párbeszédablak |
@@ -19,7 +19,7 @@ PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 | Belső nézet szélső térképméretekkel | 1×1 és 15×15 térkép sikeresen kirajzolva; a felfedezettség változatlan |
 | PDF bemutatóprogram | 64 feldolgozott sor, 4 arany, konzol `4`, végpozíció (3,9), szenzor fal |
 | PDF kézi vezérlés | A controlleren át az összes **8** arany begyűjtve, falnál megáll, kézi műveletek nem bővítik a naplót |
-| `dist/project.zip` beadandócsomag | 112 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
+| `dist/project.zip` beadandócsomag | 106 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
 | Egyedi robotikon | A csapat PNG-je változatlan bájtokkal szerepel a forrásban és az EXE-ben; normál térképen és minitérképen ellenőrzött megjelenítés |
 | Grafika, betűkészlet és stílus az EXE-ben | Mind a 9 mellékelt fájl (csákány, robotkép, Montserrat, licencek és QSS) bájtról bájtra egyezik a forrással; nincs WebEngine/Chromium a binárisban |
 | Színek és beállítások | 13 szín kontrasztja, saját hexérték mentése, hibás bevitel visszautasítása, újranyitás, csökkentett kameramozgás |
@@ -27,9 +27,8 @@ PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 | Mozgatható panelek | 13 új eset: alapértelmezett játéknézet, valódi egérhúzás és sarokméretezés, mind a 4 panel elrejtése/visszahozása, külön mentett nézetek, újranyitás, visszaállítás, kis ablak, hibás mentett adatok |
 | Üvegpanelek | 5 új eset: tényleges elmosás, sötét képszél elkerülése, közös gyorsítótár, pozícióhelyes mintavétel, rejtett panelhez nincs számítás, változatlan interpreter és napló |
 | Kamerafordulás és látómező | 8 új eset: finom indulás/megállás, folytonos új cél, ±180° szöghatár, 70°/95°/110° vetítés, üveggyorsítótár frissülése, beállításmentés és hibás mentett értékek kezelése |
-| Gyémántcsákány | A felhasználó archívumának négy eredeti fájlja bájtról bájtra egyezik a csomagban szereplőkkel; Blender 5.1.2-vel készült 512×512-es átlátszó render, kézbeli elhelyezés több ablakméreten ellenőrizve |
-| Kézi csákánybeállító | **13 új Qt-teszt**: valódi mozgatás/forgatás/görgő, térbeli vetítés, mentés és újranyitás, Mégse/Escape visszaállítás, JSON-import/export és hibás profilok, 860×500 és 1120×700 méret, négy képarány, gyorsítótár; a futó interpreter, robot, forrás és napló változatlan |
-| `tools/capture_pickaxe_editor.py` | Négy tényleges Qt-kép: gyári póz, egyéni forgatás, kis ablak és a mentett póz a játékban; a beállító nagy és kis képét megtekintettük |
+| Gyémántcsákány | A felhasználó archívumának négy eredeti fájlja bájtról bájtra egyezik a csomagban szereplőkkel; a csapat végleges pózát tartalmazó 512×512-es átlátszó natív render, kézbeli elhelyezés több ablakméreten ellenőrizve |
+| Végleges csákánypóz | A mentett profilból rögzített asset pontosan egyezik a korábbi képpel; 5 képméret × 3 FOV, összesen **15 teljes kamerakép képpontról képpontra azonos** a beállító eltávolítása előtt és után |
 | Egyszerűsített blokkszerkesztő és méretezés | 8 új eset: 4 méretben paneleken belüli vezérlők, teljes átméretezési ciklus futó interpreterrel, valódi Enteres blokkablak, Delete/részfatörlés/visszavonás, else-sor kiemelése és ismételt fa-újraépítés |
 | Értesítések és háttér nélküli fejléc | 10 új eset: mentés, futásvég, kézi figyelmeztetés, ismétlésszámláló, korlátos várólista, hiba prioritása, lejárat, leálló időzítő, 5 méretben középre igazítás és hosszú szöveg, kattintás/fókusz átengedése, akcentus és csökkentett mozgás; a fejléc képpontjai egyeznek a mögötte lévő kameraképpel |
 | `tools/capture_notifications.py` | **27** tényleges Qt-kép: 100/150/200% DPI-n 5 ablakméretben mentés, továbbá több üzenet, lila akcentus, hosszú hiba és elrejtett HUD |
@@ -109,8 +108,8 @@ elrendezését nem módosították.
 ## Végleges bináris
 
 - Fájl: `dist/robot.exe`
-- Méret: **47 306 442 bájt**
-- SHA-256: `D71BE00C966761DD86C18E0B7A9E3E4C218035C5D57269B3E559A1C1D26A92F4`
+- Méret: **47 160 853 bájt**
+- SHA-256: `C05AF7E6DCC0652A8630E835305385413D0F7B71CE6935A96D78348661980E7A`
 
 A kiadási mappa forrásaiból újraépített EXE-n mind a 15 integrációs esetet és a Windows GUI
 indítási/bezárási ellenőrzését ismét lefuttattuk; minden ellenőrzés sikeres.
@@ -122,7 +121,7 @@ gyorsítótárak, ideiglenes munkafájlok és futási naplók nem részei a kiad
 Az `ai.md` nyilatkozat a natív áttervezést, a személyre szabható paneleket,
 az üveghatást, a csákány integrálását, a kamera módosításait, a méretezést és a blokkszerkesztő egyszerűsítését is tartalmazza.
 A `core/` és `services/` Python-fájljai az áttervezés előtti 5e7de98 commithoz
-és az előző kiadáshoz (752f7d4) képest változatlanok.
+és az előző kiadáshoz (9f7e7ff) képest változatlanok.
 
 ## Képernyőképek és használhatóság
 
