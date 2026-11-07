@@ -61,8 +61,14 @@ A Windows kijelzőméretezését a Qt automatikusan követi. Induláskor az abla
 kijelző használható területéhez igazodik; maximalizálva több hely jut a munkára.
 
 A felület a mellékelt **design.md** alapján készült: fekete hátterek, szögletes
-vezérlők, Montserrat feliratok és fehér alapértelmezett kiemelés. Mind a négy főpanel
-áttetsző üveghátteret, enyhe háttérelmosást és finom fényes peremet kapott.
+vezérlők, Montserrat feliratok és fehér alapértelmezett kiemelés. A felső fejléc
+háttér nélkül jelenik meg; a szerkesztő, térkép és futási panel áttetsző
+üveghátteret, enyhe háttérelmosást és finom fényes peremet kapott.
+
+A mentés, megnyitás, futásvég és hibák felül, középen megjelenő értesítést adnak.
+Legfeljebb három látszik egyszerre; az ismétlődők számlálót kapnak. Az üzenetek
+automatikusan eltűnnek, és nem akadályozzák a gépelést vagy a kattintást.
+Az értesítések a választott akcentusszínt követik; a típusukat ikon és cím jelzi.
 A mögöttes bányakép mozog és frissül, a kód és a vezérlők élesek maradnak.
 A **Megjelenés**
 gombbal kilenc alapszín, saját hexadecimális szín és csökkentett kameramozgás

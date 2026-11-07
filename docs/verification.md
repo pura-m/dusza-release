@@ -7,7 +7,7 @@ PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 
 | Ellenőrzés | Eredmény |
 | --- | --- |
-| `python -m pytest -q` a kiadási mappában | **291 passed in 36.39s**, nincs kihagyott vagy sikertelen teszt |
+| `python -m pytest -q` a kiadási mappában | **301 passed in 40.35s**, nincs kihagyott vagy sikertelen teszt |
 | `build.bat` teljes telepítés/teszt/build folyamata | Sikeres; a teljes tesztkészlet után elkészült a végleges EXE |
 | `tools/check_exe.py` a végleges binárison | **15 sikeres integrációs eset**, teljes naplóegyezés, 0 kilépési kód, üres stdout/stderr |
 | Önálló EXE a forrásfától elkülönítve | Az EXE-t ideiglenes mappába másolva, onnan futott mind a 15 eset |
@@ -19,7 +19,7 @@ PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 | Belső nézet szélső térképméretekkel | 1×1 és 15×15 térkép sikeresen kirajzolva; a felfedezettség változatlan |
 | PDF bemutatóprogram | 64 feldolgozott sor, 4 arany, konzol `4`, végpozíció (3,9), szenzor fal |
 | PDF kézi vezérlés | A controlleren át az összes **8** arany begyűjtve, falnál megáll, kézi műveletek nem bővítik a naplót |
-| `dist/project.zip` beadandócsomag | 101 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
+| `dist/project.zip` beadandócsomag | 106 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
 | Egyedi robotikon | A csapat PNG-je változatlan bájtokkal szerepel a forrásban és az EXE-ben; normál térképen és minitérképen ellenőrzött megjelenítés |
 | Grafika, betűkészlet és stílus az EXE-ben | Mind a 9 mellékelt fájl (csákány, robotkép, Montserrat, licencek és QSS) bájtról bájtra egyezik a forrással; nincs WebEngine/Chromium a binárisban |
 | Színek és beállítások | 13 szín kontrasztja, saját hexérték mentése, hibás bevitel visszautasítása, újranyitás, csökkentett kameramozgás |
@@ -29,6 +29,8 @@ PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 | Kamerafordulás és látómező | 8 új eset: finom indulás/megállás, folytonos új cél, ±180° szöghatár, 70°/95°/110° vetítés, üveggyorsítótár frissülése, beállításmentés és hibás mentett értékek kezelése |
 | Gyémántcsákány | A felhasználó archívumának négy eredeti fájlja bájtról bájtra egyezik a csomagban szereplőkkel; Blender 5.1.2-vel készült 512×512-es átlátszó render, kézbeli elhelyezés több ablakméreten ellenőrizve |
 | Egyszerűsített blokkszerkesztő és méretezés | 8 új eset: 4 méretben paneleken belüli vezérlők, teljes átméretezési ciklus futó interpreterrel, valódi Enteres blokkablak, Delete/részfatörlés/visszavonás, else-sor kiemelése és ismételt fa-újraépítés |
+| Értesítések és háttér nélküli fejléc | 10 új eset: mentés, futásvég, kézi figyelmeztetés, ismétlésszámláló, korlátos várólista, hiba prioritása, lejárat, leálló időzítő, 5 méretben középre igazítás és hosszú szöveg, kattintás/fókusz átengedése, akcentus és csökkentett mozgás; a fejléc képpontjai egyeznek a mögötte lévő kameraképpel |
+| `tools/capture_notifications.py` | **27** tényleges Qt-kép: 100/150/200% DPI-n 5 ablakméretben mentés, továbbá több üzenet, lila akcentus, hosszú hiba és elrejtett HUD |
 
 A GUI-indítási ellenőrzés külön, nem látható Windows-asztalt hozott létre;
 nem nyúlt a felhasználó meglévő ablakaihoz. A Qt-widget tesztek és a képernyőképek
@@ -85,7 +87,7 @@ elrendezését nem módosították.
   hibás JSON és érvénytelen geometria esetén használható alapelrendezés indul.
 - A kamerakép éles határvonala az üvegháttérben lágy átmenetté válik; az egyenletes
   szín a képszéleken is megmarad. A kód és a vezérlők nem részei a szűrt képnek.
-- Egy új kameraképhez a négy panel együtt egyetlen elmosást készít. Mozgatás és
+- Egy új kameraképhez a három üvegpanel együtt egyetlen elmosást készít. Mozgatás és
   paneltartalom-változás a közös képet használja; kameraforduláskor frissül.
 - A 320 ms-os fordulás fokozatosan indul és áll meg. Újabb cél a két kirajzolt
   képkocka közötti aktuális állásból indul; a szöghatárt a rövid íven keresztezi.
@@ -105,8 +107,8 @@ elrendezését nem módosították.
 ## Végleges bináris
 
 - Fájl: `dist/robot.exe`
-- Méret: **47 316 531 bájt**
-- SHA-256: `CFBA1DE6D756D771A3FD675FFC630929897D1590AA60646746722D28075E8893`
+- Méret: **47 327 132 bájt**
+- SHA-256: `56B8B03A3C0600B1AC884D4CBC0E779023F2C04B506DB5FA07CE448F5DC0E924`
 
 A kiadási mappa forrásaiból újraépített EXE-n mind a 15 integrációs esetet és a Windows GUI
 indítási/bezárási ellenőrzését ismét lefuttattuk; minden ellenőrzés sikeres.
@@ -118,7 +120,7 @@ gyorsítótárak, ideiglenes munkafájlok és futási naplók nem részei a kiad
 Az `ai.md` nyilatkozat a natív áttervezést, a személyre szabható paneleket,
 az üveghatást, a csákány integrálását, a kamera módosításait, a méretezést és a blokkszerkesztő egyszerűsítését is tartalmazza.
 A `core/` és `services/` Python-fájljai az áttervezés előtti 5e7de98 commithoz
-és az előző kiadáshoz (c8f1f82) képest változatlanok.
+és az előző kiadáshoz (f2ad7cf) képest változatlanok.
 
 ## Képernyőképek és használhatóság
 

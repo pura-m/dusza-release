@@ -12,6 +12,8 @@ felirat vékony és vastag szedést párosít. Az üvegpanelek finom fényes per
 jelzi a csoportokat; a gombok és mezők szögletesek. A főablak margója vízszintesen
 3,5%, függőlegesen 3%, használható minimális térközzel. A fejléc fölött külön
 hely marad a Panelek gombnak. A hosszú fájlnév teljes alakja eszköztippben olvasható.
+A felső fejlécnek és a Panelek gomb alapállapotának nincs háttérkitöltése,
+elmosása vagy kerete; a fejléc továbbra is mozgatható és méretezhető.
 
 A feliratok helyi Montserrat betűkészlettel jelennek meg, 300–800 közötti
 vastagságokkal. A kód és a napló fehér, Consolas betűkkel. A program nem tölt
@@ -53,6 +55,39 @@ interpretert, a robotot, a kurzort, a forrást és a naplót változatlanul hagy
 A hibás sor erősebb kiemelést és szöveges hibajelzést kap; hibás forrás mellett
 a futtatás és a blokkszerkesztés továbbra is tiltott.
 
+## Felül középen megjelenő értesítések
+
+A referencia ikon–szöveg felépítése a `design.md` 7.17. pontjának natív változatát
+kapta: szögletes, áttetsző sötét blokk, bal oldali akcentusvonal, Montserrat cím
+és leírás, alul zsugorodó lejárati jelző. Az ikon és a cím különbözteti meg az
+információt, sikert, figyelmeztetést, hibát és rendszerüzenetet. Minden típus a
+felhasználó közös akcentusát használja; nincs külön típusszín, szivárvány vagy glow.
+A pozíció a csapat kérésére felül középen, a fejléc alatti sávban van, és független
+a mozgatható panelek helyétől. Az értesítések nem kapnak háttérelmosást.
+
+Mentés és megnyitás után, a futás végén, valamint fájl-, interpreter- és kézi
+vezérlési hibánál valódi eseményből készül üzenet. A futás összegzésében a sor- és
+aranyszám ugyanabból a modellből származik, mint a többi panel. A gépelés közbeni
+szintaktikai hiba továbbra is az editorban marad, ezért nem keletkezik értesítés
+minden félkész szó után. A nem mentett módosításokról továbbra is a megerősítő
+párbeszédablak kérdez; egy passzív értesítés nem helyettesít döntést.
+
+Egyszerre legfeljebb három kártya látható; tizenkét további várhat sorban.
+Az azonos üzenetek összevonódnak, számlálót kapnak és újraindul a lejáratuk.
+A hiba azonnal helyet kap. Az alap időtartam 5, figyelmeztetésnél és hibánál
+8 másodperc. A normál belépés 320 ms-os felülről érkezés és áttűnés, a kilépés
+160 ms-os áttűnés; csökkentett mozgásnál nincs eltolás, az áttűnés 120 ms.
+A hosszú szöveg legfeljebb három sor, szükség esetén három ponttal rövidítve;
+a teljes szöveg az akadálymentességi névben is szerepel.
+
+A réteg nem kér fókuszt, az egérkattintások átjutnak rajta, és elrejtett HUD mellett
+is jelzi a hibát. Az időzítő csak az értesítések alatt fut, és csak a kártyák
+területének újrarajzolását kéri. Bezáráskor leáll. Az interpreter és a naplózási
+szabályok nem változtak. A meglévő True-black flat irányt tartottuk meg; a vizuális
+ellenőrzés a tényleges Qt-képeken a középre igazítást, a magyar ékezeteket és a
+hosszú fájlutak tördelését vizsgálta. Képek:
+[mentés laptopon](images/ertesites.png), [több értesítés](images/ertesitesek.png).
+
 ## Kapcsolható játéknézet
 
 Az alkalmazás játéknézetben indul. Az F9 és a fejléc nézetváltó gombja
@@ -86,7 +121,7 @@ valós programadatai és a csapat robotikonja szerepelnek.
 
 ## Áttetsző üvegfelületek
 
-A fejléc, a szerkesztő, a térkép és a futási panel az aktuális bányaképből vesz
+A szerkesztő, a térkép és a futási panel az aktuális bányaképből vesz
 mintát. A háttér 12 logikai pixel sugarú elmosást, áttetsző sötét réteget és
 visszafogott, semleges fényes peremet kap. A mezők és a kód sorszámsávja is
 áteresztik ezt a hátteret. A betűk, gombok és térképszimbólumok élesek maradnak.
@@ -167,7 +202,7 @@ szín a gombokon is megjelenik, és a lebegő panelek árnyékot kaphatnak.
 | --- | --- | --- |
 | Tipográfia | Segoe UI, sárga kódkulcsszavak | Helyi Montserrat, fehér kód |
 | Navigáció | Menüsor és eszköztár | Közös fejléc, szerkesztő alatti futásvezérlés |
-| Panelek | Osztott keretes munkaterület | 3 fő panel és fejléc, áttetsző üvegfelület és finom perem |
+| Panelek | Osztott keretes munkaterület | 3 üvegpanel finom peremmel, háttér nélküli fejléc, felül középre horgonyzott értesítések |
 | Játéknézet | Külön elrendezésbe áthelyezett widgetek | Azonos szülőn maradó panelek, csak geometriai váltás |
 | Napló | Külső program is megnyílhatott | Belső Napló fül és másolás |
 | Személyre szabás | Rögzített téma | 9 szín, saját hexérték, tárolás, csökkentett kameramozgás |

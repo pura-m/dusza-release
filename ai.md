@@ -70,6 +70,13 @@ Enter/Delete billentyűket, visszavonást és az átméretezés állapotmegőrz�
 Qt-tesztek ellenőrzik. A megjelenítési próbák kilenc ablakméretet és külön
 folyamatokban 150/200%-os DPI-szimulációt tartalmaznak; fizikai TV-próba nem történt.
 
+Az MI a felhasználó értesítési referenciája és a `design.md` 7.17. pontja alapján
+elkészítette a felül középre horgonyzott natív értesítéseket, valamint eltávolította
+a fejléc háttérrajzolását. A szögletes kártyák a választott akcentust követik;
+az ikonokat QPainter rajzolja. A megvalósítás deduplikálást, korlátos várólistát,
+lejárati jelzőt és a csökkentett mozgás beállítását is kezeli. A tesztek tényleges
+mentést, futásvéget, hibát, kattintás-áteresztést és háttér nélküli fejlécet vizsgálnak.
+
 ## Ellenőrzés
 
 A nyelvi viselkedést a PDF alapján, előre rögzített elvárt naplókkal teszteltük.

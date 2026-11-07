@@ -32,6 +32,7 @@ A dokumentum teljes szövege és a 7–10. oldal blokkábrái feldolgozva.
 | Alapértelmezett játéknézet; mozgatható, méretezhető, elrejthető panelek | gui/workspace_panel.py, game_workspace.py | test_workspace.py |
 | Áttetsző panelek, natív háttérelmosás, éles paneltartalom | gui/glass.py, game_view.py, workspace_panel.py | test_glass.py |
 | Arányos panelek, DPI-t követő felület és egyszerűsített blokkvezérlés | gui/game_workspace.py, main_window.py, block_editor.py | test_responsive.py, test_design.py, capture_responsive.py |
+| Felül középen megjelenő passzív értesítések; háttér nélküli fejléc | gui/notifications.py, workspace_panel.py, main_window.py | test_notifications.py, capture_notifications.py |
 
 ## Utólag kapott szervezői pontosítás
 

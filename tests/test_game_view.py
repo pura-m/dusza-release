@@ -138,7 +138,7 @@ def test_game_keys_use_manual_api_and_editor_typing_does_not_move_robot(game_win
     QTest.keyClick(camera, Qt.Key.Key_D)
     QTest.keyClick(camera, Qt.Key.Key_W)
     assert window.controller.robot.col == 1 and window.controller.robot.row == 0
-    assert 'fal' in window.banner.text()
+    assert 'fal' in window.game.notifications.visible[-1].text
     assert window.output_path.read_bytes() == log
     state = deepcopy(window.controller.robot.__dict__)
     QTest.keyClick(camera, Qt.Key.Key_Escape)
@@ -196,7 +196,7 @@ def test_game_mode_automatic_instruction_limit_remains_exact(game_window, app):
         app.processEvents()
     assert window.controller.state == 'limit'
     assert window.output_path.read_bytes() == b'1\n' * 1000 + b'INSTRUCTION_COUNT_LIMIT_EXCEEDED\n'
-    assert 'INSTRUCTION_COUNT_LIMIT_EXCEEDED' in window.banner.text()
+    assert 'INSTRUCTION_COUNT_LIMIT_EXCEEDED' in window.game.notifications.visible[-1].text
 
 
 def test_game_log_and_reset_stay_available(game_window, monkeypatch):

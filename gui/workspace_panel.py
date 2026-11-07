@@ -28,9 +28,10 @@ class WorkspacePanel(QFrame):
     hide_requested = Signal()
     activated = Signal()
 
-    def __init__(self, name, parent, title=None, *, right=False):
+    def __init__(self, name, parent, title=None, *, right=False, glass=True):
         super().__init__(parent)
         self.setObjectName(name)
+        self.glass = glass
         self._gesture = None
         self.content_layout = None
         if title is not None:
@@ -122,6 +123,9 @@ class WorkspacePanel(QFrame):
         self.update()
 
     def paintEvent(self, event):
+        if not self.glass:
+            super().paintEvent(event)
+            return
         painter = QPainter(self)
         workspace = self.parentWidget()
         if workspace.immersive:

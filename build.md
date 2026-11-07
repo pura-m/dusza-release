@@ -117,10 +117,24 @@ A 95°-os alapértelmezett látómező a Megjelenés ablakban 70–110° közöt
 a választás QSettings alatt a `camera/fov` kulcsba kerül.
 
 Az üvegpanelek háttérelmosását a meglévő Qt `QGraphicsBlurEffect` végzi egy
-külön kameraképen. Mind a négy panel ugyanazt a gyorsítótárazott elmosott képet
+külön kameraképen. A három üvegpanel ugyanazt a gyorsítótárazott elmosott képet
 használja, saját pozíciójának megfelelő kivágással. Nem szükséges új függőség,
 webnézet vagy operációsrendszer-szintű ablakelmosás. A panel tartalma nem kerül
 az elmosási effektbe. Az összes panel elrejtésekor nincs elmosásszámítás.
+A felső fejléc háttér nélküli, nem kér elmosott képet.
+
+Az értesítési réteg szintén natív QPainter-rajzolás, új függőség nélkül. A
+megjelenítési ellenőrzés valós mentéseket és futási eseményeket használ, a példák
+munkamásolatán és külön QSettings-fájllal:
+
+```powershell
+.\.venv\Scripts\python.exe tools\capture_notifications.py
+.\.venv\Scripts\python.exe tools\capture_notifications.py --dpi 1.5
+.\.venv\Scripts\python.exe tools\capture_notifications.py --dpi 2
+```
+
+Futásonként kilenc PNG kerül a `.work/notifications/dpi100`, `dpi150`, illetve
+`dpi200` mappába. A Windows kijelzőbeállításai és a saját programfájlok változatlanok.
 
 A PDF-feldolgozás fejlesztési segédje opcionális, az alkalmazásnak nem függősége:
 

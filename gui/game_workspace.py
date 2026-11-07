@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QGraphicsDropShadowEffect, QMenu, QTabWidget, QToo
 
 from core.robot import Robot
 from gui.game_view import GameView
+from gui.notifications import NotificationCenter
 from gui.workspace_panel import WorkspacePanel
 
 
@@ -27,7 +28,7 @@ class GameWorkspace(QWidget):
         self.order = {'game': [], 'editor': []}
         self.camera = GameView(robot, self)
         self.camera.hide()
-        self.header = WorkspacePanel('workspaceHeader', self)
+        self.header = WorkspacePanel('workspaceHeader', self, glass=False)
         self.header.setMinimumSize(800, 78)
         self.map_panel, self.map_layout = self.panel('BÁNYA // TÉRKÉP', 'mapPanel', right=True)
         self.editor_panel, self.editor_layout = self.panel('ROBOTPROGRAM', 'editorPanel')
@@ -60,6 +61,7 @@ class GameWorkspace(QWidget):
         self.hud_action = self.panel_menu.addAction('Felület elrejtése (F11)', self.toggle_hud)
         self.panel_menu.addAction('Elrendezés visszaállítása', self.reset_layout)
         self.panel_menu.aboutToShow.connect(self.sync_menu)
+        self.notifications = NotificationCenter(self)
         self.load_layout()
         self.set_ui_scale(1.)
 
@@ -141,6 +143,7 @@ class GameWorkspace(QWidget):
         order.append(name)
         self.panels[name].raise_()
         self.panel_button.raise_()
+        self.notifications.raise_()
 
     def set_panel_visible(self, name, visible):
         if visible:
@@ -171,6 +174,7 @@ class GameWorkspace(QWidget):
         for name, panel in self.panels.items():
             panel.setVisible(not self.hud_hidden and name not in self.hidden[self.mode])
         self.panel_button.raise_()
+        self.notifications.raise_()
         self.sync_menu()
 
     def toggle_hud(self):
@@ -206,6 +210,7 @@ class GameWorkspace(QWidget):
         scale = self.ui_scale
         sx, sy = max(round(12 * scale), round(width * .035)), max(round(12 * scale), round(height * .03))
         self.camera.setGeometry(self.rect())
+        self.notifications.setGeometry(self.rect())
         self.panel_button.adjustSize()
         self.panel_button.move(width - self.panel_button.width() - 16, 8)
         bottom = height - sy

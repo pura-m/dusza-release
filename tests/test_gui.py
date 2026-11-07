@@ -138,7 +138,7 @@ def test_timer_execution_pause_resume_repeat_and_limit(app, tmp_path):
     while window.controller.active and time.monotonic() < deadline:
         app.processEvents()
     assert window.controller.state == 'limit'
-    assert 'INSTRUCTION_COUNT_LIMIT_EXCEEDED' in window.banner.text()
+    assert 'INSTRUCTION_COUNT_LIMIT_EXCEEDED' in window.game.notifications.visible[-1].text
     close_clean(window)
 
 
@@ -149,7 +149,7 @@ def test_error_highlight_and_save_original_map(app, tmp_path):
     window.start(True)
     for _ in range(3):
         window.controller.advance()
-    assert 'E_NO_GOLD' in window.banner.text()
+    assert 'E_NO_GOLD' in window.game.notifications.visible[-1].text
     assert window.source.extraSelections()[0].cursor.blockNumber() == 2
     assert window.save_file()
     assert input_file.read_text().startswith('1 3\n>@.\n')
@@ -159,7 +159,7 @@ def test_error_highlight_and_save_original_map(app, tmp_path):
 def test_empty_program_and_unwritable_output(app, tmp_path):
     window = MainWindow(ROOT / 'examples/input_video.txt', tmp_path / 'missing' / 'out')
     window.start(True)
-    assert 'nem hozható létre' in window.banner.text()
+    assert 'nem hozható létre' in window.game.notifications.visible[-1].text
     window.controller.output_path = tmp_path / 'out'
     window.start(True)
     assert window.controller.state == 'completed'

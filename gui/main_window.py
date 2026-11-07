@@ -56,6 +56,7 @@ class MainWindow(QMainWindow):
         self.saved_source = self.input_document.source
         self.syntax_error: SyntaxIssue | None = None
         self.execution_source: str | None = None
+        self._notified_completion = None
         self.syntax_help: SyntaxHelpDialog | None = None
         self.controller = ExecutionController(self.input_document.maze, self.output_path, self)
         self.resize(1440, 900)
@@ -65,7 +66,7 @@ class MainWindow(QMainWindow):
         self._create_layout()
         self.apply_theme()
         self.controller.changed.connect(self.refresh)
-        self.controller.message.connect(self.show_message)
+        self.controller.message.connect(self.controller_message)
         self.editor.changed.connect(self.document_changed)
         self.editor.message.connect(self.show_message)
         self.source.textChanged.connect(self.source_changed)
@@ -273,6 +274,7 @@ class MainWindow(QMainWindow):
         self.game.camera.update()
         self.source.set_theme(self.theme)
         self.editor.set_theme(self.theme)
+        self.game.notifications.configure(self.theme, self.ui_scale, self.reduced_motion)
         if self.syntax_help is not None:
             self.syntax_help.apply_theme(self.theme)
 
@@ -326,6 +328,7 @@ class MainWindow(QMainWindow):
         self.settings.setValue('appearance/reducedMotion', enabled)
         self.settings.sync()
         self.game.camera.reduced_motion = enabled
+        self.game.notifications.configure(self.theme, self.ui_scale, enabled)
         if enabled:
             self.game.camera.snap_camera()
 
@@ -401,9 +404,12 @@ class MainWindow(QMainWindow):
         self.setWindowModified(text != self.saved_source)
         self.refresh(follow=False)
 
-    def show_message(self, text: str) -> None:
-        self.banner.setText(text)
-        self.banner.show()
+    def show_message(self, text: str, kind='error', *, title=None) -> None:
+        self.game.notifications.post(text, kind, title=title)
+
+    def controller_message(self, text: str) -> None:
+        kind = 'warning' if self.controller.state in ('manual', 'limit') else 'error'
+        self.show_message(text, kind)
 
     def refresh(self, *, follow: bool = True) -> None:
         controller = self.controller
@@ -461,6 +467,10 @@ class MainWindow(QMainWindow):
             error = bool(engine.error)
         self.source.highlight_line(line, error, follow=follow)
         self.editor.highlight_line(line, follow=follow)
+        if engine and controller.state == 'completed' and self._notified_completion is not engine:
+            self._notified_completion = engine
+            self.show_message(f'Feldolgozott sorok: {engine.count} · Arany: {robot.gold} / {robot.maze.gold_count}',
+                              'success', title='FUTÁS BEFEJEZVE')
 
     @staticmethod
     def _set_output(widget: QPlainTextEdit, content: str) -> None:
@@ -475,6 +485,7 @@ class MainWindow(QMainWindow):
             self.source.highlight_line(self.syntax_error.line, True)
             return False
         self.banner.hide()
+        self.game.notifications.clear()
         try:
             self.execution_source = self.source.toPlainText()
             self.controller.start(self.document.program, debug)
@@ -490,6 +501,7 @@ class MainWindow(QMainWindow):
         self.controller.advance()
 
     def reset(self) -> None:
+        self.game.notifications.clear()
         if self.syntax_error is None:
             self.banner.hide()
         self.controller.reset()
@@ -544,6 +556,8 @@ class MainWindow(QMainWindow):
                 self.log_view.clear()
                 self.source.setPlainText(input_document.source)
                 self.source_changed()
+                self.game.notifications.clear()
+                self.show_message(candidate.name, 'info', title='PROGRAM MEGNYITVA')
             except (OSError, ValueError) as exc:
                 self.show_message(str(exc))
 
@@ -565,6 +579,7 @@ class MainWindow(QMainWindow):
             self.setWindowModified(False)
             self.refresh(follow=False)
             self.status.setText('A program mentve.')
+            self.show_message(path.name, 'success', title='PROGRAM MENTVE')
             return True
         except (OSError, ValueError) as exc:
             self.show_message(f'A mentés nem sikerült: {exc}')
@@ -647,6 +662,7 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event) -> None:
         if self.can_discard():
             self.controller.stop()
+            self.game.notifications.clear()
             event.accept()
         else:
             event.ignore()
