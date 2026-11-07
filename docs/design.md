@@ -114,7 +114,11 @@ A vízszintes látómező 95°, ugyanitt 70–110° között állítható és au
 A falak, arany és padló ugyanazt a vetítést használják. A kézben tartott csákány
 képernyőhöz viszonyított mérete nem változik a látómező állításakor.
 A csapat archívumából átvett 3D-modellből Blenderrel készült átlátszó PNG;
-a natív rajzoló ezt és a robot kesztyűjét helyezi a jobb alsó sarokba.
+a natív rajzoló ezt helyezi a jobb alsó sarokba. A legutóbbi játékbeli referencia
+alapján a fej balra nyúlik, a nyél ferdén lefelé fut, a fogás az alsó képszélen kívül
+marad. A kép matt megvilágítást és éles textúramintavételt használ; külön rajzolt
+alkar vagy kesztyű nincs a látómezőben. Az elhelyezés a magassággal arányos,
+széles képernyőn is a jobb szélhez kötött.
 A [modell forrása és licence](assets.md) a kiadás része.
 A terv FiveM-specifikus emblémái és szövegei helyett a MineScript címe,
 valós programadatai és a csapat robotikonja szerepelnek.

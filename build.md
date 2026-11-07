@@ -112,6 +112,9 @@ A képet Blender **5.1.2** segítségével rendereltük. Opcionális újrarender
 
 A parancs a `first_person.png` fájlt készíti újra az eredeti modellből, beállított
 kamerával és fényekkel; az eredeti geometriát és textúrát nem módosítja.
+A kamera iránya és dőlése, valamint a matt renderanyag a csapat legutóbbi
+Minecraft-referenciáját követi. A nyél a jobb alsó képszélen kívülre fut;
+a játék nem rajzol külön kesztyűt a csákány elé.
 A forrás és a CC BY 4.0 licenc részletei: [grafikai forrásjegyzék](docs/assets.md).
 A 95°-os alapértelmezett látómező a Megjelenés ablakban 70–110° között állítható,
 a választás QSettings alatt a `camera/fov` kulcsba kerül.

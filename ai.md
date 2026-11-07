@@ -79,6 +79,12 @@ mentést, futásvéget, hibát, kattintás-áteresztést és háttér nélküli 
 
 ## Ellenőrzés
 
+A csapat újabb Minecraft-képernyőképe alapján az MI módosította a Blender-render
+kameráját, megvilágítását, matt anyagbeállítását és textúramintavételét, valamint
+a csákány képernyőbeli elhelyezését. A referencia szerint a fej balra nyúlik,
+a markolat a képszél alá kerül, és a külön rajzolt alkar/kesztyű eltűnt.
+Az eredeti modell és textúra változatlan maradt.
+
 A nyelvi viselkedést a PDF alapján, előre rögzített elvárt naplókkal teszteltük.
 A hivatalos 11–12. oldali példa teljes naplójára pontos szövegegyezés a feltétel.
 A grafikus felületet valódi Qt-felületelemekkel teszteltük; a forrásnézet, a mentés, a kézi vezérlés és

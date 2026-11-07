@@ -7,7 +7,7 @@ PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 
 | Ellenőrzés | Eredmény |
 | --- | --- |
-| `python -m pytest -q` a kiadási mappában | **301 passed in 40.35s**, nincs kihagyott vagy sikertelen teszt |
+| `python -m pytest -q` a kiadási mappában | **301 passed in 36.77s**, nincs kihagyott vagy sikertelen teszt |
 | `build.bat` teljes telepítés/teszt/build folyamata | Sikeres; a teljes tesztkészlet után elkészült a végleges EXE |
 | `tools/check_exe.py` a végleges binárison | **15 sikeres integrációs eset**, teljes naplóegyezés, 0 kilépési kód, üres stdout/stderr |
 | Önálló EXE a forrásfától elkülönítve | Az EXE-t ideiglenes mappába másolva, onnan futott mind a 15 eset |
@@ -107,8 +107,8 @@ elrendezését nem módosították.
 ## Végleges bináris
 
 - Fájl: `dist/robot.exe`
-- Méret: **47 327 132 bájt**
-- SHA-256: `56B8B03A3C0600B1AC884D4CBC0E779023F2C04B506DB5FA07CE448F5DC0E924`
+- Méret: **47 311 030 bájt**
+- SHA-256: `B409F8C9C1A831F8EF7747444E0A4D4C75B62CCF69C82A76B27FB55FCDD1C2D4`
 
 A kiadási mappa forrásaiból újraépített EXE-n mind a 15 integrációs esetet és a Windows GUI
 indítási/bezárási ellenőrzését ismét lefuttattuk; minden ellenőrzés sikeres.
@@ -120,7 +120,7 @@ gyorsítótárak, ideiglenes munkafájlok és futási naplók nem részei a kiad
 Az `ai.md` nyilatkozat a natív áttervezést, a személyre szabható paneleket,
 az üveghatást, a csákány integrálását, a kamera módosításait, a méretezést és a blokkszerkesztő egyszerűsítését is tartalmazza.
 A `core/` és `services/` Python-fájljai az áttervezés előtti 5e7de98 commithoz
-és az előző kiadáshoz (f2ad7cf) képest változatlanok.
+és az előző kiadáshoz (fb62ab2) képest változatlanok.
 
 ## Képernyőképek és használhatóság
 
@@ -157,8 +157,10 @@ Az üveghatás bevezetésekor az elmosott kép újraszámításának helyi medi�
 1440×900 ablaknál, 560×350 belső képen; a gyorsítótáras lekérés átlaga 200 mérésből
 **0,003 ms**. Ez csak az elmosás költsége, nem a teljes renderelési idő vagy FPS.
 
-A gyémántcsákány kézbeli képe 1000×680, 1440×900 és 3440×1440 méretben is
-megtekintett; a modell feje nem vágódik le, a robot kesztyűje a nyelet fogja.
+A gyémántcsákány kézbeli képe a felhasználó új referenciáját követi: jobbról
+balra nyúló fej, lefelé futó ferde nyél, képen kívüli fogás. A jobb szár és a nyél
+vége a referencia szerint kilóghat a képből. Külön 1366×705-ös kamerakép is készült,
+a meglévő 1000×680, 1440×900 és 3440×1440 képekkel együtt.
 A 70°, 95° és 110° látómező képei ugyanazon a helyen készültek: a csákány mérete
 állandó, a környezetből fokozatosan több látszik. Kép: [csákány](images/csakany.png).
 A Megjelenés ablak csúszkája és a fokérték kontrasztosan olvasható.

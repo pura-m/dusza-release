@@ -156,7 +156,8 @@ A kód, a visszavonási előzmények, a robot és a folyamatban lévő futás me
 A csákány a csapat által megadott [Minecraft Diamond-Pickaxe](https://sketchfab.com/3d-models/minecraft-diamond-pickaxe-b1bc7d6a3db246d5b47449ae2b2706fd)
 modellből készült: alkotója [Blender3D](https://sketchfab.com/Blender3D),
 licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-A saját nézőpontból és világítással renderelt képhez robotkezet rajzol a program.
+A saját nézőpontból és matt világítással renderelt csákány a jobb alsó sarokban
+látszik; a referencia szerinti fogás az alsó képszélen kívülre esik.
 Az eredeti modell és a részletes [grafikai forrásjegyzék](docs/assets.md) a csomag része.
 
 ![Gyémántcsákány a robot kezében, 95°-os látómezővel](docs/images/csakany.png)

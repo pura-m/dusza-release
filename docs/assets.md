@@ -10,8 +10,11 @@
   `textures/Material.009_baseColor.png`, `license.txt`; változatlan tartalommal.
 - Feldolgozás: a modellből új kameranézettel és világítással 512×512-es,
   átlátszó PNG készült Blender 5.1.2-ben. A modell geometriája és textúrája nem változott.
+  A referencia alapján a kamera a másik oldalra került, a fej balra nyúlik,
+  a nyél ferdén lefelé áll. A renderben a textúramintavétel legközelebbi szomszédos,
+  az anyag matt, tükrös csillanás nélkül; az eredeti glTF-fájl változatlan maradt.
 - Származékos kép: `gui/assets/pickaxe/first_person.png`, ugyanilyen CC BY 4.0 licenccel.
-  A robot alkarját és kesztyűjét a program külön rajzolja a képre.
+  A fogás a képernyő alá esik, így a referencia szerint külön alkar és kesztyű nem látható.
 - Megismételhető renderelés: `tools/render_pickaxe.py`; leírás a [build.md](../build.md) fájlban.
 
 Az eredeti archívum által kért forrásmegjelölés:

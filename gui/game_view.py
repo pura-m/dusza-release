@@ -260,23 +260,11 @@ class GameView(QWidget):
 
     def paint_pickaxe(self, painter, width, height):
         # Rögzített kézbeli méret: a FOV csak a bányát változtatja, a szerszámot nem.
-        size = min(height * .62, width * .44)
-        grip = QPointF(width * .85, height * .94)
-        rect = QRectF(grip.x() - size * .81, grip.y() - size * .82, size, size)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor('#30393d'))
-        painter.drawPolygon(QPolygonF([
-            grip + QPointF(-size * .04, size * .02), grip + QPointF(size * .06, -size * .02),
-            QPointF(grip.x() + size * .22, height), QPointF(grip.x() + size * .03, height)]))
-        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        # A referencia szerint a markolat a kép alá esik, a fej balra nyúlik.
+        size = min(height * .84, width * .60)
+        rect = QRectF(width - size * .78, height * .42, size, size)
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, False)
         painter.drawImage(rect, self.pickaxe)
-        # A robot kesztyűje a nyél elé kerül, az alkar mögötte fut.
-        painter.setBrush(QColor('#66747b'))
-        painter.drawPolygon(QPolygonF([
-            grip + QPointF(-size * .055, -size * .03), grip + QPointF(size * .015, -size * .065),
-            grip + QPointF(size * .07, size * .015), grip + QPointF(-size * .015, size * .06)]))
-        painter.setPen(QPen(QColor('#283339'), max(1, size * .008)))
-        painter.drawLine(grip + QPointF(-size * .025, -size * .03), grip + QPointF(size * .035, size * .035))
 
     def world_frame(self) -> QImage:
         width = min(560, max(320, self.width() // 2))
