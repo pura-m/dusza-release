@@ -1,8 +1,0 @@
-# A forrasok es az elvart naplok sortoresei minden platformon azonosak.
-* text=auto eol=lf
-*.bat text eol=crlf
-*.exe binary
-*.zip binary
-*.png binary
-*.ttf binary
-*.bin binary
