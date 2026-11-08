@@ -17,8 +17,11 @@ Windows-alkalmazást tartalmazza. A kész beadandócsomag a `dist/project.zip`.
 ## Indítás
 
 Az elkészített önálló alkalmazás: **`dist/robot.exe`**. Python telepítése nélkül használható.
-Ha a `project.zip` beadandócsomagot bontod ki, a bináris közvetlenül a gyökérben
-található; onnan `robot.exe` néven indítsd, `dist\` előtag nélkül.
+Ha a `project.zip` beadandócsomagot bontod ki, a kész alkalmazás a `bin/robot.exe`,
+a teljes fejlesztői projekt pedig a `forras/` mappában található. A kötelező
+magyar `build.md` és `ai.md`, valamint a rövid indítási útmutató a ZIP gyökerében van.
+Az alábbi fejlesztői parancsok a repó gyökeréből, illetve a kibontott `forras/`
+mappából értendők; a kész bináris a beadandó gyökeréből `.\bin\robot.exe` néven indul.
 
 ```powershell
 .\dist\robot.exe examples\input_video.txt output_video.txt

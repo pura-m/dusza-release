@@ -5,6 +5,11 @@ Dátum: **2026. november 7.** Vizsgált alkalmazás: a `6d55490` kiadás futási
 nem módosít. A teljes beadás még nincs kész, de az ellenőrzött programfunkciókban
 nem találtunk igazolt eltérést a feladat követelményeitől.
 
+A beadandó csomagját **november 8-án** rendeztük: külön `forras/` és `bin/`,
+a kötelező magyar dokumentumok a ZIP gyökerében. A megismételt 351 teszt,
+15 EXE-próba, GUI-indítás és a kibontott csomag ellenőrzése sikeres;
+a futási források és az EXE változatlanok. Részletek: [verification.md](verification.md).
+
 Elsődleges forrás: **Robotszimulátor.pdf**, Dusza 2026/2027 I. forduló, 19 oldal.
 SHA-256: `DC8412A64B2AD4620BD1F39EB490A008EA587129CFE1DBF6CC308CAE9AC3208C`.
 A PDF-et ismét kinyertük; mind a 19 oldal szövege egyezik a vizsgált példánnyal.
@@ -59,7 +64,7 @@ Az ellenőrzött csomag részletes adatai a [verification.md](verification.md) f
 
 | Beadandó | Állapot / teendő |
 | --- | --- |
-| `project.zip` | Elkészült; a gyökérben forrás, `robot.exe`, magyar `build.md` és `ai.md`. Az SFTP-feltöltés még nincs igazolva. |
+| `project.zip` | Elkészült; a teljes fejlesztői projekt a `forras/`, a futtatható alkalmazás a `bin/` mappában, a magyar `build.md` és `ai.md` a gyökérben. Az SFTP-feltöltés még nincs igazolva. |
 | `bemutato.mp4` | A munkamappában nincs kész felvétel. Legfeljebb 15 perc, ebből az 1–9. pont legfeljebb 10 perc, a 10. pont legfeljebb 5 perc; legfeljebb 500 MB. A 10. pont saját szakmai magyarázatához hangalámondás kötelező. |
 | Hivatalos `results.zip` | A csapat hivatalos bemenetei még nem álltak rendelkezésre. Az `input.7z` kitömörítése után minden bemenetet futtatni kell, és a kimeneteket a ZIP gyökerébe csomagolni. |
 | AI-dokumentáció | A csapat által megadott `GPT 6 Astra Extra High` megnevezés és a helyben ellenőrzött eszközverziók rögzítve. A használat aránya, az ellenőrzési módszerek és öt konkrét eset szerepel benne. |

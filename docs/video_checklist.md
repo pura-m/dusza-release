@@ -11,6 +11,10 @@ válts át a **Kód** fülre is, hogy látszódjon a változásokat követő sz�
 A Kód fül szöveges szerkesztése külön extra funkció,
 nem helyettesíti a 3. pontban kért blokképítést.
 
+A kibontott beadandó gyökeréből az indítás:
+`.\bin\robot.exe forras\examples\input_video.txt output_video.txt`.
+A táblázat rövid parancsaiban a bemenetek a forrásmappa `examples/` könyvtárából származnak.
+
 | PDF-pont | Művelet és várt eredmény | Funkcionális ellenőrzés | Felvétel |
 | --- | --- | --- | --- |
 | 1 | `robot.exe examples/input_video.txt output_video.txt`: üres program | EXE grafikus indítási próba; Qt-betöltési teszt | [ ] |

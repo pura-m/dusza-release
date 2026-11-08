@@ -1,13 +1,13 @@
 # Ellenőrzési jegyzőkönyv
 
-Dátum: **2026. november 7.** Környezet: Windows 11 x64, CPython 3.12.10,
+Dátum: **2026. november 8.** Környezet: Windows 11 x64, CPython 3.12.10,
 PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 
 ## Ténylegesen lefuttatott ellenőrzések
 
 | Ellenőrzés | Eredmény |
 | --- | --- |
-| `python -m pytest -q` a kiadási mappában | **351 passed in 47.96s**, nincs kihagyott vagy sikertelen teszt |
+| `python -m pytest -q -p no:cacheprovider` a kiadási mappában | **351 passed in 70.49s**, nincs kihagyott vagy sikertelen teszt; november 8-i ismétlés |
 | `build.bat` teljes telepítés/teszt/build folyamata | Az utolsó build 350 sikeres teszt után készült; a PDF-audit egy új tesztet és dokumentációt adott hozzá, a futási forrás és a bináris változatlan |
 | `tools/check_exe.py` a végleges binárison | **15 sikeres integrációs eset**, teljes naplóegyezés, 0 kilépési kód, üres stdout/stderr |
 | Önálló EXE a forrásfától elkülönítve | Az EXE-t ideiglenes mappába másolva, onnan futott mind a 15 eset |
@@ -26,7 +26,9 @@ PySide6 6.12.0, pytest 9.2.0, PyInstaller 6.22.3.
 | Belső nézet szélső térképméretekkel | 1×1 és 15×15 térkép sikeresen kirajzolva; a felfedezettség változatlan |
 | PDF bemutatóprogram | 64 feldolgozott sor, 4 arany, konzol `4`, végpozíció (3,9), szenzor fal |
 | PDF kézi vezérlés | A controlleren át az összes **8** arany begyűjtve, falnál megáll, kézi műveletek nem bővítik a naplót |
-| `dist/project.zip` beadandócsomag | 117 fájl; ZIP CRC-ellenőrzés sikeres, a csomagolt források és EXE pontosan egyeznek a kiadási mappával |
+| `dist/project.zip` beadandócsomag | 120 fájl; sikeres CRC- és bájtszintű ellenőrzés, minden verziókövetett forrás szerepel a `forras/` mappában, az EXE a `bin/` alatt; `build.md`, `ai.md` és rövid README a gyökérben |
+| Kibontott beadandó önálló használata | Szóközt tartalmazó ideiglenes útvonalon az EXE és a forrás is pontosan előállította a hivatalos naplópéldát; a forrás `-S` módban, külső Python-csomagok nélkül futott |
+| Kibontott forrás újracsomagolása | A mellékelt csomagoló a `bin/robot.exe` használatával azonos fájlneveket és fájltartalmakat állított elő |
 | Egyedi robotikon | A csapat PNG-je változatlan bájtokkal szerepel a forrásban és az EXE-ben; normál térképen és minitérképen ellenőrzött megjelenítés |
 | Grafika, betűkészlet és stílus az EXE-ben | Mind a 9 mellékelt fájl (csákány, robotkép, Montserrat, licencek és QSS) bájtról bájtra egyezik a forrással; nincs WebEngine/Chromium a binárisban |
 | Színek és beállítások | 13 szín kontrasztja, saját hexérték mentése, hibás bevitel visszautasítása, újranyitás, csökkentett kameramozgás |

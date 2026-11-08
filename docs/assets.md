@@ -14,7 +14,9 @@
   a geometria és az eredeti textúra változatlan, a világítás matt.
 - Származékos kép: `gui/assets/pickaxe/first_person.png`, ugyanilyen CC BY 4.0 licenccel.
   A fogás a képernyő alá esik; külön alkar és kesztyű nem látható.
-- Megismételhető renderelés: `tools/render_pickaxe.py`; leírás a [build.md](../build.md) fájlban.
+- Megismételhető renderelés a forrásmappából:
+  `.\.venv\Scripts\python.exe tools\render_pickaxe.py`. A meglévő PySide6-ot használja;
+  Blender telepítése nem szükséges.
   Az alkalmazás csak a kész PNG-t használja, a kézi beállító már nem része a kiadásnak.
 
 Az eredeti archívum által kért forrásmegjelölés:
