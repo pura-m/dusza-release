@@ -1,0 +1,23 @@
+!minescript2 {"charge_cost":0,"drill_cost":10,"energy":100,"energy_query_cost":0,"gold_scan_cost":1,"mine_cost":3,"risk_cost":1,"safe_cost":1,"scan_cost":1,"sensor_cost":1,"step_cost":1,"support_cost":5,"supports_query_cost":0,"turn_cost":1}
+1 6
+>rgr@#
+list.new ut
+set biztonsagos to mine.safe
+mine.support
+mine.drill
+list.append ut 3
+set arany to mine.hasGold
+mine.drill
+list.append ut 4
+mine here
+mine.drill
+step forward 1
+mine here
+turn by 2
+step forward 4
+mine.charge
+set energia to mine.energy
+set hossz to list.length ut
+print energia
+print hossz
+print ut

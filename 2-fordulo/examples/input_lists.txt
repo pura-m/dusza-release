@@ -1,0 +1,11 @@
+1 3
+>.#
+list.new adatok
+list.append adatok 7
+list.append adatok 9
+set elso to list.get adatok 0
+set hossz to list.length adatok
+list.set adatok 1 10
+print elso
+print hossz
+print adatok

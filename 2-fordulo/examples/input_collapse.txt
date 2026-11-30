@@ -1,0 +1,8 @@
+!minescript2 {"charge_cost":0,"drill_cost":10,"energy":100,"energy_query_cost":0,"gold_scan_cost":1,"mine_cost":3,"risk_cost":1,"safe_cost":1,"scan_cost":1,"sensor_cost":1,"step_cost":1,"support_cost":5,"supports_query_cost":0,"turn_cost":1}
+3 3
+..#
+>r.
+..#
+set biztonsagos to mine.safe
+print biztonsagos
+mine.drill
